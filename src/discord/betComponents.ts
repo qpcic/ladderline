@@ -3,6 +3,7 @@ import { BET_PREFIX, BetError, decodeLegs, encodeLegs, fmtOdds } from '../core/b
 import type { Service } from '../core/service.ts';
 import type { CommandLogger } from './commandLog.ts';
 import { editPayload, payload } from './handlers.ts';
+import { short } from '../core/num.ts';
 
 /**
  * Bet buttons on a round post: Win / Lose open a modal for the amount, My points answers privately.
@@ -18,7 +19,7 @@ export function propModal(roundId: number, market: string, side: string, label: 
       type: 1,
       components: [{
         type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${balance.toLocaleString('en-US')})`.slice(0, 45),
+        label: `Points (you have ${short(balance)})`.slice(0, 45),
         placeholder: `${label} · pays ${fmtOdds(odds)}`.slice(0, 100),
         value: String(Math.min(100, Math.max(1, balance))),
       }],
@@ -33,7 +34,7 @@ export function parlayModal(roundId: number, legs: string, labels: string[], odd
       type: 1,
       components: [{
         type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${balance.toLocaleString('en-US')})`.slice(0, 45),
+        label: `Points (you have ${short(balance)})`.slice(0, 45),
         placeholder: labels.join(' + ').slice(0, 100),
         value: String(Math.min(100, Math.max(1, balance))),
       }],
@@ -48,7 +49,7 @@ export function betModal(side: 'w' | 'l', roundId: number, balance: number) {
       type: 1,
       components: [{
         type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${balance.toLocaleString('en-US')})`,
+        label: `Points (you have ${short(balance)})`,
         placeholder: '100, 50k, 2.5m, half or all',
         value: String(Math.min(100, Math.max(1, balance))),
       }],

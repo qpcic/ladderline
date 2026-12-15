@@ -3,6 +3,7 @@ import { CASINO_PREFIX, CasinoError } from '../core/casino.ts';
 import type { Service } from '../core/service.ts';
 import type { CommandLogger } from './commandLog.ts';
 import { editPayload, payload } from './handlers.ts';
+import { short } from '../core/num.ts';
 
 /** The bet box for a game picked in the lobby. */
 export function casinoModal(game: 'bj' | 'sl', balance: number, opts: { customId?: string; value?: number } = {}) {
@@ -13,7 +14,7 @@ export function casinoModal(game: 'bj' | 'sl', balance: number, opts: { customId
       type: 1,
       components: [{
         type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Bet (you have ${balance.toLocaleString('en-US')})`.slice(0, 45),
+        label: `Bet (you have ${short(balance)})`.slice(0, 45),
         placeholder: '100, 50k, 2.5m, half or all',
         value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
       }],
@@ -31,7 +32,7 @@ export function coinflipModal(balance: number) {
         type: 1,
         components: [{
           type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-          label: `Bet (you have ${balance.toLocaleString('en-US')})`.slice(0, 45),
+          label: `Bet (you have ${short(balance)})`.slice(0, 45),
           placeholder: '100, 50k, 2.5m, half or all',
           value: String(Math.min(100, Math.max(1, balance))),
         }],
@@ -54,7 +55,7 @@ export function rouletteModal(balance: number, opts: { customId?: string; value?
         type: 1,
         components: [{
           type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-          label: `Bet (you have ${balance.toLocaleString('en-US')})`.slice(0, 45),
+          label: `Bet (you have ${short(balance)})`.slice(0, 45),
           placeholder: '100, 50k, 2.5m, half or all',
           value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
         }],

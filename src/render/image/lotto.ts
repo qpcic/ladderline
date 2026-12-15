@@ -1,4 +1,5 @@
 import { C, createCanvas, ensureFonts, fit, font, rounded, type SKRSContext2D } from './canvas.ts';
+import { short } from '../../core/num.ts';
 
 /**
  * Daily lotto: the pot as a big gold number, then a row per player with their tickets and a bar
@@ -17,7 +18,7 @@ export interface LottoView {
 }
 
 const W = 640, PAD = 24, ROW = 40, MAX_ROWS = 12;
-const fmt = (n: number) => n.toLocaleString('en-US');
+const fmt = short;
 
 function ticket(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, color: string) {
   // a ticket: a rounded rectangle with a notch bitten out of each side

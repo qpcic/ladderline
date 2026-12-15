@@ -56,7 +56,7 @@ test('$casino: lobby, blackjack (stand, double, natural, bust, idle), slots', as
   assert.match(lobby.embed.description!, /You have \*\*1,000\*\* points/);
   assert.deepEqual((lobby.components![0] as any).components.map((b: any) => b.custom_id), ['cas:bj', 'cas:sl', 'cas:bal', 'cas:stats']);
   assert.match(lobby.embed.fields![2]!.value, /^🌈Demon King's Crown \*\*2500\*\* · 🌈Golden Spatula/, 'the Crown is the top prize');
-  assert.match(lobby.embed.fields![1]!.name, /jackpot pot 10,000/);
+  assert.match(lobby.embed.fields![1]!.name, /jackpot pot 10.0K/);
 
   // stand on 17, dealer 16 draws a 5: dealer 21 wins
   service.casinoRng = deck('T', '7', '9', '7', '5');
@@ -118,7 +118,7 @@ test('$casino: lobby, blackjack (stand, double, natural, bust, idle), slots', as
   await assert.rejects(casino.bjStart('g1', 'c1', 'u1', '0'), /whole number/);
   await assert.rejects(casino.spin('g1', 'c1', 'u1', '5'), /at least 10/);
   const s = await casino.spin('g1', 'c1', 'u1', '10');
-  assert.match(s.embed.description!, /BIG WIN: 250,000/, s.embed.description);
+  assert.match(s.embed.description!, /BIG WIN: 250K/, s.embed.description);
   assert.equal(casino.balance('u1'), 1282 + 249_990);
   assert.equal(s.files[0]!.name, 'slots.png');
   assert.equal(s.embed.image!.url, 'attachment://slots.png');
@@ -151,7 +151,7 @@ test('$casino stats: totals, house, biggest wins, jackpots and pot progress', as
   assert.equal(parsePrefix('$casino', '$', ctx)!.casinoView, undefined);
   let r = await runCommand(service, { ...ctx, style: '$', name: 'casino', casinoView: 'stats' });
   assert.match(r.embed.description!, /Nobody has played yet/);
-  assert.match(r.embed.fields![0]!.value, /Pot: \*\*10,000\*\* points · 0 spins since/);
+  assert.match(r.embed.fields![0]!.value, /Pot: \*\*10.0K\*\* points · 0 spins since/);
   assert.match(r.embed.fields![0]!.value, /No jackpot hit yet/);
 
   // u1: a losing spin, then a jackpot; u2: a blackjack; u3: a losing spin

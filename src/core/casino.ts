@@ -8,6 +8,7 @@ import { renderSlots } from '../render/image/slots.ts';
 import { FRACTURE_SPINS, FRACTURE_PAY, FRACTURE_ANVIL_SPINS, fractureAnvil, DUAL_MULT, type SpinResult, MIRAGE_COPIES, EVENT_BOOST, EVENT_GONE, ANVIL_BLOCK, ANVIL_PAY, ANVIL_SPINS, BLADE_LOCK, BLADE_SPINS, FULMINATION_STRIKES, evaluate, REELS, ROWS, type Grid, FREE_MULT, FREE_SPINS, JACKPOT_EVERY, TWILIGHT_MULT, JACKPOT_SCATTERS, lineName, MIN_BET, play, POT_SEED, POT_SHARE, RECIPE_PAY, SYM, SYMBOLS } from './slots.ts';
 import { parseAmount, START_POINTS } from './bets.ts';
 import type { LogPoster, Reply } from './service.ts';
+import { short } from './num.ts';
 
 /**
  * $casino: solo blackjack and League-item slots for bet points (the same wallet as bets).
@@ -138,13 +139,13 @@ export class Casino {
     const points = this.balance(userId);
     if (points < 1) throw new CasinoError("You're out of points. Bet on a live game when you're broke and you get a 100 point bailout.");
     const amount = parseAmount(input, points);
-    if (amount === null) throw new CasinoError(`Bet a whole number from 1 to ${points.toLocaleString('en-US')} (or 50k, 2.5m, "half", "all").`);
+    if (amount === null) throw new CasinoError(`Bet a whole number from 1 to ${short(points)} (or 50k, 2.5m, "half", "all").`);
     return amount;
   }
 
   /** $casino: the lobby with the game buttons; the server's biggest slots win is its picture. */
   async lobby(userId: string, prefix = '$', guildId: string | null = null): Promise<Reply> {
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const event = this.slotsEvent();
     const st = this.repo.casinoStats(userId);
     const top = guildId ? this.repo.casinoTopWin(guildId) : undefined;
@@ -252,7 +253,7 @@ export class Casino {
   /** $casino stats: everyone's numbers, jackpots and how the current pot is coming along. */
   statsReply(prefix = '$'): Reply {
     const g = this.repo.casinoGlobal();
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const signed = (n: number) => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}`;
     const when = (ms: number) => `<t:${Math.floor(ms / 1000)}:R>`;
     const kind = (k: string) => (k === 'slots' || k === 'reaper' ? '🎰' : k === 'coinflip' ? '🪙' : k === 'roulette' ? '🎡' : '🃏');
@@ -424,7 +425,7 @@ export class Casino {
     ];
     if (locks.length || r.anvils.length) this.repo.setKv(`anvil:${userId}`, JSON.stringify(anvilsNext));
 
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const pts = (lineBets: number) => Math.floor((lineBets * bet) / 10);
     const net = payout - (freeSpin ? 0 : bet);
     const fractureLine = r.fractured
@@ -552,7 +553,7 @@ export class Casino {
     const picked = this.reaperSettle(id, row);
     const s = JSON.parse(this.repo.casinoGet(id)!.state) as { top: SpinResult; bottom: SpinResult; bet: number };
     const chosen = picked === 0 ? s.top : s.bottom, other = picked === 0 ? s.bottom : s.top;
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const pts = (lineBets: number) => Math.floor((lineBets * s.bet) / 10);
     // both outer rows revealed: the picked one plays, the other is greyed out
     const grid = chosen.grid.map((col, reel) => col.map((k, r) => (r === 2 - picked ? other.grid[reel]![2 - picked === 0 ? 0 : 2]! : k)));
@@ -588,7 +589,7 @@ export class Casino {
     const anvilBet = kind === 'sla' && !boost ? this.anvils(userId).find((a) => a.bet && a.bet > 0)?.bet : undefined;
     if (anvilBet) bet = anvilBet;
     const can = boost !== null || this.balance(userId) >= bet;
-    const text = boost ? `${frac ? '🌀' : '🗡️'} Free spin · ${boost.left} left` : `${label} · ${bet.toLocaleString('en-US')}`;
+    const text = boost ? `${frac ? '🌀' : '🗡️'} Free spin · ${boost.left} left` : `${label} · ${short(bet)}`;
     return {
       type: 1,
       components: [
@@ -719,7 +720,7 @@ export class Casino {
       // split: two hands from the pair, a card each, another opening bet on the second
       if (s.split || s.doubled || !canSplitPair(s.p)) throw new CasinoError('You can only split two cards of the same rank (or two worth 10), once.');
       s.split = { hands: [[s.p[0]!, this.card()], [s.p[1]!, this.card()]], doubled: [false, false], active: 0 };
-      if (!this.repo.casinoRaise(id, userId, base, JSON.stringify(s), this.now())) throw new CasinoError(`Splitting needs another ${base.toLocaleString('en-US')} points.`);
+      if (!this.repo.casinoRaise(id, userId, base, JSON.stringify(s), this.now())) throw new CasinoError(`Splitting needs another ${short(base)} points.`);
       if (s.p[0]![0] === 'A') s.split.active = 2; // split aces: one card each, both stand
       this.advanceSplit(id, s);
     } else if (s.split) {
@@ -729,7 +730,7 @@ export class Casino {
         if (hand.length !== 2 || sp.doubled[sp.active]) throw new CasinoError('You can only double on the first two cards of a hand.');
         hand.push(this.playerCard(hand, userId));
         sp.doubled[sp.active] = true;
-        if (!this.repo.casinoRaise(id, userId, base, JSON.stringify(s), this.now())) throw new CasinoError(`Doubling needs another ${base.toLocaleString('en-US')} points.`);
+        if (!this.repo.casinoRaise(id, userId, base, JSON.stringify(s), this.now())) throw new CasinoError(`Doubling needs another ${short(base)} points.`);
         sp.active++;
       } else if (action === 'h') {
         hand.push(this.playerCard(hand, userId));
@@ -742,7 +743,7 @@ export class Casino {
       if (s.p.length !== 2 || s.doubled) throw new CasinoError('You can only double on your first two cards.');
       s.p.push(this.playerCard(s.p, userId));
       s.doubled = true;
-      if (!this.repo.casinoRaise(id, userId, g.bet, JSON.stringify(s), this.now())) throw new CasinoError(`Doubling needs another ${g.bet.toLocaleString('en-US')} points.`);
+      if (!this.repo.casinoRaise(id, userId, g.bet, JSON.stringify(s), this.now())) throw new CasinoError(`Doubling needs another ${short(g.bet)} points.`);
       this.finish(id, s);
     } else if (action === 'h') {
       s.p.push(this.playerCard(s.p, userId));
@@ -807,7 +808,7 @@ export class Casino {
   async bjReply(g: CasinoRow): Promise<Reply> {
     const s = JSON.parse(g.state) as BjState;
     const done = g.status === 'done';
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const valText = (cards: string[]) => { const v = handValue(cards); return `${v.total}${v.soft && v.total < 21 ? ' SOFT' : ''}`; };
     const net = (g.payout ?? 0) - g.bet;
     const bonus = done && net > 0 && (s.seal ?? 0) > 0 ? ` (Dark Seal +${(s.seal ?? 0) * 10}%)` : '';
@@ -924,7 +925,7 @@ export class Casino {
       state: JSON.stringify({ bet: betCode(bet), n }),
     }, START_POINTS, this.now());
     if (id === null) throw new CasinoError("You don't have that many points.");
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const dot = { red: '🔴', black: '⚫', green: '🟢' }[colorOf(n)];
     const plain = betLabel(bet).replace(/\*/g, '');
     const png = await renderRoulette(n, won ? 'win' : 'lose', `You bet ${plain}`).catch((e) => {
@@ -982,7 +983,7 @@ export class Casino {
       state: JSON.stringify({ mode: 'solo', call, face }),
     }, START_POINTS, this.now());
     if (id === null) throw new CasinoError("You don't have that many points.");
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const png = await this.coinPicture(face, won ? 'win' : 'lose', `You called ${call}`);
     return {
       embed: {
@@ -1026,7 +1027,7 @@ export class Casino {
 
   private challengeReply(g: CasinoRow, note = ''): Reply {
     const st = JSON.parse(g.state) as { target: string | null };
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const expires = Math.floor((g.created_at + BJ_IDLE_MS) / 1000);
     return {
       // a duel pings the player it's for (the embed's mention alone doesn't)
@@ -1074,7 +1075,7 @@ export class Casino {
       kind: 'coinflip', guild_id: g.guild_id, channel_id: g.channel_id, user_id: userId, bet: g.bet, payout: challengerWins ? 0 : g.bet * 2,
       state: JSON.stringify({ mode: 'versus', vs: g.id, face }),
     }, START_POINTS, this.now());
-    if (theirs === null) throw new CasinoError(`Accepting needs ${g.bet.toLocaleString('en-US')} points.`);
+    if (theirs === null) throw new CasinoError(`Accepting needs ${short(g.bet)} points.`);
     this.repo.casinoSettle(id, JSON.stringify({ ...st, opponent: userId, face }), challengerWins ? g.bet * 2 : 0, this.now());
     return this.coinflipDoneReply(this.repo.casinoGet(id)!);
   }
@@ -1098,7 +1099,7 @@ export class Casino {
   /** A finished challenge: the result, or that it was cancelled / declined / expired. */
   private async coinflipDoneReply(g: CasinoRow): Promise<Reply> {
     const st = JSON.parse(g.state) as { target: string | null; opponent?: string; face?: 'heads' | 'tails'; cancelled?: string; expired?: boolean };
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     if (!st.face) {
       const why = st.expired ? 'Nobody took it in time' : st.cancelled === g.user_id ? `<@${g.user_id}> cancelled it` : `<@${st.cancelled}> declined`;
       return {
