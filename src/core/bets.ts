@@ -8,6 +8,7 @@ import type { CurrentGameInfo } from '../riot/types.ts';
 import type { LiveSeen } from './tracker.ts';
 import { assignRoles, roleCounts, type RoleCounts } from './liveRoles.ts';
 import type { LogPoster, Reply } from './service.ts';
+import { short } from './num.ts';
 
 /**
  * Bets: when a tracked player is spotted in a ranked game, the server's bet channel gets a post
@@ -335,7 +336,7 @@ export class Bets {
     }
     return {
       reply: this.roundReply(this.repo.getBetRound(r.id)!),
-      note: `Parlay **${amount}** on **${info.labels.join(' + ')}** at ${fmtOdds(info.odds)} (pays ${Math.round(amount * info.odds)}). Every pick has to hit. ${points - amount} points left.${note}`,
+      note: `Parlay **${short(amount)}** on **${info.labels.join(' + ')}** at ${fmtOdds(info.odds)} (pays ${short(Math.round(amount * info.odds))}). Every pick has to hit. ${short(points - amount)} points left.${note}`,
     };
   }
 
@@ -359,7 +360,7 @@ export class Bets {
     if (!this.repo.placeBet(r.guild_id, r.id, userId, side, amount, this.now(), o)) throw new BetError('You already bet on this game.');
     return {
       reply: this.roundReply(this.repo.getBetRound(r.id)!),
-      note: `Bet **${amount}** on **${side === 'win' ? 'Win' : 'Lose'}** at ${fmtOdds(o)} (pays ${Math.round(amount * o)}). ${points - amount} points left.${note}`,
+      note: `Bet **${short(amount)}** on **${side === 'win' ? 'Win' : 'Lose'}** at ${fmtOdds(o)} (pays ${short(Math.round(amount * o))}). ${short(points - amount)} points left.${note}`,
     };
   }
 
@@ -414,7 +415,7 @@ export class Bets {
     }
     return {
       reply: this.roundReply(this.repo.getBetRound(r.id)!),
-      note: `Bet **${amount}** on **${propLabel(m, side, this.focusName(r))}** at ${fmtOdds(o)} (pays ${Math.round(amount * o)}). ${points - amount} points left.${note}`,
+      note: `Bet **${short(amount)}** on **${propLabel(m, side, this.focusName(r))}** at ${fmtOdds(o)} (pays ${short(Math.round(amount * o))}). ${short(points - amount)} points left.${note}`,
     };
   }
 
@@ -508,9 +509,9 @@ export class Bets {
     if (!amountInput) throw new BetError(usage);
     if (points < 1) throw new BetError("You don't have any points to send.");
     const amount = parseAmount(amountInput, points);
-    if (amount === null) throw new BetError(`Send a whole number from 1 to ${points.toLocaleString('en-US')} (or 50k, 2.5m, "half", "all").`);
+    if (amount === null) throw new BetError(`Send a whole number from 1 to ${short(points)} (or 50k, 2.5m, "half", "all").`);
     if (!this.repo.transferPoints(guildId, from, to, amount, START_POINTS, this.now())) throw new BetError("You don't have that many points.");
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     return {
       embed: {
         title: '💸 Points sent',
@@ -583,10 +584,10 @@ export class Bets {
       embed: {
         title: '🎲 Points',
         color: 0xf5c542,
-        description: `${you ? 'You have' : `<@${targetId}> has`} **${pts.toLocaleString('en-US')}** points` +
-          (rec.won + rec.lost ? ` · ${rec.won}W ${rec.lost}L in bets · ${rec.net >= 0 ? '+' : ''}${rec.net.toLocaleString('en-US')} net` : ' · no bets settled yet'),
+        description: `${you ? 'You have' : `<@${targetId}> has`} **${short(pts)}** points` +
+          (rec.won + rec.lost ? ` · ${rec.won}W ${rec.lost}L in bets · ${rec.net >= 0 ? '+' : ''}${short(rec.net)} net` : ' · no bets settled yet'),
         fields: [
-          ...(top.length ? [{ name: 'Richest bettors in this server', value: top.map((t, i) => `${medal[i] ?? `\`${i + 1}.\``} <@${t.user_id}> · ${t.points.toLocaleString('en-US')}`).join('\n'), inline: false }] : []),
+          ...(top.length ? [{ name: 'Richest bettors in this server', value: top.map((t, i) => `${medal[i] ?? `\`${i + 1}.\``} <@${t.user_id}> · ${short(t.points)}`).join('\n'), inline: false }] : []),
           ...(climb ? [climb] : []),
         ],
         footer: { text: `Your points are the same in every server · everyone starts with ${START_POINTS} · /pay to send some · /bethistory` },
@@ -617,8 +618,8 @@ export class Bets {
     const side = (s: 'win' | 'loss') => bets.filter((b) => b.side === s);
     const sum = (bs: { amount: number }[]) => bs.reduce((n, b) => n + b.amount, 0);
     const paid = (b: { amount: number; payout: number | null }) =>
-      b.payout !== null && settled ? (b.payout ? ` → **+${b.payout - b.amount}**` : ' → lost') : '';
-    const list = (bs: BetRow[]) => (bs.length ? bs.map((b) => `<@${b.user_id}> ${b.amount}${paid(b)}`).join('\n').slice(0, 1000) : '—');
+      b.payout !== null && settled ? (b.payout ? ` → **+${short(b.payout - b.amount)}**` : ' → lost') : '';
+    const list = (bs: BetRow[]) => (bs.length ? bs.map((b) => `<@${b.user_id}> ${short(b.amount)}${paid(b)}`).join('\n').slice(0, 1000) : '—');
 
     const title =
       settled ? `${r.result === 'win' ? '✅' : '❌'} ${focus} ${r.result === 'win' ? 'won' : 'lost'}${champ}`
@@ -656,13 +657,13 @@ export class Bets {
     const tick = (w: boolean | null) => (w === true ? '✅' : w === false ? '❌' : '');
     const parlayLines = parlays.map((p) => {
       const marks = this.legMarks(r, parseLegs(p.side), settled ? r.result : null, outcome);
-      return `<@${p.user_id}> ${p.amount} @ **${fmtOdds(p.odds)}**${paid(p)}: ${marks.map((m) => `${m.label}${tick(m.won)}`).join(' + ')}`;
+      return `<@${p.user_id}> ${short(p.amount)} @ **${fmtOdds(p.odds)}**${paid(p)}: ${marks.map((m) => `${m.label}${tick(m.won)}`).join(' + ')}`;
     });
     const propLines = markets.flatMap((m) => Object.keys(m.odds).flatMap((sd) => {
       const xs = singles.filter((p) => p.market === m.key && p.side === sd);
       if (!xs.length) return [];
       const res = settled && outcome ? ` (${propResult(m, outcome)})` : '';
-      return [`**${shortProp(m, sd)}** ${fmtOdds(m.odds[sd]!)}${res}: ${xs.map((p: PropRow) => `<@${p.user_id}> ${p.amount}${paid(p)}`).join(', ')}`];
+      return [`**${shortProp(m, sd)}** ${fmtOdds(m.odds[sd]!)}${res}: ${xs.map((p: PropRow) => `<@${p.user_id}> ${short(p.amount)}${paid(p)}`).join(', ')}`];
     }));
     const fields = [
       ...(bets.length ? [
@@ -749,7 +750,7 @@ export class Bets {
           channelId
             ? `When a tracked player starts a ranked game, Zeke posts it in <#${channelId}> with the draft and betting buttons.`
             : `Bets are off in this server. Someone with **Manage Server** can turn them on with ${c('bets #channel')}.`,
-          pts !== null ? `You have **${pts.toLocaleString('en-US')}** points.` : '',
+          pts !== null ? `You have **${short(pts)}** points.` : '',
         ].filter(Boolean).join('\n'),
         fields: [
           {
@@ -847,8 +848,8 @@ export class Bets {
     const result = (x: (typeof rows)[number]) =>
       x.status === 'open' || x.status === 'locked' ? '⏳ pending'
       : x.status === 'void' || x.payout === null ? '↩️ refunded'
-      : x.payout > x.amount ? `✅ **+${x.payout - x.amount}**` : `❌ −${x.amount}`;
-    const lines = rows.slice(0, 10).map((x) => `${result(x)} · ${describe(x)} · ${x.amount} @ ${fmtOdds(x.odds)} · <t:${Math.floor(x.placed_at / 1000)}:R>`);
+      : x.payout > x.amount ? `✅ **+${short(x.payout - x.amount)}**` : `❌ −${short(x.amount)}`;
+    const lines = rows.slice(0, 10).map((x) => `${result(x)} · ${describe(x)} · ${short(x.amount)} @ ${fmtOdds(x.odds)} · <t:${Math.floor(x.placed_at / 1000)}:R>`);
 
     // who they back / bet against most
     const fanOf = this.repo.userFanOf(guildId, targetId);
@@ -859,9 +860,9 @@ export class Bets {
         title: `🎲 Bet history${you ? '' : ''}`,
         color: net >= 0 ? 0x3fb950 : 0xf85149,
         description: [
-          `${you ? 'You' : `<@${targetId}>`}: **${won.length}/${done.length}** bets won${done.length ? ` (${Math.round((won.length / done.length) * 100)}%)` : ''} · **${net >= 0 ? '+' : ''}${net.toLocaleString('en-US')}** net`,
-          best && best.payout! > best.amount ? `Best: +${best.payout! - best.amount} (${describe(best)})` : '',
-          worst && worst.payout === 0 ? `Worst: −${worst.amount} (${describe(worst)})` : '',
+          `${you ? 'You' : `<@${targetId}>`}: **${won.length}/${done.length}** bets won${done.length ? ` (${Math.round((won.length / done.length) * 100)}%)` : ''} · **${net >= 0 ? '+' : ''}${short(net)}** net`,
+          best && best.payout! > best.amount ? `Best: +${short(best.payout! - best.amount)} (${describe(best)})` : '',
+          worst && worst.payout === 0 ? `Worst: −${short(worst.amount)} (${describe(worst)})` : '',
           backs ? `📣 Backs **${nameOf(backs.puuid)}** most (${backs.n} bets)` : '',
           fades ? `🙃 Bets against **${nameOf(fades.puuid)}** most (${fades.n} bets)` : '',
         ].filter(Boolean).join('\n'),

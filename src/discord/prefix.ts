@@ -15,6 +15,7 @@ import { stageImport } from '../core/dbImport.ts';
 import { config } from '../config.ts';
 import { COLORS, type Embed } from '../render/embed.ts';
 import { info } from './actions.ts';
+import { short } from '../core/num.ts';
 
 /**
  * "$recent", "$graph flex 30 @friend", "$link EUW ferks kitten#retro", …
@@ -421,7 +422,7 @@ export function createPrefixHandler(
           const sub = (rest[0] ?? 'help').toLowerCase();
           const userOf = (s: string | undefined) => /^<@!?(\d+)>$/.exec(s ?? '')?.[1] ?? (/^\d{15,21}$/.test(s ?? '') ? s : undefined);
           const amountOf = (s: string | undefined) => (s ? (s.startsWith('-') ? -amountValue(s.slice(1)) : amountValue(s)) : NaN);
-          const fmt = (n: number) => n.toLocaleString('en-US');
+          const fmt = short;
           const done = (title: string, d: string, color: number = COLORS.info) => send({ title: `💰 ${title}`, description: d, color });
           const bets = service.bets;
           const repo = service.repoForAdmin();

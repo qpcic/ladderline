@@ -48,6 +48,7 @@ import { OpggClient, OPGG_POSITION, type OpggSource } from '../riot/opgg.ts';
 import { enemyProfile, kindOf, swaps, type BuildChamp } from './build.ts';
 import { buildButtonRow, buildLiveBuildEmbed } from '../render/buildEmbed.ts';
 import type { Tracker } from './tracker.ts';
+import { short } from './num.ts';
 
 export class UserError extends Error {}
 
@@ -1946,7 +1947,7 @@ export class Service {
     const drawAt = previousDay(now + 24 * 3_600_000, g.timezone).to + RECAP_DELAY_MS;
     const mins = Math.max(0, Math.round((drawAt - now) / 60_000));
     const last = this.repo.lastLottoDraw(guildId);
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     const lastLine = last
       ? last.winner_puuid
         ? `Last draw (${last.day_key}): ${(JSON.parse(last.entries) as { puuid: string; name: string }[]).find((e) => e.puuid === last.winner_puuid)?.name ?? '?'} won ${fmt(last.pot)}`
@@ -2009,7 +2010,7 @@ export class Service {
       at: this.now(),
     });
     if (!saved) return null; // already drawn
-    const fmt = (n: number) => n.toLocaleString('en-US');
+    const fmt = short;
     if (winner) {
       const share = Math.floor(pot / winner.users.length);
       for (const u of winner.users) this.repo.walletAdjust(u, share, START_POINTS);
