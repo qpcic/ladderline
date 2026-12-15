@@ -530,11 +530,52 @@ export class Bets {
     return this.repo.wallet(guildId, userId, START_POINTS);
   }
 
-  /** /points: your balance and record, plus the server's top 10. */
+  /**
+   * Per-server climb goals shown under /points: a player's solo queue progress toward a rank,
+   * as a bar from the start of their current tier (or the goal tier, once there) to the goal.
+   */
+  static readonly CLIMB_GOALS: Record<string, { gameName: string; tagLine: string; tier: string; division: string }> = {
+    '1173053793131307008': { gameName: 'PoianecTheBeast', tagLine: 'EUW', tier: 'DIAMOND', division: 'IV' },
+  };
+
+  climbField(guildId: string): { name: string; value: string; inline: boolean } | null {
+    const goal = Bets.CLIMB_GOALS[guildId];
+    if (!goal) return null;
+    const target = { tier: goal.tier, division: goal.division, lp: 0 };
+    const label = `${goal.tier.charAt(0)}${goal.tier.slice(1).toLowerCase()} ${goal.division}`;
+    const name = `🏔️ ${goal.gameName}#${goal.tagLine} → ${label}`;
+    const player = this.repo.findPlayerByRiotId(goal.gameName, goal.tagLine);
+    const snap = player ? this.repo.getSnapshot(player.puuid, 'RANKED_SOLO_5x5') : undefined;
+    if (!snap || !snap.tier || snap.tier === 'UNRANKED') {
+      return { name, value: player ? 'No solo queue rank yet.' : 'Not tracked yet: add them to see the climb.', inline: false };
+    }
+    let now: number, end: number;
+    try {
+      now = absoluteLp({ tier: snap.tier, division: snap.division, lp: snap.lp } as Rank);
+      end = absoluteLp(target as Rank);
+    } catch {
+      return null;
+    }
+    const width = 16;
+    const rank = formatRank({ tier: snap.tier, division: snap.division, lp: snap.lp } as Rank);
+    if (now >= end) return { name, value: `\`${'█'.repeat(width)}\` **100%**\n🎉 Made it: **${rank}**`, inline: false };
+    // the bar starts at the bottom of the player's current tier (IV 0 LP)
+    const start = Math.floor(now / 400) * 400;
+    const share = Math.min(1, Math.max(0, (now - start) / (end - start)));
+    const filled = Math.round(share * width);
+    return {
+      name,
+      value: `\`${'█'.repeat(filled)}${'░'.repeat(width - filled)}\` **${Math.round(share * 100)}%**\n${rank} · **${end - now} LP** to go`,
+      inline: false,
+    };
+  }
+
+  /** /points: your balance and record, plus the server's top 10 (and the server's climb goal, if any). */
   pointsReply(guildId: string, userId: string, targetId = userId): Reply {
     const pts = this.balance(guildId, targetId);
     const rec = this.repo.betRecord(guildId, targetId);
     const top = this.repo.walletTop(guildId, 10);
+    const climb = this.climbField(guildId);
 
     const medal = ['🥇', '🥈', '🥉'];
     const you = targetId === userId;
@@ -546,6 +587,7 @@ export class Bets {
           (rec.won + rec.lost ? ` · ${rec.won}W ${rec.lost}L in bets · ${rec.net >= 0 ? '+' : ''}${rec.net.toLocaleString('en-US')} net` : ' · no bets settled yet'),
         fields: [
           ...(top.length ? [{ name: 'Richest bettors in this server', value: top.map((t, i) => `${medal[i] ?? `\`${i + 1}.\``} <@${t.user_id}> · ${t.points.toLocaleString('en-US')}`).join('\n'), inline: false }] : []),
+          ...(climb ? [climb] : []),
         ],
         footer: { text: `Your points are the same in every server · everyone starts with ${START_POINTS} · /pay to send some · /bethistory` },
       },
