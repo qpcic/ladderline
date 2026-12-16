@@ -427,7 +427,14 @@ export class Repo {
         this.db.exec('ROLLBACK');
         return false;
       }
-      this.db.prepare("UPDATE casino_games SET bet = bet + ?, state = ?, updated_at = ? WHERE id = ? AND status = 'playing'").run(extra, state, at, id);
+      const game = this.db
+        .prepare("UPDATE casino_games SET bet = bet + ?, state = ?, updated_at = ? WHERE id = ? AND status = 'playing'")
+        .run(extra, state, at, id);
+      if (!game.changes) {
+        // the hand finished meanwhile (a double press): don't take the stake
+        this.db.exec('ROLLBACK');
+        return false;
+      }
       this.db.exec('COMMIT');
       return true;
     } catch (e) {
@@ -724,8 +731,8 @@ export class Repo {
   inhousePoolSet(puuids: string[], at: number) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const keep = puuids.map((p) => `'${p.replace(/'/g, "''")}'`).join(',');
-      this.db.prepare(`DELETE FROM inhouse_pool${puuids.length ? ` WHERE puuid NOT IN (${keep})` : ''}`).run();
+      const keep = puuids.map(() => '?').join(',');
+      this.db.prepare(`DELETE FROM inhouse_pool${puuids.length ? ` WHERE puuid NOT IN (${keep})` : ''}`).run(...puuids);
       for (const p of puuids) this.db.prepare('INSERT OR IGNORE INTO inhouse_pool (puuid, added_at) VALUES (?, ?)').run(p, at);
       this.db.exec('COMMIT');
     } catch (e) {

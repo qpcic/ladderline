@@ -302,3 +302,13 @@ test('$casino lobby fits Discord embed limits (a field over 1024 chars breaks $s
   for (const f of r.embed.fields ?? []) assert.ok(f.value.length <= 1024, `${f.name}: ${f.value.length} chars`);
   assert.ok((r.embed.description ?? '').length <= 4096);
 });
+
+test('a double-down on a hand that already finished takes no points', async () => {
+  const { service } = setup();
+  const repo = service['repo'];
+  repo.walletAdjust('u9', 0, 1000);
+  const id = repo.casinoStart({ kind: 'blackjack', guild_id: 'g1', channel_id: 'c1', user_id: 'u9', bet: 100, state: '{}' }, 1000, 0)!;
+  repo.casinoSettle(id, '{}', 0, 1);
+  assert.equal(repo.casinoRaise(id, 'u9', 100, '{}', 2), false);
+  assert.equal(service.casino.balance('u9'), 900);
+});
