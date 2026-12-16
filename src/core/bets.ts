@@ -9,6 +9,7 @@ import type { LiveSeen } from './tracker.ts';
 import { assignRoles, roleCounts, type RoleCounts } from './liveRoles.ts';
 import type { LogPoster, Reply } from './service.ts';
 import { short } from './num.ts';
+import { COLORS } from '../render/embed.ts';
 
 /**
  * Bets: when a tracked player is spotted in a ranked game, the server's bet channel gets a post
@@ -688,7 +689,7 @@ export class Bets {
     return {
       embed: {
         title: '🎲 Points',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description:
           `${you ? 'You have' : `<@${targetId}> has`} **${short(pts)}** points` +
           (rec.won + rec.lost ? ` · ${rec.won}W ${rec.lost}L in bets · ${rec.net >= 0 ? '+' : ''}${short(rec.net)} net` : ' · no bets settled yet'),
@@ -801,7 +802,7 @@ export class Bets {
     return {
       embed: {
         title,
-        color: settled ? (r.result === 'win' ? 0x3fb950 : 0xf85149) : r.status === 'void' ? 0x8b949e : 0xf5c542,
+        color: settled ? (r.result === 'win' ? 0x3fb950 : 0xf85149) : r.status === 'void' ? 0x8b949e : COLORS.gold,
         description,
         ...(fields.length ? { fields } : {}),
         ...(focusWho?.icon ? { thumbnail: { url: focusWho.icon } } : {}),
@@ -894,7 +895,7 @@ export class Bets {
     return {
       embed: {
         title: '🎲 Bets: how it works',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: [
           channelId
             ? `When a tracked player starts a ranked game, Zeke posts it in <#${channelId}> with the draft and betting buttons.`
@@ -974,7 +975,7 @@ export class Bets {
     const you = targetId === userId;
     if (!rows.length) {
       return {
-        embed: { title: '🎲 Bet history', color: 0xf5c542, description: `${you ? "You haven't" : `<@${targetId}> hasn't`} bet on anything yet.` },
+        embed: { title: '🎲 Bet history', color: COLORS.gold, description: `${you ? "You haven't" : `<@${targetId}> hasn't`} bet on anything yet.` },
         files: [],
       };
     }
