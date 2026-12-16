@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LOTTO_PER_GAME } from '../src/core/service.ts';
 import { setup } from './helpers.ts';
+import { runCommand } from '../src/discord/actions.ts';
+import { parsePrefix } from '../src/discord/prefix.ts';
 
 const MIN = 60_000;
 const rank = [{ queueType: 'RANKED_SOLO_5x5', tier: 'GOLD', rank: 'II', lp: 50, wins: 10, losses: 10 }];
@@ -15,6 +17,7 @@ async function server() {
   for (const n of ['Alpha', 'Bravo', 'Charlie']) await service.addPlayer('g1', 'EUW', `${n}#EUW`);
   await service.linkUser('ua', 'EUW', 'Alpha#EUW');
   await service.linkUser('ub', 'EUW', 'Bravo#EUW'); // Charlie isn't linked: tickets, but can't win
+  service.setLottoEnabled('g1', true); // off by default
   await service.tick();
   return { ...t, a, b, c };
 }
@@ -71,4 +74,29 @@ test('lotto: nobody linked rolls the pot over to the next draw; $lotto shows the
   assert.match(r2!.embed.description!, /<@ub> wins/);
   assert.equal(t.service.bets.balance('', 'ub'), before + 3 * LOTTO_PER_GAME);
   assert.equal(t.service.lottoRollover('g1'), 0);
+});
+
+test('lotto is off by default: no draw and $lotto says so until $lotto on', async () => {
+  const t = setup();
+  t.mock.addAccount('Alpha', 'EUW', 'EUW1', rank);
+  await t.service.addPlayer('g1', 'EUW', 'Alpha#EUW');
+  assert.equal(t.service.lottoEnabled('g1'), false);
+  const r = await t.service.lottoReply('g1');
+  assert.match(r.embed.description!, /off/);
+  const day = { from: 0, to: Date.now(), label: 'x' } as unknown as Parameters<typeof t.service.drawLotto>[1];
+  assert.equal(await t.service.drawLotto('g1', day), null);
+  t.service.setLottoEnabled('g1', true);
+  assert.equal(t.service.lottoEnabled('g1'), true);
+});
+
+test('$lotto on / off needs Manage Server', async () => {
+  const t = setup();
+  const run = (text: string, canManageGuild: boolean) =>
+    runCommand(t.service, parsePrefix(text, '$', { callerId: 'u', guildId: 'g1', canManageGuild })!);
+  await assert.rejects(run('$lotto on', false), /Manage Server/);
+  assert.equal(t.service.lottoEnabled('g1'), false);
+  await run('$lotto on', true);
+  assert.equal(t.service.lottoEnabled('g1'), true);
+  await run('$lotto off', true);
+  assert.equal(t.service.lottoEnabled('g1'), false);
 });

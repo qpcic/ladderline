@@ -50,6 +50,8 @@ export interface CommandRequest {
   /** /recap: channel to post in, or turn it off */
   channelId?: string;
   off?: boolean;
+  /** $lotto on / off: turn the server's daily lotto on or off (Manage Server). */
+  lottoSet?: boolean;
   /** For /server's title. */
   guildName?: string;
   /** Servers the bot is in, for /zeke. */
@@ -362,8 +364,20 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       if (casinoCh && req.inChannelId && req.inChannelId !== casinoCh) throw new UserError(`The casino is only open in <#${casinoCh}>.`);
       return service.casino.lobby(req.callerId, p, req.guildId);
     }
-    case 'lotto':
-      return service.lottoReply(needGuild());
+    case 'lotto': {
+      const g = needGuild();
+      if (req.lottoSet !== undefined) {
+        if (!req.canManageGuild) throw new UserError('You need the **Manage Server** permission to turn the lotto on or off.');
+        service.setLottoEnabled(g, req.lottoSet);
+        return only(info(
+          req.lottoSet ? 'Daily lotto on' : 'Daily lotto off',
+          req.lottoSet
+            ? `Every game in the recap is a ticket, drawn each night with the recap (needs a recap channel: \`${p}recap #channel\`). See it with \`${p}lotto\`, turn it off with \`${p}lotto off\`.`
+            : `No more draws in this server. Turn it back on with \`${p}lotto on\`; the pot carried over is kept.`,
+          req.lottoSet ? COLORS.win : COLORS.info));
+      }
+      return service.lottoReply(g);
+    }
     case 'coinflip': {
       // solo (no player), a duel (a player) or open to anyone
       const g = needGuild();

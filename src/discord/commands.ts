@@ -156,6 +156,8 @@ export const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
 
   new SlashCommandBuilder().setName('lotto').setDescription("Today's lotto: the pot, everyone's tickets and chances, and when it's drawn")
     .setIntegrationTypes(SERVER_ONLY.integrations).setContexts(SERVER_ONLY.contexts)
+    .addStringOption((o) => o.setName('turn').setDescription('Turn the daily lotto on or off in this server (Manage Server)')
+      .addChoices({ name: 'on', value: 'on' }, { name: 'off', value: 'off' }))
     .toJSON(),
 
   new SlashCommandBuilder().setName('coinflip').setDescription('Flip a coin for points: solo, against a player, or open to anyone')

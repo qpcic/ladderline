@@ -86,7 +86,8 @@ function toRequest(i: ChatInputCommandInteraction): CommandRequest {
       : undefined,
     // Discord enforces default_member_permissions (Manage Server) on /track itself; /casino is for
     // everyone, so its channel setting checks the member's permissions here.
-    canManageGuild: i.commandName === 'casino' ? !!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) : true,
+    canManageGuild: i.commandName === 'casino' || i.commandName === 'lotto' ? !!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) : true,
+    lottoSet: i.commandName === 'lotto' && o.getString('turn') ? o.getString('turn') === 'on' : undefined,
     inChannelId: i.channelId,
     style: '/',
     region: o.getString('region') ?? undefined,

@@ -1932,12 +1932,24 @@ export class Service {
   }
 
   /** Points carried over from days nobody linked could win. */
+  /** The daily lotto is off unless someone with Manage Server turns it on ($lotto on). */
+  lottoEnabled(guildId: string): boolean {
+    return this.repo.getKv(`lotto_enabled:${guildId}`) === '1';
+  }
+
+  setLottoEnabled(guildId: string, on: boolean): void {
+    this.repo.setKv(`lotto_enabled:${guildId}`, on ? '1' : '0');
+  }
+
   lottoRollover(guildId: string): number {
     return Number(this.repo.getKv(`lotto_rollover:${guildId}`) ?? 0) || 0;
   }
 
   /** $lotto: today's tickets, the pot so far, everyone's chance and when it's drawn. */
   async lottoReply(guildId: string): Promise<Reply> {
+    if (!this.lottoEnabled(guildId)) {
+      return { embed: { title: '🎟️ Daily lotto', description: 'The daily lotto is **off** in this server. Someone with **Manage Server** can turn it on with `$lotto on`.', color: 0x5865f2 }, files: [] };
+    }
     const g = this.guild(guildId);
     const now = this.now();
     const period = today(now, g.timezone);
@@ -1988,6 +2000,7 @@ export class Service {
    * linked: the pot rolls over to the next day. No games: no draw.
    */
   async drawLotto(guildId: string, day: Period): Promise<Reply | null> {
+    if (!this.lottoEnabled(guildId)) return null;
     const entries = await this.lottoEntries(guildId, day);
     const games = entries.reduce((n, e) => n + e.tickets, 0);
     if (!games) return null;
