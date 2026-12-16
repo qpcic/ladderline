@@ -9,3 +9,9 @@ previews
 _to_delete
 *.tgz
 test
+.env.*
+*.db
+*.db-*
+*.db.gz
+docs
+coverage

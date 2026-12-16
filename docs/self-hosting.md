@@ -117,4 +117,4 @@ All state is in the data folder (`data/`, or `/app/data` in Docker/Railway). To 
 
 ## CI
 
-`.github/workflows/ci.yml` runs typecheck, tests and build on Node 22 and 24, the offline demo and a Docker build, on every push and pull request. `docker-publish.yml` publishes multi-arch images to GitHub Container Registry.
+`.github/workflows/ci.yml` runs typecheck, the Prettier format check (`npm run format` fixes it), tests and build on Node 22 and 24, the offline demo and a Docker build, on every push and pull request. `docker-publish.yml` publishes multi-arch images to GitHub Container Registry.
