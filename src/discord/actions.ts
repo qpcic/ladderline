@@ -8,6 +8,7 @@ import type { PlayerRow } from '../db/repo.ts';
 import { COLORS, type Embed } from '../render/embed.ts';
 import { PLATFORM_LABEL } from '../riot/regions.ts';
 import type { LeagueEntryDto } from '../riot/types.ts';
+import { config } from '../config.ts';
 
 /**
  * Transport-agnostic command logic. Slash commands and $prefix messages both
@@ -191,7 +192,7 @@ export function helpEmbed(p: string): Embed {
     title: 'Zeke commands',
     color: COLORS.info,
     description: [
-      `Every command works as \`/name\` or \`$name\`.`,
+      config.prefix ? `Every command works as \`/name\` or \`${config.prefix}name\`.` : 'Every command is a slash command: `/name`.',
       `With nothing after it, a command uses **your main account**. Add \`@user\` or \`Name#TAG\` to see someone else. Accounts Zeke already knows work with part of the name: \`${p}r kitten\`.`,
       `New here? ${c('zeke')} has a quick intro and links.`,
     ].join('\n'),
@@ -233,7 +234,8 @@ export function helpEmbed(p: string): Embed {
           `${c('track add|remove|list')} accounts on the leaderboard (Manage Server)`,
           `${c('recap')} daily leaderboards every midnight, weekly on Mondays (Manage Server)`,
           `${c('log')} post every new game of the tracked accounts to a channel (Manage Server)`,
-          `${c('bet')} how bets work · ${c('bets #channel')} turn them on (Manage Server) · ${c('points')} your balance · ${c('pay @user 500')} send points · ${c('casino')} blackjack, slots and roulette (${c('roulette 500 red')}; ${c('casino #channel')} locks it to one channel, Manage Server) · ${c('bethistory')} your bets`,
+          `${c('bet')} how bets work · ${c('bets #channel')} turn them on (Manage Server) · ${c('points')} your balance · ${c('pay @user 500')} send points · ${c('bethistory')} your bets`,
+          `${c('casino')} blackjack, slots and roulette (${c('casino #channel')} locks it to one channel, Manage Server) · ${c('roulette 500 red')} · ${c('coinflip 500')} solo, vs a player or open · ${c('lotto')} the daily lotto (${c('lotto on')}, Manage Server)`,
           `${c('server')} tracked accounts and this server's recap / game log channels`,
         ].join('\n'),
       },

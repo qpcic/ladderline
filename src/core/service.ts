@@ -61,6 +61,7 @@ import { enemyProfile, kindOf, swaps, type BuildChamp } from './build.ts';
 import { buildButtonRow, buildLiveBuildEmbed } from '../render/buildEmbed.ts';
 import type { Tracker } from './tracker.ts';
 import { short } from './num.ts';
+import { COLORS } from '../render/embed.ts';
 
 export class UserError extends Error {}
 
@@ -450,7 +451,7 @@ export class Service {
       },
       this.assets,
     );
-    return { embed: { color: 0x5865f2, image: { url: 'attachment://ladder.png' } }, files: [{ name: 'ladder.png', data: png }] };
+    return { embed: { color: COLORS.digest, image: { url: 'attachment://ladder.png' } }, files: [{ name: 'ladder.png', data: png }] };
   }
 
   /**
@@ -783,7 +784,7 @@ export class Service {
     const top = [...rows].sort((a, b) => b.games - a.games)[0]!;
     return {
       embed: {
-        color: 0x5865f2,
+        color: COLORS.digest,
         image: { url: 'attachment://roles.png' },
         footer: {
           text: `Mostly ${roleName(top.role)} (${Math.round((top.games / mine.length) * 100)}%)${fetched >= ROLES_NEW_MAX ? ' · some older games not loaded yet' : ''}`,
@@ -967,7 +968,7 @@ export class Service {
     const png = await renderChamp(card, this.assets, sd, this.now());
     return {
       embed: {
-        color: 0x5865f2,
+        color: COLORS.digest,
         image: { url: 'attachment://champ.png' },
         ...(fetched >= 10 ? { footer: { text: `Fetched ${fetched} games from Riot for this; next time it's instant.` } } : {}),
       },
@@ -1045,7 +1046,7 @@ export class Service {
     return {
       embed: {
         title: `Peak ranks · ${player.game_name}#${player.tag_line}`,
-        color: 0x5865f2,
+        color: COLORS.digest,
         ...(emblem && /^https?:/.test(emblem) ? { thumbnail: { url: emblem } } : {}),
         fields: order.map((q) => {
           const b = best.get(q)!;
@@ -1152,7 +1153,7 @@ export class Service {
     return {
       embed: {
         title,
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: lines.join('\n') || undefined,
         ...(changes.length ? { fields: [{ name: 'Rank changes', value: changes.slice(0, 15).join('\n') }] } : {}),
       },
@@ -1338,7 +1339,7 @@ export class Service {
     const png = await renderBanPlan(report, this.assets);
     const bans = report.priorityBans.map((b) => b.championName).join(', ');
     return {
-      embed: { color: 0xe74c3c, image: { url: 'attachment://scout.png' }, footer: { text: bans ? `Priority bans: ${bans}` : 'No ban suggestions' } },
+      embed: { color: COLORS.loss, image: { url: 'attachment://scout.png' }, footer: { text: bans ? `Priority bans: ${bans}` : 'No ban suggestions' } },
       files: [{ name: 'scout.png', data: png }],
     };
   }
@@ -1375,7 +1376,7 @@ export class Service {
     const png = await renderBanPlan(report, this.assets);
     const bans = report.priorityBans.map((b) => b.championName).join(', ');
     return {
-      embed: { color: 0xe74c3c, image: { url: 'attachment://scout.png' }, footer: { text: bans ? `Priority bans: ${bans}` : 'No ban suggestions' } },
+      embed: { color: COLORS.loss, image: { url: 'attachment://scout.png' }, footer: { text: bans ? `Priority bans: ${bans}` : 'No ban suggestions' } },
       files: [{ name: 'scout.png', data: png }],
     };
   }
@@ -2029,7 +2030,7 @@ export class Service {
     const leader = series[0]!;
     return {
       embed: {
-        color: 0x5865f2,
+        color: COLORS.digest,
         image: { url: 'attachment://lp-race.png' },
         footer: { text: net(leader) > -Infinity ? `${leader.name} gained the most · ${series.length} players` : `${series.length} players` },
       },
@@ -2097,7 +2098,12 @@ export class Service {
         `No ${queueName(queueId)} games ${personalSpan(kind, window)}. 💤` +
         (pending ? `\n_${pending} game${pending === 1 ? '' : 's'} waiting for LP to update_` : '');
       return {
-        embed: { author: { name: `${player.game_name}#${player.tag_line} · ${PLATFORM_LABEL[player.platform]}` }, title, description: desc, color: 0x5865f2 },
+        embed: {
+          author: { name: `${player.game_name}#${player.tag_line} · ${PLATFORM_LABEL[player.platform]}` },
+          title,
+          description: desc,
+          color: COLORS.digest,
+        },
         files: [],
       };
     }
@@ -2131,7 +2137,7 @@ export class Service {
     const g = this.guild(guildId);
     return this.leaderboardFor(this.repo.trackedInGuild(guildId), g.timezone, kind, queueId, {
       title: `Leaderboard · ${recapTitle(kind)} · ${queueName(queueId)}`,
-      none: 'No accounts tracked in this server yet. Use `/track add` or `$track add`.',
+      none: 'No accounts tracked in this server yet. Add some with `/track add`.',
       who: 'tracked account',
     });
   }
@@ -2173,7 +2179,7 @@ export class Service {
           description: list.length
             ? `No ranked games by the ${list.length} tracked account${list.length === 1 ? '' : 's'} today. 💤`
             : 'No accounts tracked in this server yet. Use `/track add`.',
-          color: 0x5865f2,
+          color: COLORS.digest,
         },
         files: [],
       });
@@ -2240,7 +2246,7 @@ export class Service {
       this.assets,
       sd,
     );
-    return { embed: { color: 0xf5c542, image: { url: 'attachment://games.png' } }, files: [{ name: 'games.png', data: png }] };
+    return { embed: { color: COLORS.gold, image: { url: 'attachment://games.png' } }, files: [{ name: 'games.png', data: png }] };
   }
 
   /**
@@ -2295,7 +2301,7 @@ export class Service {
   }
 
   /** Points carried over from days nobody linked could win. */
-  /** The daily lotto is off unless someone with Manage Server turns it on ($lotto on). */
+  /** The daily lotto is off unless someone with Manage Server turns it on (/lotto turn:on). */
   lottoEnabled(guildId: string): boolean {
     return this.repo.getKv(`lotto_enabled:${guildId}`) === '1';
   }
@@ -2314,8 +2320,8 @@ export class Service {
       return {
         embed: {
           title: '🎟️ Daily lotto',
-          description: 'The daily lotto is **off** in this server. Someone with **Manage Server** can turn it on with `$lotto on`.',
-          color: 0x5865f2,
+          description: 'The daily lotto is **off** in this server. Someone with **Manage Server** can turn it on with `/lotto turn:on`.',
+          color: COLORS.digest,
         },
         files: [],
       };
@@ -2348,7 +2354,7 @@ export class Service {
     return {
       embed: {
         title: '🎟️ Daily lotto',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: [
           `Every ranked game a tracked player finishes today is a ticket for them and adds **${short(LOTTO_PER_GAME)}** to the pot.`,
           `Pot: **${short(pot)}** · ${games} ticket${games === 1 ? '' : 's'} · drawn <t:${Math.floor(drawAt / 1000)}:R> with the daily recap${g.recap_channel_id ? ` in <#${g.recap_channel_id}>` : ''}.`,
@@ -2422,7 +2428,7 @@ export class Service {
     return {
       embed: {
         title: `🎟️ Daily lotto · ${day.label}`,
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: winner
           ? `${winner.users.map((u) => `<@${u}>`).join(' & ')} win${winner.users.length === 1 ? 's' : ''} **${short(pot)}** with **${winner.player.game_name}**: ${winner.tickets} of ${winnable} ticket${winnable === 1 ? '' : 's'} (${Math.round(chance * 100)}%)${winner.users.length > 1 ? `, split ${winner.users.length} ways` : ''}! 🎉`
           : `Nobody with tickets has a linked Discord (\`/link\`), so the **${short(pot)}** rolls over to tomorrow.`,
@@ -2458,7 +2464,7 @@ export class Service {
       const msg = d.players.length
         ? `No ${queueName(queueId)} games in the ${kind === 'daily' ? 'past 24 hours' : 'past 7 days'} by the ${d.players.length} ${text.who}${d.players.length === 1 ? '' : 's'}. 💤`
         : text.none;
-      return { embed: { title, description: msg, color: 0x5865f2 }, files: [] };
+      return { embed: { title, description: msg, color: COLORS.digest }, files: [] };
     }
 
     const rows = this.leaderboardRows(played, period, queueId).slice(0, 20);
@@ -2484,7 +2490,7 @@ export class Service {
         this.assets,
         sd,
       );
-      return { embed: { color: 0x5865f2, image: { url: 'attachment://leaderboard.png' } }, files: [{ name: 'leaderboard.png', data: png }] };
+      return { embed: { color: COLORS.digest, image: { url: 'attachment://leaderboard.png' } }, files: [{ name: 'leaderboard.png', data: png }] };
     } catch (e) {
       this.log(`leaderboard render failed, using text: ${(e as Error).message}`);
       return { embed: buildLeaderboardEmbed({ ...d, players: played }, title), files: [] };
@@ -2779,7 +2785,7 @@ export class Service {
     return {
       embed: {
         title: guildName ? `${guildName} · Zeke` : 'Server settings',
-        color: 0x5865f2,
+        color: COLORS.digest,
         fields: [
           { name: 'Tracked accounts', value: `**${tracked.length}**${tracked.length ? ` · ${active} played in the past 7 days` : ''}`, inline: true },
           { name: 'Timezone', value: g.timezone, inline: true },

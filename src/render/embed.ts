@@ -23,6 +23,8 @@ export const COLORS = {
   promoted: 0xf1c40f,
   digest: 0x5865f2,
   info: 0x3498db,
+  /** casino, lotto and other points embeds */
+  gold: 0xf5c542,
 } as const;
 
 /** Total character count as Discord measures it, to stay under 6000. */

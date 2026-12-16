@@ -42,6 +42,7 @@ import {
 import { parseAmount, START_POINTS } from './bets.ts';
 import type { LogPoster, Reply } from './service.ts';
 import { short } from './num.ts';
+import { COLORS } from '../render/embed.ts';
 
 /**
  * $casino: solo blackjack and League-item slots for bet points (the same wallet as bets).
@@ -232,7 +233,7 @@ export class Casino {
     return {
       embed: {
         title: '🎰 Zeke Casino',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: [
           `You have **${short(this.balance(userId))}** points (the same points as bets).`,
           st.games
@@ -374,7 +375,7 @@ export class Casino {
     return {
       embed: {
         title: '📊 Zeke Casino · all servers',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: all.games
           ? [
               `**${short(all.games)}** games by **${g.players}** player${g.players === 1 ? '' : 's'} · **${short(all.wagered)}** points bet`,
@@ -687,7 +688,17 @@ export class Casino {
     return {
       embed: {
         title: '🎰 Slots',
-        color: r.blade ? 0xb28dff : jackpot ? 0xf5c542 : r.free.spins ? 0xb28dff : payout > (freeSpin ? 0 : bet) ? 0x3fb950 : payout > 0 ? 0x8b949e : 0xf85149,
+        color: r.blade
+          ? 0xb28dff
+          : jackpot
+            ? COLORS.gold
+            : r.free.spins
+              ? 0xb28dff
+              : payout > (freeSpin ? 0 : bet)
+                ? 0x3fb950
+                : payout > 0
+                  ? 0x8b949e
+                  : 0xf85149,
         description: [
           `<@${userId}> ${freeSpin ? 'free spin at' : 'bet'} **${short(bet)}**: ${headline}`,
           ev ? `🎉 **Spatula Event** · ends <t:${Math.floor(ev.until / 1000)}:R>` : '',
@@ -741,7 +752,7 @@ export class Casino {
   async reaperPick(id: number, userId: string, row: 0 | 2): Promise<Reply> {
     const g = this.repo.casinoGet(id);
     if (!g || g.kind !== 'reaper') throw new CasinoError("That Reaper's Toll is gone.");
-    if (g.user_id !== userId) throw new CasinoError("That's not your spin. Open your own with `$casino`.");
+    if (g.user_id !== userId) throw new CasinoError("That's not your spin. Open your own with `/casino`.");
     const picked = this.reaperSettle(id, row);
     const s = JSON.parse(this.repo.casinoGet(id)!.state) as { top: SpinResult; bottom: SpinResult; bet: number };
     const chosen = picked === 0 ? s.top : s.bottom,
@@ -933,7 +944,7 @@ export class Casino {
   async bjAction(id: number, userId: string, action: 'h' | 's' | 'd' | 'p'): Promise<Reply> {
     const g = this.repo.casinoGet(id);
     if (!g || g.kind !== 'blackjack') throw new CasinoError('That hand is gone.');
-    if (g.user_id !== userId) throw new CasinoError("That's not your hand. Open your own with `$casino`.");
+    if (g.user_id !== userId) throw new CasinoError("That's not your hand. Open your own with `/casino`.");
     if (g.status !== 'playing') return this.bjReply(g);
     const s = JSON.parse(g.state) as BjState;
     s.base ??= s.doubled ? g.bet / 2 : g.bet;
@@ -1338,7 +1349,7 @@ export class Casino {
       ...(st.target ? { content: `<@${st.target}>` } : {}),
       embed: {
         title: st.target ? '⚔️ Coinflip duel' : '🎯 Open coinflip',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: [
           st.target
             ? `<@${g.user_id}> challenges <@${st.target}> to a coinflip for **${short(g.bet)}**!`
@@ -1375,7 +1386,7 @@ export class Casino {
       return this.coinflipDoneReply(this.repo.casinoGet(id)!);
     }
     if (userId === g.user_id) throw new CasinoError("You can't accept your own coinflip. Cancel it if you changed your mind.");
-    if (st.target && st.target !== userId) throw new CasinoError('This duel is for someone else. Start your own with `$coinflip`.');
+    if (st.target && st.target !== userId) throw new CasinoError('This duel is for someone else. Start your own with `/coinflip`.');
     const face = this.flip();
     const challengerWins = face === 'heads';
     // the opponent's stake goes in (and is paid out) as its own game, the challenger's is settled
@@ -1433,7 +1444,7 @@ export class Casino {
       content: '',
       embed: {
         title: '🪙 Coinflip duel',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: [
           `<@${g.user_id}> (heads) vs <@${st.opponent}> (tails) for **${short(g.bet)}** each: it's **${st.face}**!`,
           `🏆 <@${winner}> wins **${short(g.bet * 2)}** · <@${loser}> −${short(g.bet)}`,

@@ -21,6 +21,7 @@ import {
 import { rankAt } from '../render/image/lpGraph.ts';
 import { formatRank, formatTierDiv, type Rank } from './rank.ts';
 import { UserError, type Reply, type Service } from './service.ts';
+import { COLORS } from '../render/embed.ts';
 
 /** `$admin 5v5 …`: the list, tonight's pool, and team generation. Owner console only. */
 
@@ -450,7 +451,7 @@ export class InhouseAdmin {
     return {
       embed: {
         title: '5v5 rating',
-        color: 0xf5c542,
+        color: COLORS.gold,
         description: played.length
           ? played
               .slice(0, 30)
