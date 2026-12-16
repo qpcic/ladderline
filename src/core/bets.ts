@@ -436,7 +436,7 @@ export class Bets {
    * Returns the refreshed round post and a short confirmation for the bettor.
    */
   place(roundId: number, userId: string, side: 'win' | 'loss', amountInput: string): { reply: Reply; note: string } {
-    // Betting needs a linked account, so Zeke can tell who is playing; players sit their own game out.
+    // Betting needs a linked account, so Ladderline can tell who is playing; players sit their own game out.
     const { r, points, note } = this.gate(roundId, userId);
     if (this.repo.getBet(r.id, userId)) throw new BetError('You already bet on this game.');
     const amount = parseAmount(amountInput, points);
@@ -898,7 +898,7 @@ export class Bets {
         color: COLORS.gold,
         description: [
           channelId
-            ? `When a tracked player starts a ranked game, Zeke posts it in <#${channelId}> with the draft and betting buttons.`
+            ? `When a tracked player starts a ranked game, Ladderline posts it in <#${channelId}> with the draft and betting buttons.`
             : `Bets are off in this server. Someone with **Manage Server** can turn them on with ${c('bets #channel')}.`,
           pts !== null ? `You have **${short(pts)}** points.` : '',
         ]
@@ -945,9 +945,9 @@ export class Bets {
           {
             name: '💰 Points',
             value: [
-              `Points aren't real. Everyone starts with **${START_POINTS}**, and they're the same in every server with Zeke.`,
+              `Points aren't real. Everyone starts with **${START_POINTS}**, and they're the same in every server with Ladderline.`,
               `Broke? Your next bet tops you up to **${BAILOUT_TO}**.`,
-              `Every game of yours Zeke logs gives you **+${GAME_REWARD}**, plus **+${BETTOR_BONUS}** for each person who bet on it (link your account with \`/link\`).`,
+              `Every game of yours Ladderline logs gives you **+${GAME_REWARD}**, plus **+${BETTOR_BONUS}** for each person who bet on it (link your account with \`/link\`).`,
             ].join('\n'),
             inline: false,
           },

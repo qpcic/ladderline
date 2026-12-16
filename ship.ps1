@@ -1,6 +1,6 @@
-# Zeke ship: commit everything, push, open a PR into main and merge it (normal merge commit).
+﻿# Ladderline ship: commit everything, push, open a PR into main and merge it (normal merge commit).
 # The merge commit gets your note as its title + a bullet list of every commit going out,
-# which is what Zeke posts to the updates channel.
+# which is what Ladderline posts to the updates channel.
 # Usage (through ship.cmd):  ship "what changed"
 param([string]$Note = '')
 
@@ -28,7 +28,7 @@ function Run([string]$exe, [string[]]$argv) {
 
 $branch = (Run git @('branch', '--show-current')).out
 Write-Host ''
-Write-Host '  ZEKE SHIP ' -NoNewline -ForegroundColor Black -BackgroundColor Yellow
+Write-Host '  LADDERLINE SHIP ' -NoNewline -ForegroundColor Black -BackgroundColor Yellow
 Write-Host "  $branch -> main" -ForegroundColor Yellow
 if ($Note) { Line "  `"$Note`"" 'White' }
 
@@ -66,10 +66,10 @@ Ok "Pushed to origin/$branch"
 # 3. list every commit not on main yet, oldest first (merge commits skipped)
 Step 3 'Release notes'
 $null = Run git @('fetch', 'origin', 'main', '--quiet')
-$title = if ($Note) { $Note } else { 'Zeke update' }
+$title = if ($Note) { $Note } else { 'Ladderline update' }
 $log = (Run git @('log', 'origin/main..HEAD', '--no-merges', '--reverse', '--pretty=format:- %s')).out
 if (-not $log) { Fail "Nothing to ship: $branch has no commits that are not on main." }
-$notesFile = Join-Path $env:TEMP 'zeke-ship-notes.txt'
+$notesFile = Join-Path $env:TEMP 'ladderline-ship-notes.txt'
 [IO.File]::WriteAllText($notesFile, $log + "`n", (New-Object Text.UTF8Encoding $false))
 $commits = @($log -split "`r?`n" | Where-Object { $_ })
 foreach ($l in $commits) { Write-Host '      * ' -NoNewline -ForegroundColor Magenta; Write-Host $l.Substring(2) }

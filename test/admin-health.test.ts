@@ -6,7 +6,7 @@ import { healthEmbed, parseStatsPeriod, statsEmbed } from '../src/discord/admin.
 import { validateEmbed } from '../src/render/embed.ts';
 import { setup } from './helpers.ts';
 
-const fakeClient = { ws: { ping: 42 }, guilds: { cache: new Map([['g1', { name: 'Zeke HQ' }]]) } } as unknown as Client;
+const fakeClient = { ws: { ping: 42 }, guilds: { cache: new Map([['g1', { name: 'Ladderline HQ' }]]) } } as unknown as Client;
 const ranks = [{ queueType: 'RANKED_SOLO_5x5', tier: 'GOLD', rank: 'II', lp: 50, wins: 10, losses: 10 }];
 
 test('api metrics: status buckets and latency percentiles', () => {
@@ -58,7 +58,7 @@ test('$admin health and stats: real data in, valid embeds out', async () => {
   assert.match(s.description!, /\*\*4\*\* commands by \*\*1\*\* user in \*\*1\*\* server · 25% errors/);
   const sf = Object.fromEntries(s.fields!.map((f) => [f.name, f.value]));
   assert.match(sf['Top commands']!, /`recent +` █+ 2/);
-  assert.match(sf['Top servers']!, /Zeke HQ · 4/);
+  assert.match(sf['Top servers']!, /Ladderline HQ · 4/);
   assert.doesNotMatch(sf['Top commands']!, /old/, '10 days ago is outside 7d');
   assert.match(statsEmbed(service, fakeClient, 'all', clock.now()).description!, /\*\*5\*\* commands/);
 

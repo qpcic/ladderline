@@ -13,7 +13,7 @@ const src = config.dbPath;
 if (!existsSync(src)) throw new Error(`No database at ${src}`);
 const stamp = new Date().toISOString().slice(0, 10);
 const tmp = join(dirname(src), `export-${Date.now()}.db`);
-const out = join(dirname(src), `zeke-export-${stamp}.db.gz`);
+const out = join(dirname(src), `ladderline-export-${stamp}.db.gz`);
 
 const db = new DatabaseSync(src);
 db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);

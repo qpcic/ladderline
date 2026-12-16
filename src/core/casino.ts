@@ -232,7 +232,7 @@ export class Casino {
     }
     return {
       embed: {
-        title: '🎰 Zeke Casino',
+        title: '🎰 Ladderline Casino',
         color: COLORS.gold,
         description: [
           `You have **${short(this.balance(userId))}** points (the same points as bets).`,
@@ -374,7 +374,7 @@ export class Casino {
     const medal = ['🥇', '🥈', '🥉', '4.', '5.'];
     return {
       embed: {
-        title: '📊 Zeke Casino · all servers',
+        title: '📊 Ladderline Casino · all servers',
         color: COLORS.gold,
         description: all.games
           ? [

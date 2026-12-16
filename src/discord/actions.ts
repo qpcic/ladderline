@@ -15,7 +15,7 @@ import { config } from '../config.ts';
  * parse into a CommandRequest and render the returned Reply.
  */
 export type CommandName =
-  | 'zeke'
+  | 'ladderline'
   | 'ladder'
   | 'champ'
   | 'analyze'
@@ -89,7 +89,7 @@ export interface CommandRequest {
   lottoSet?: boolean;
   /** For /server's title. */
   guildName?: string;
-  /** Servers the bot is in, for /zeke. */
+  /** Servers the bot is in, for /ladderline. */
   serverCount?: number;
   /** /scout: several players (first one is also in riotId) */
   riotIds?: string[];
@@ -122,7 +122,7 @@ function ranksText(entries: LeagueEntryDto[]): string {
   return rs.join('\n') || 'Unranked';
 }
 
-const REPO = 'https://github.com/qpcic/zeke';
+const REPO = 'https://github.com/qpcic/ladderline';
 export const LINKS = {
   support: 'https://discord.gg/Zf6zYWEJNK',
   github: REPO,
@@ -130,18 +130,18 @@ export const LINKS = {
   privacy: `${REPO}/blob/main/docs/privacy-policy.md`,
 };
 
-/** /zeke: what the bot is, how to start, and the useful links. */
-export function zekeEmbed(p: string, s: { players: number; linkedUsers: number; servers?: number }, env = process.env): Embed {
+/** /ladderline: what the bot is, how to start, and the useful links. */
+export function aboutEmbed(p: string, s: { players: number; linkedUsers: number; servers?: number }, env = process.env): Embed {
   const c = (x: string) => `\`${p}${x}\``;
   const clientId = env.DISCORD_CLIENT_ID;
   const invite = clientId ? `https://discord.com/oauth2/authorize?client_id=${clientId}` : null;
   const sha = env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7);
   return {
-    title: 'Zeke',
+    title: 'Ladderline',
     url: LINKS.github,
     color: COLORS.info,
     description:
-      'League of Legends stats in Discord. Link your Riot account and Zeke records every ranked game with its LP, ' +
+      'League of Legends stats in Discord. Link your Riot account and Ladderline records every ranked game with its LP, ' +
       'so you get scoreboards, recaps, LP graphs, live games, server leaderboards and Scout reports, all as images.',
     fields: [
       {
@@ -160,7 +160,7 @@ export function zekeEmbed(p: string, s: { players: number; linkedUsers: number; 
         name: '🔗 Links',
         value: [
           `[Support server](${LINKS.support})`,
-          invite ? `[Add Zeke to a server](${invite})` : null,
+          invite ? `[Add Ladderline to a server](${invite})` : null,
           `[GitHub](${LINKS.github})`,
           `[Terms](${LINKS.terms})`,
           `[Privacy](${LINKS.privacy})`,
@@ -189,12 +189,12 @@ export function helpEmbed(p: string): Embed {
   // Prefix users get the short aliases; slash users see the plain names.
   const a = (...names: string[]) => (slash ? '' : ` · ${names.map((n) => `\`${p}${n}\``).join(' ')}`);
   return {
-    title: 'Zeke commands',
+    title: 'Ladderline commands',
     color: COLORS.info,
     description: [
       config.prefix ? `Every command works as \`/name\` or \`${config.prefix}name\`.` : 'Every command is a slash command: `/name`.',
-      `With nothing after it, a command uses **your main account**. Add \`@user\` or \`Name#TAG\` to see someone else. Accounts Zeke already knows work with part of the name: \`${p}r kitten\`.`,
-      `New here? ${c('zeke')} has a quick intro and links.`,
+      `With nothing after it, a command uses **your main account**. Add \`@user\` or \`Name#TAG\` to see someone else. Accounts Ladderline already knows work with part of the name: \`${p}r kitten\`.`,
+      `New here? ${c('ladderline')} has a quick intro and links.`,
     ].join('\n'),
     fields: [
       {
@@ -300,8 +300,8 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
     case 'help':
       return only(helpEmbed(p));
 
-    case 'zeke':
-      return only(zekeEmbed(p, { ...service.stats(), servers: req.serverCount }));
+    case 'ladderline':
+      return only(aboutEmbed(p, { ...service.stats(), servers: req.serverCount }));
 
     case 'link': {
       // No Riot ID: just the panel (accounts + Add / Remove / Set main buttons).
@@ -389,7 +389,7 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
             '🎲 Bets',
             cur
               ? `Bets are posted in <#${cur}> when a tracked player starts a ranked game.\nChange it with ${c('bets #channel')} or turn it off with ${c('bets off')}.`
-              : `Bets are off. Turn them on with ${c('bets #channel')}: when a tracked player starts a ranked game, Zeke posts it there and people bet points (not real) on Win or Lose.`,
+              : `Bets are off. Turn them on with ${c('bets #channel')}: when a tracked player starts a ranked game, Ladderline posts it there and people bet points (not real) on Win or Lose.`,
           ),
         );
       }

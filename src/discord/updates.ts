@@ -36,7 +36,7 @@ export function changeText(message: string): string {
   if (/^Merge (pull request|branch|remote-tracking branch) /.test(lines[0] ?? '') && lines.slice(1).some((l) => l.trim())) lines.shift();
   while (lines.length && !lines[0]!.trim()) lines.shift();
   // ship.cmd: "<note>" + "- <commit>" bullets. Drop bullets that just repeat the note,
-  // and the generic "Zeke update" title when there are bullets to show instead.
+  // and the generic "Ladderline update" title when there are bullets to show instead.
   const norm = (x: string) =>
     x
       .replace(/^[-*]\s+/, '')
@@ -45,7 +45,7 @@ export function changeText(message: string): string {
   const subject = lines[0] ?? '';
   let rest = lines.slice(1).filter((l) => !/^[-*]\s+/.test(l) || norm(l) !== norm(subject));
   const hasBullets = rest.some((l) => /^[-*]\s+/.test(l));
-  if (hasBullets && /^zeke update$/i.test(subject.trim())) return rest.join('\n').trim();
+  if (hasBullets && /^(zeke|ladderline) update$/i.test(subject.trim())) return rest.join('\n').trim();
   rest = rest.join('\n').trim() ? rest : [];
   return [subject, ...rest].join('\n').trim();
 }
@@ -53,7 +53,7 @@ export function changeText(message: string): string {
 export function updateEmbed(c: CommitInfo) {
   const short = c.sha.slice(0, 7);
   return {
-    title: 'Zeke Bot was just updated!',
+    title: 'Ladderline was just updated!',
     url: c.repo ? `https://github.com/${c.repo}/commit/${c.sha}` : undefined,
     description: (changeText(c.message) || '_No details._').slice(0, 4000),
     color: COLORS.info,

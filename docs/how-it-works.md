@@ -1,10 +1,10 @@
-# How Zeke works
+# How Ladderline works
 
 [← Back to README](../README.md)
 
 ## LP tracking
 
-Riot's match data (match-v5) contains no LP. Zeke works it out by comparing the player's rank (league-v4) before and after each game:
+Riot's match data (match-v5) contains no LP. Ladderline works it out by comparing the player's rank (league-v4) before and after each game:
 
 - **One LP scale:** every rank maps to a single number (`tier × 400 + division × 100 + LP`; Master and above = 2800 + LP), so promotions and demotions diff correctly.
 - **Waiting for the ladder:** a finished game stays *pending* until the queue's wins + losses go up, since the ladder often updates a minute or two after the match.
@@ -17,7 +17,7 @@ Riot's match data (match-v5) contains no LP. Zeke works it out by comparing the 
 
 ## Polling
 
-Every account Zeke has seen (linked, tracked or looked up) stays tracked, and is polled at most once even if it's in several servers. How often depends on activity:
+Every account Ladderline has seen (linked, tracked or looked up) stays tracked, and is polled at most once even if it's in several servers. How often depends on activity:
 
 | Account state | Checked |
 |---|---|
@@ -31,7 +31,7 @@ Each check is one request, plus about two per new game. The client follows Riot'
 
 ## Scouting (`/scout`)
 
-From one player's name, Zeke takes their last 50 team games: Ranked 5s first, then Flex to fill the rest.
+From one player's name, Ladderline takes their last 50 team games: Ranked 5s first, then Flex to fill the rest.
 1. **Team:** the player plus the 4 allies who appear most often (at least 3 shared games).
 2. **Roles:** the best overall assignment of everyone's positions, so two mids get split sensibly.
 3. **Bans per player:** of their 10 most played champions, the 3 best winrates, counting only champions with at least 5 games.
@@ -39,7 +39,7 @@ From one player's name, Zeke takes their last 50 team games: Ranked 5s first, th
 
 Ranked 5s carries **90%** of the weight in all of this (`FIVES_WEIGHT`). Winrates are pulled toward 50% when there's little data, so a 9W 1L in Flex doesn't outrank a strong Ranked 5s pick.
 
-Riot doesn't document the Ranked 5s queue ID, so Zeke finds it on the first scan and stores it. Scouted players are **not** added to tracking.
+Riot doesn't document the Ranked 5s queue ID, so Ladderline finds it on the first scan and stores it. Scouted players are **not** added to tracking.
 
 ## Profile ladder position
 

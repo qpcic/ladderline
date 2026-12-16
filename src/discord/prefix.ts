@@ -130,10 +130,11 @@ const ALIASES: Record<string, CommandName> = {
   bans: 'scout',
   help: 'help',
   commands: 'help',
-  zeke: 'zeke',
-  about: 'zeke',
-  info: 'zeke',
-  invite: 'zeke',
+  ladderline: 'ladderline',
+  zeke: 'ladderline', // the bot's old name
+  about: 'ladderline',
+  info: 'ladderline',
+  invite: 'ladderline',
 };
 
 const QUEUE_WORDS: Record<string, number> = {
