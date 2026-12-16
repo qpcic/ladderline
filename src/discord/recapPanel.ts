@@ -13,8 +13,11 @@ export function parseRecapId(customId: string): { action: string; guildId: strin
   return m ? { action: m[1]!, guildId: m[2]! } : null;
 }
 
-const ROW = 1, BUTTON = 2, CHANNEL_SELECT = 8;
-const GUILD_TEXT = 0, GUILD_ANNOUNCEMENT = 5;
+const ROW = 1,
+  BUTTON = 2,
+  CHANNEL_SELECT = 8;
+const GUILD_TEXT = 0,
+  GUILD_ANNOUNCEMENT = 5;
 
 export function recapPanel(service: Service, guildId: string, opts: { status?: string; ok?: boolean } = {}): Reply {
   const g = service.guild(guildId);
@@ -36,15 +39,17 @@ export function recapPanel(service: Service, guildId: string, opts: { status?: s
     components: [
       {
         type: ROW,
-        components: [{
-          type: CHANNEL_SELECT,
-          custom_id: recapId('channel', guildId),
-          channel_types: [GUILD_TEXT, GUILD_ANNOUNCEMENT],
-          placeholder: ch ? 'Move the recap to another channel' : 'Pick the recap channel',
-          min_values: 1,
-          max_values: 1,
-          ...(ch ? { default_values: [{ id: ch, type: 'channel' }] } : {}),
-        }],
+        components: [
+          {
+            type: CHANNEL_SELECT,
+            custom_id: recapId('channel', guildId),
+            channel_types: [GUILD_TEXT, GUILD_ANNOUNCEMENT],
+            placeholder: ch ? 'Move the recap to another channel' : 'Pick the recap channel',
+            min_values: 1,
+            max_values: 1,
+            ...(ch ? { default_values: [{ id: ch, type: 'channel' }] } : {}),
+          },
+        ],
       },
       {
         type: ROW,
@@ -79,7 +84,7 @@ export function logPanel(service: Service, guildId: string, opts: { status?: str
       description:
         status +
         (ch ? `Logging to <#${ch}>` : '**Off.** Pick a channel below to turn it on.') +
-        '\n\nEvery new ranked game of this server\'s tracked accounts is posted there as a scoreboard with LP, ' +
+        "\n\nEvery new ranked game of this server's tracked accounts is posted there as a scoreboard with LP, " +
         'once per game (tracked teammates share one post).',
       footer: { text: 'Accounts come from /track add · needs Manage Server' },
     },
@@ -87,15 +92,17 @@ export function logPanel(service: Service, guildId: string, opts: { status?: str
     components: [
       {
         type: ROW,
-        components: [{
-          type: CHANNEL_SELECT,
-          custom_id: glogId('channel', guildId),
-          channel_types: [GUILD_TEXT, GUILD_ANNOUNCEMENT],
-          placeholder: ch ? 'Move the game log to another channel' : 'Pick the game log channel',
-          min_values: 1,
-          max_values: 1,
-          ...(ch ? { default_values: [{ id: ch, type: 'channel' }] } : {}),
-        }],
+        components: [
+          {
+            type: CHANNEL_SELECT,
+            custom_id: glogId('channel', guildId),
+            channel_types: [GUILD_TEXT, GUILD_ANNOUNCEMENT],
+            placeholder: ch ? 'Move the game log to another channel' : 'Pick the game log channel',
+            min_values: 1,
+            max_values: 1,
+            ...(ch ? { default_values: [{ id: ch, type: 'channel' }] } : {}),
+          },
+        ],
       },
       { type: ROW, components: [{ type: BUTTON, style: 4, label: 'Turn off', custom_id: glogId('off', guildId), disabled: !ch }] },
     ],

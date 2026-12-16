@@ -5,7 +5,8 @@ import { createCanvas, ensureFonts, font } from './canvas.ts';
  * (a sword) drawn as shapes, on a dark background with a soft glow in the winner's colour.
  */
 
-const W = 420, H = 300;
+const W = 420,
+  H = 300;
 
 export async function renderCoin(face: 'heads' | 'tails', mood: 'win' | 'lose' | 'neutral', caption: string): Promise<Buffer> {
   ensureFonts();
@@ -20,7 +21,9 @@ export async function renderCoin(face: 'heads' | 'tails', mood: 'win' | 'lose' |
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  const cx = W / 2, cy = 128, r = 96;
+  const cx = W / 2,
+    cy = 128,
+    r = 96;
   // edge (a little depth below the face)
   ctx.fillStyle = '#8a6a12';
   ctx.beginPath();

@@ -4,7 +4,11 @@ import type { MatchDto, ParticipantDto } from '../riot/types.ts';
  * Simple op.gg-style performance score (0-10) from KDA, kill participation,
  * damage/gold/vision share. MVP = best on the winning team, ACE = best on the losing team.
  */
-export interface Performance { score: number; rank: number; badge: 'MVP' | 'ACE' | null }
+export interface Performance {
+  score: number;
+  rank: number;
+  badge: 'MVP' | 'ACE' | null;
+}
 
 export function performances(m: MatchDto): Map<string, Performance> {
   const ps = m.info.participants;

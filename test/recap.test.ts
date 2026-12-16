@@ -32,10 +32,20 @@ test('daily recap: Manage Server only, posted once ~10 min after local midnight,
 
   // today: solo + flex games; nothing is posted during the day
   clock.advance(30 * MIN);
-  mock.play({ players: [{ puuid: a.puuid, team: 100, champion: 'Ahri' }, { puuid: b.puuid, team: 200, champion: 'Zed' }], winner: 100, lp: { [a.puuid]: 20, [b.puuid]: -17 } });
+  mock.play({
+    players: [
+      { puuid: a.puuid, team: 100, champion: 'Ahri' },
+      { puuid: b.puuid, team: 200, champion: 'Zed' },
+    ],
+    winner: 100,
+    lp: { [a.puuid]: 20, [b.puuid]: -17 },
+  });
   clock.advance(30 * MIN);
   mock.play({ players: [{ puuid: a.puuid, team: 100, champion: 'Lux' }], winner: 100, queueId: 440, lp: { [a.puuid]: 15 } });
-  for (let i = 0; i < 4; i++) { clock.advance(5 * MIN); await service.tick(); }
+  for (let i = 0; i < 4; i++) {
+    clock.advance(5 * MIN);
+    await service.tick();
+  }
   assert.equal(posts.length, 0);
 
   // jump to 5 past local midnight: still waiting for late LP; 11 past: posted
@@ -48,7 +58,11 @@ test('daily recap: Manage Server only, posted once ~10 min after local midnight,
   await service.tick();
   assert.equal(posts.length, 1);
   assert.equal(posts[0]!.channelId, '555');
-  assert.deepEqual(posts[0]!.replies.map((r) => r.files[0]?.name ?? r.embed.title), ['leaderboard.png', 'leaderboard.png', 'games.png', "🏅 Today's awards"], 'Solo, Flex, games played, awards');
+  assert.deepEqual(
+    posts[0]!.replies.map((r) => r.files[0]?.name ?? r.embed.title),
+    ['leaderboard.png', 'leaderboard.png', 'games.png', "🏅 Today's awards"],
+    'Solo, Flex, games played, awards',
+  );
   const awards = posts[0]!.replies[3]!.embed.description!;
   assert.match(awards, /Most kills/);
   assert.doesNotMatch(awards, /LP gain|LP loss/);
@@ -89,15 +103,24 @@ test('Monday: the daily recap is followed by the weekly recap', async () => {
 
   clock.advance(30 * MIN);
   mock.play({ players: [{ puuid: a.puuid, team: 100, champion: 'Ahri' }], winner: 100, lp: { [a.puuid]: 20 } });
-  for (let i = 0; i < 3; i++) { clock.advance(5 * MIN); await service.tick(); }
+  for (let i = 0; i < 3; i++) {
+    clock.advance(5 * MIN);
+    await service.tick();
+  }
 
   const tz = service.guild('g1').timezone;
   const mondayMidnight = previousDay(clock.now() + 24 * 3_600_000, tz).to;
   clock.advance(mondayMidnight + 11 * MIN - clock.now());
   await service.tick();
   assert.equal(posts.length, 2, 'daily, then weekly');
-  assert.deepEqual(posts[0]!.map((r) => r.files[0]?.name ?? r.embed.title), ['leaderboard.png', 'games.png', "🏅 Today's awards"]);
-  assert.deepEqual(posts[1]!.map((r) => r.files[0]?.name ?? r.embed.title), ['leaderboard.png', 'games.png', "🏅 This week's awards"]);
+  assert.deepEqual(
+    posts[0]!.map((r) => r.files[0]?.name ?? r.embed.title),
+    ['leaderboard.png', 'games.png', "🏅 Today's awards"],
+  );
+  assert.deepEqual(
+    posts[1]!.map((r) => r.files[0]?.name ?? r.embed.title),
+    ['leaderboard.png', 'games.png', "🏅 This week's awards"],
+  );
 
   // Tuesday: daily only
   clock.advance(24 * 3_600_000);
@@ -105,7 +128,7 @@ test('Monday: the daily recap is followed by the weekly recap', async () => {
   assert.equal(posts.length, 3);
 });
 
-test('/log posts every new game of the server\'s tracked accounts once; /server shows the setup', async () => {
+test("/log posts every new game of the server's tracked accounts once; /server shows the setup", async () => {
   const { mock, service, clock } = setup();
   const a = mock.addAccount('Logged One', 'EUW', 'EUW1', ranks);
   const b = mock.addAccount('Logged Two', 'EUW', 'EUW1', ranks);
@@ -117,14 +140,27 @@ test('/log posts every new game of the server\'s tracked accounts once; /server 
   await assert.rejects(runCommand(service, { ...mod, canManageGuild: false, name: 'log' }), /Manage Server/);
   const { poster, msgs } = fakePoster();
   service.setLogPoster(poster);
-  const posted = { get length() { return msgs.size; } };
+  const posted = {
+    get length() {
+      return msgs.size;
+    },
+  };
   const panel = await runCommand(service, { ...mod, name: 'log', channelId: '777' });
   assert.match(panel.embed.description!, /Logging to <#777>/);
 
   clock.advance(30 * MIN);
-  mock.play({ players: [{ puuid: a.puuid, team: 100, champion: 'Ahri' }, { puuid: b.puuid, team: 100, champion: 'Jinx' }], winner: 100 });
+  mock.play({
+    players: [
+      { puuid: a.puuid, team: 100, champion: 'Ahri' },
+      { puuid: b.puuid, team: 100, champion: 'Jinx' },
+    ],
+    winner: 100,
+  });
   mock.play({ players: [{ puuid: stranger.puuid, team: 100, champion: 'Lux' }], winner: 100 });
-  for (let i = 0; i < 4; i++) { clock.advance(5 * MIN); await service.tick(); }
+  for (let i = 0; i < 4; i++) {
+    clock.advance(5 * MIN);
+    await service.tick();
+  }
   assert.equal(posted.length, 1, 'one post for the shared game; untracked account not logged here');
   const first = [...msgs.values()][0]!;
   assert.equal(first.channelId, '777');
@@ -141,20 +177,34 @@ test('/log posts every new game of the server\'s tracked accounts once; /server 
   await runCommand(service, { ...mod, name: 'log', off: true });
   clock.advance(30 * MIN);
   mock.play({ players: [{ puuid: a.puuid, team: 100, champion: 'Zed' }], winner: 200 });
-  for (let i = 0; i < 4; i++) { clock.advance(5 * MIN); await service.tick(); }
+  for (let i = 0; i < 4; i++) {
+    clock.advance(5 * MIN);
+    await service.tick();
+  }
   assert.equal(posted.length, 1);
 });
 
 test('recap message: every board gets its own attachment name (no two embeds showing the same image)', async () => {
   const { recapMessage, uniqueAttachmentNames } = await import('../src/discord/recapComponents.ts');
-  const board = (t: string) => ({ embed: { title: t, image: { url: 'attachment://leaderboard.png' } }, files: [{ name: 'leaderboard.png', data: Buffer.from(t) }] });
-  const r = uniqueAttachmentNames([board('Solo'), board('Flex'), board('5s'), { embed: { image: { url: 'attachment://games.png' } }, files: [{ name: 'games.png', data: Buffer.from('g') }] }]);
-  assert.deepEqual(r.map((x) => [x.embed.image!.url, x.files[0]!.name]), [
-    ['attachment://1-leaderboard.png', '1-leaderboard.png'],
-    ['attachment://2-leaderboard.png', '2-leaderboard.png'],
-    ['attachment://3-leaderboard.png', '3-leaderboard.png'],
-    ['attachment://4-games.png', '4-games.png'],
+  const board = (t: string) => ({
+    embed: { title: t, image: { url: 'attachment://leaderboard.png' } },
+    files: [{ name: 'leaderboard.png', data: Buffer.from(t) }],
+  });
+  const r = uniqueAttachmentNames([
+    board('Solo'),
+    board('Flex'),
+    board('5s'),
+    { embed: { image: { url: 'attachment://games.png' } }, files: [{ name: 'games.png', data: Buffer.from('g') }] },
   ]);
+  assert.deepEqual(
+    r.map((x) => [x.embed.image!.url, x.files[0]!.name]),
+    [
+      ['attachment://1-leaderboard.png', '1-leaderboard.png'],
+      ['attachment://2-leaderboard.png', '2-leaderboard.png'],
+      ['attachment://3-leaderboard.png', '3-leaderboard.png'],
+      ['attachment://4-games.png', '4-games.png'],
+    ],
+  );
   const msg = recapMessage([board('Solo'), board('Flex')]);
   const names = msg.files.map((f) => (f as { name: string }).name);
   assert.equal(new Set(names).size, names.length);
@@ -189,7 +239,7 @@ test('promotion / demotion: posted to log channels, listed in the recap; /peak k
   const tz = service.guild('g1').timezone;
   const day = (await import('../src/core/time.ts')).previousDay(clock.now() + 86_400_000, tz);
   const awards = await service.recapAwards([player], day, 'x');
-  assert.ok(awards!.embed.description!.includes("\n") && !awards!.embed.description!.includes("\\n"), "real line breaks");
+  assert.ok(awards!.embed.description!.includes('\n') && !awards!.embed.description!.includes('\\n'), 'real line breaks');
   assert.match(awards!.embed.description!, /Most kills/);
   // promoted then demoted the same day: net no change, so no "Rank changes" line
   assert.equal(awards!.embed.fields, undefined);

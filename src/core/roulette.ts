@@ -10,16 +10,16 @@
  * above ~1.08 it turns round: a losing spin gets a second chance instead.
  */
 
-export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26] as const;
+export const WHEEL = [
+  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
+] as const;
 export const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 /** What roulette gives back at normal luck. */
 export const ROULETTE_RETURN = 0.9;
 const FAIR = 36 / 37;
 
 export type RouletteBet =
-  | { kind: 'number'; n: number }
-  | { kind: 'red' | 'black' | 'odd' | 'even' | 'low' | 'high' }
-  | { kind: 'dozen' | 'column'; n: 1 | 2 | 3 };
+  { kind: 'number'; n: number } | { kind: 'red' | 'black' | 'odd' | 'even' | 'low' | 'high' } | { kind: 'dozen' | 'column'; n: 1 | 2 | 3 };
 
 export const colorOf = (n: number): 'red' | 'black' | 'green' => (n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black');
 
@@ -49,14 +49,22 @@ export function covers(bet: RouletteBet, n: number): boolean {
   if (bet.kind === 'number') return n === bet.n;
   if (n === 0) return false;
   switch (bet.kind) {
-    case 'red': return REDS.has(n);
-    case 'black': return !REDS.has(n);
-    case 'odd': return n % 2 === 1;
-    case 'even': return n % 2 === 0;
-    case 'low': return n <= 18;
-    case 'high': return n >= 19;
-    case 'dozen': return Math.ceil(n / 12) === bet.n;
-    case 'column': return ((n - 1) % 3) + 1 === bet.n;
+    case 'red':
+      return REDS.has(n);
+    case 'black':
+      return !REDS.has(n);
+    case 'odd':
+      return n % 2 === 1;
+    case 'even':
+      return n % 2 === 0;
+    case 'low':
+      return n <= 18;
+    case 'high':
+      return n >= 19;
+    case 'dozen':
+      return Math.ceil(n / 12) === bet.n;
+    case 'column':
+      return ((n - 1) % 3) + 1 === bet.n;
   }
 }
 
@@ -67,12 +75,18 @@ export const payMult = (bet: RouletteBet) => 36 / pockets(bet);
 
 export function betLabel(bet: RouletteBet): string {
   switch (bet.kind) {
-    case 'number': return `**${bet.n}**`;
-    case 'dozen': return `**${['1st', '2nd', '3rd'][bet.n - 1]} 12** (${bet.n * 12 - 11}–${bet.n * 12})`;
-    case 'column': return `**column ${bet.n}**`;
-    case 'low': return '**low** (1–18)';
-    case 'high': return '**high** (19–36)';
-    default: return `**${bet.kind}**`;
+    case 'number':
+      return `**${bet.n}**`;
+    case 'dozen':
+      return `**${['1st', '2nd', '3rd'][bet.n - 1]} 12** (${bet.n * 12 - 11}–${bet.n * 12})`;
+    case 'column':
+      return `**column ${bet.n}**`;
+    case 'low':
+      return '**low** (1–18)';
+    case 'high':
+      return '**high** (19–36)';
+    default:
+      return `**${bet.kind}**`;
   }
 }
 /** Short form for buttons and custom ids: "17", "red", "d2", "c3". */

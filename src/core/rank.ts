@@ -102,7 +102,11 @@ export function apexCutoffs(lpsDesc: number[], slots: { gm: number; chall: numbe
  * Master → Grandmaster, Grandmaster → Challenger: wins to pass the next tier's cutoff (one LP
  * above it), from average LP per win. `wins: 0` = already past it (moves up at the next update).
  */
-export function winsToApex(r: { tier: string; lp: number }, cutoffs: { GRANDMASTER: number | null; CHALLENGER: number | null }, lpPerWin: number[]): { wins: number; next: 'GRANDMASTER' | 'CHALLENGER'; cutoff: number } | null {
+export function winsToApex(
+  r: { tier: string; lp: number },
+  cutoffs: { GRANDMASTER: number | null; CHALLENGER: number | null },
+  lpPerWin: number[],
+): { wins: number; next: 'GRANDMASTER' | 'CHALLENGER'; cutoff: number } | null {
   const next = r.tier === 'MASTER' ? 'GRANDMASTER' : r.tier === 'GRANDMASTER' ? 'CHALLENGER' : null;
   const cutoff = next ? cutoffs[next] : null;
   if (!next || cutoff === null || lpPerWin.length < 2) return null;
@@ -113,7 +117,10 @@ export function winsToApex(r: { tier: string; lp: number }, cutoffs: { GRANDMAST
 }
 
 /** "~3 wins to Diamond IV" from average LP per win; null without enough recorded wins. */
-export function winsToNext(r: { tier: string; division: string; lp: number }, lpPerWin: number[]): { wins: number; next: { tier: string; division: string } } | null {
+export function winsToNext(
+  r: { tier: string; division: string; lp: number },
+  lpPerWin: number[],
+): { wins: number; next: { tier: string; division: string } } | null {
   const next = nextDivision(r);
   if (!next || lpPerWin.length < 2) return null;
   const avg = lpPerWin.reduce((a, b) => a + b, 0) / lpPerWin.length;

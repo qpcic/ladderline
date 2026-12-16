@@ -18,7 +18,12 @@ export interface LadderRow {
   losses: number;
 }
 
-export interface LadderOptions { title: string; subtitle: string; footer: string; /** rank of the first row minus 1 (paging) */ startRank?: number }
+export interface LadderOptions {
+  title: string;
+  subtitle: string;
+  footer: string;
+  /** rank of the first row minus 1 (paging) */ startRank?: number;
+}
 
 const W = 1040;
 const PAD = 20;
@@ -32,11 +37,13 @@ export async function renderLadder(rows: LadderRow[], o: LadderOptions, assets: 
   ensureFonts();
   const tiers = [...new Set(rows.map((r) => r.tier))];
   const emblems = new Map<string, Image | Canvas | null>();
-  await Promise.all(tiers.map(async (t) => {
-    const url = assets ? await assets.emblemUrl(t).catch(() => null) : null;
-    const img = url && assets ? await decode(await assets.image(url)).catch(() => null) : null;
-    emblems.set(t, img ? trimTransparent(img) : null);
-  }));
+  await Promise.all(
+    tiers.map(async (t) => {
+      const url = assets ? await assets.emblemUrl(t).catch(() => null) : null;
+      const img = url && assets ? await decode(await assets.image(url)).catch(() => null) : null;
+      emblems.set(t, img ? trimTransparent(img) : null);
+    }),
+  );
 
   const H = HEAD_H + Math.max(1, rows.length) * ROW_H + FOOT_H;
   const canvas = createCanvas(W, H);
@@ -46,7 +53,7 @@ export async function renderLadder(rows: LadderRow[], o: LadderOptions, assets: 
 
   // header shows the #1 only on the first page
   const top = (o.startRank ?? 0) === 0 ? rows[0] : undefined;
-  const accent = top ? TIER_COLOR[top.tier] ?? '#5865f2' : '#5865f2';
+  const accent = top ? (TIER_COLOR[top.tier] ?? '#5865f2') : '#5865f2';
   const grad = ctx.createLinearGradient(0, 0, W, 0);
   grad.addColorStop(0, `${accent}40`);
   grad.addColorStop(1, `${accent}00`);

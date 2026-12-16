@@ -13,8 +13,13 @@ test('Spatula Event weights: RF and RT ×3, anvils ×2, the three rare items bec
   assert.equal(weightOf(SYM.DH, false), SYM.DH.weight);
   // no Dragonheart / Hemomancer's / Overlord's on event grids
   let a = 7;
-  const rng = () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648);
-  for (let i = 0; i < 2000; i++) assert.ok(!drawGrid(rng, { event: true }).flat().some((k) => EVENT_GONE.includes(k)));
+  const rng = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < 2000; i++)
+    assert.ok(
+      !drawGrid(rng, { event: true })
+        .flat()
+        .some((k) => EVENT_GONE.includes(k)),
+    );
 });
 
 test('Spatula Event: on for a while, shown in the lobby, off again', async () => {

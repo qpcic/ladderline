@@ -13,6 +13,8 @@
     "demo": "node --disable-warning=ExperimentalWarning --import tsx src/demo.ts",
     "test": "node --disable-warning=ExperimentalWarning --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning dist/index.js",
     "register": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning --import tsx src/discord/register.ts",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }

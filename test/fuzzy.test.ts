@@ -19,7 +19,10 @@ test('known accounts by part of the name: $r kitten → ferks kitten#retro', asy
   await service.lookup('Mapet#MR10', 'EUNE');
   await service.lookup('Mapetko#EUNE', 'EUNE');
 
-  const find = (q: string, region?: string) => { const p = service.findKnown(q, { ...ctx, region }); return `${p.game_name}#${p.tag_line}`; };
+  const find = (q: string, region?: string) => {
+    const p = service.findKnown(q, { ...ctx, region });
+    return `${p.game_name}#${p.tag_line}`;
+  };
   assert.equal(find('kitten'), 'ferks kitten#retro', 'a word of the name');
   assert.equal(find('FERKSKITTEN'), 'ferks kitten#retro', 'case and spaces ignored');
   assert.equal(find('mapet'), 'Mapet#MR10', 'exact name beats a longer one');

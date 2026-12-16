@@ -1,14 +1,28 @@
 /** Timezone helpers on top of Intl, no deps. All instants are epoch ms. */
 
-interface Parts { year: number; month: number; day: number; hour: number; minute: number; weekday: number }
+interface Parts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  weekday: number;
+}
 
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 function fmt(tz: string): Intl.DateTimeFormat {
   let f = fmtCache.get(tz);
   if (!f) {
     f = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short',
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      weekday: 'short',
     });
     fmtCache.set(tz, f);
   }
@@ -51,7 +65,12 @@ export function addDays(y: number, m: number, d: number, n: number): [number, nu
   return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()];
 }
 
-export interface Period { from: number; to: number; key: string; label: string }
+export interface Period {
+  from: number;
+  to: number;
+  key: string;
+  label: string;
+}
 
 const ymd = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
@@ -93,21 +112,21 @@ export function today(t: number, tz: string): Period {
   return { from, to: t + 1, key: ymd(p.year, p.month, p.day), label: 'Today' };
 }
 
-/** This Mon-Sun local week so far. */
-export function thisWeek(t: number, tz: string): Period {
-  const p = zonedParts(t, tz);
-  const [y, m, d] = addDays(p.year, p.month, p.day, -(p.weekday - 1));
-  const [wy, wn] = isoWeek(y, m, d);
-  return { from: zonedMidnight(y, m, d, tz), to: t + 1, key: `${wy}-W${String(wn).padStart(2, '0')}`, label: 'This week' };
-}
-
 /**
  * Rolling window ending now: the last `hours` hours. Used by /daily (24h), /weekly (168h)
  * and leaderboards, so "daily" at 01:00 still includes last night's games.
  */
 export function rolling(t: number, hours: number, tz: string): Period {
   const from = t - hours * 3600_000;
-  const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const f = new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   return { from, to: t + 1, key: `last-${hours}h`, label: `${f.format(from)} – now` };
 }
 
@@ -126,7 +145,8 @@ export function personalWindow(kind: 'daily' | 'weekly', window: DailyWindow, t:
   return { ...p, label: new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(p.from) };
 }
 export const personalTitle = (kind: 'daily' | 'weekly', window: DailyWindow) => (kind === 'weekly' ? 'Past 7 days' : window === '24h' ? 'Past 24h' : 'Today');
-export const personalSpan = (kind: 'daily' | 'weekly', window: DailyWindow) => (kind === 'weekly' ? 'in the past 7 days' : window === '24h' ? 'in the past 24 hours' : 'today');
+export const personalSpan = (kind: 'daily' | 'weekly', window: DailyWindow) =>
+  kind === 'weekly' ? 'in the past 7 days' : window === '24h' ? 'in the past 24 hours' : 'today';
 
 export function isValidTimeZone(tz: string): boolean {
   try {

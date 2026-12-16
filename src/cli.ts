@@ -50,7 +50,9 @@ async function main() {
       const rows = service.listPlayers(guildId);
       if (!rows.length) console.log(`No players tracked in guild "${guildId}"`);
       for (const r of rows) {
-        console.log(`${r.player.game_name}#${r.player.tag_line} [${PLATFORM_LABEL[r.player.platform]}]  ${r.ranks.map((x) => `${x.queue}: ${x.rank}`).join(' · ') || 'Unranked'}`);
+        console.log(
+          `${r.player.game_name}#${r.player.tag_line} [${PLATFORM_LABEL[r.player.platform]}]  ${r.ranks.map((x) => `${x.queue}: ${x.rank}`).join(' · ') || 'Unranked'}`,
+        );
       }
       break;
     }

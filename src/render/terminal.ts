@@ -45,7 +45,7 @@ export function renderEmbedToTerminal(e: Embed, width = 72): string {
   if (e.description) for (const l of e.description.split('\n')) push(inline(l));
 
   const fields = e.fields ?? [];
-  for (let i = 0; i < fields.length; ) {
+  for (let i = 0; i < fields.length;) {
     // Discord groups up to 3 consecutive inline fields per row.
     const row = [];
     while (i < fields.length && fields[i]!.inline && row.length < 3) row.push(fields[i++]!);

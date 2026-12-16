@@ -48,7 +48,10 @@ export interface TickResult {
   live: LiveSeen[];
 }
 
-export interface LiveSeen { player: PlayerRow; game: CurrentGameInfo }
+export interface LiveSeen {
+  player: PlayerRow;
+  game: CurrentGameInfo;
+}
 
 /**
  * match-v5 `startTime` filters on game START, so a game in progress during the previous
@@ -214,7 +217,8 @@ export class Tracker {
   private async watchIdle(): Promise<void> {
     if (!this.opts.watchLive) return;
     const now = this.now();
-    const players = this.opts.watchLive(now)
+    const players = this.opts
+      .watchLive(now)
       .sort((a, b) => (this.watchedAt.get(a.puuid) ?? 0) - (this.watchedAt.get(b.puuid) ?? 0))
       .slice(0, WATCH_MAX);
     for (const p of players) {
@@ -259,11 +263,13 @@ export class Tracker {
     const tickStartSec = Math.floor(this.now() / 1000);
 
     // 1. discover new match IDs (only when spectator says there may be a new one)
-    const ids = !(await this.needMatchList(player)) ? null : await this.riot.getMatchIds(player.platform, player.puuid, {
-      startTime: Math.max(0, player.last_match_check - START_OVERLAP_SEC),
-      type: this.rankedOnly ? 'ranked' : undefined,
-      count: 20,
-    });
+    const ids = !(await this.needMatchList(player))
+      ? null
+      : await this.riot.getMatchIds(player.platform, player.puuid, {
+          startTime: Math.max(0, player.last_match_check - START_OVERLAP_SEC),
+          type: this.rankedOnly ? 'ranked' : undefined,
+          count: 20,
+        });
     if (ids) {
       const known = this.repo.knownMatchIds(player.puuid, ids);
       const fresh = ids.filter((id) => !known.has(id)).reverse(); // oldest first
@@ -423,8 +429,11 @@ export class Tracker {
 
   private finalize(player: PlayerRow, m: PlayerMatchRow, lpDelta: number | null, before: Rank | null, after: Rank | null, note: GameNote): GameResult {
     this.repo.finalizeMatch(m.match_id, m.puuid, {
-      lpDelta, note,
-      tier: after?.tier, division: after?.division, lp: after?.lp,
+      lpDelta,
+      note,
+      tier: after?.tier,
+      division: after?.division,
+      lp: after?.lp,
     });
     const match = this.repo.getCachedMatch(m.match_id)!;
     return { player, match, queueId: m.queue_id, win: !!m.win, remake: !!m.remake, lpDelta, note, rankBefore: before, rankAfter: after };

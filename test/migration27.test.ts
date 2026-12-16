@@ -17,8 +17,13 @@ test('migration 27: bet posts become one per player per match, keeping every rou
     VALUES (7, 'g1', 'EUW1_1', 'p1', 100, 420, '[]', '[]', 'c1', 1, 2, 1.8, '[{"key":"kills"}]', '{"p":55}')`);
   old.exec("INSERT INTO bets (round_id, user_id, side, amount, placed_at, odds) VALUES (7, 'u1', 'win', 100, 1, 1.8)");
   old.exec("INSERT INTO bet_props (round_id, user_id, market, side, odds, amount, placed_at) VALUES (7, 'u2', 'kills', 'over', 1.9, 50, 1)");
-  assert.throws(() => old.exec(`INSERT INTO bet_rounds (guild_id, match_id, puuid, team_id, queue_id, players, opponents, channel_id, opened_at, closes_at)
-    VALUES ('g1', 'EUW1_1', 'p2', 100, 420, '[]', '[]', 'c1', 1, 2)`), /UNIQUE/, 'before: one round per game per server');
+  assert.throws(
+    () =>
+      old.exec(`INSERT INTO bet_rounds (guild_id, match_id, puuid, team_id, queue_id, players, opponents, channel_id, opened_at, closes_at)
+    VALUES ('g1', 'EUW1_1', 'p2', 100, 420, '[]', '[]', 'c1', 1, 2)`),
+    /UNIQUE/,
+    'before: one round per game per server',
+  );
   old.close();
 
   const db = openDb(file);
@@ -31,8 +36,12 @@ test('migration 27: bet posts become one per player per match, keeping every rou
   // now a teammate gets their own round for the same game; the same player twice still can't
   db.exec(`INSERT INTO bet_rounds (guild_id, match_id, puuid, team_id, queue_id, players, opponents, channel_id, opened_at, closes_at)
     VALUES ('g1', 'EUW1_1', 'p2', 100, 420, '[]', '[]', 'c1', 1, 2)`);
-  assert.throws(() => db.exec(`INSERT INTO bet_rounds (guild_id, match_id, puuid, team_id, queue_id, players, opponents, channel_id, opened_at, closes_at)
-    VALUES ('g1', 'EUW1_1', 'p1', 100, 420, '[]', '[]', 'c1', 1, 2)`), /UNIQUE/);
+  assert.throws(
+    () =>
+      db.exec(`INSERT INTO bet_rounds (guild_id, match_id, puuid, team_id, queue_id, players, opponents, channel_id, opened_at, closes_at)
+    VALUES ('g1', 'EUW1_1', 'p1', 100, 420, '[]', '[]', 'c1', 1, 2)`),
+    /UNIQUE/,
+  );
   // foreign keys are back on: deleting a round still takes its bets with it
   assert.equal((db.prepare('PRAGMA foreign_keys').get() as { foreign_keys: number }).foreign_keys, 1);
   db.exec('DELETE FROM bet_rounds WHERE id = 7');

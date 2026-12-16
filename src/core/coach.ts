@@ -98,7 +98,11 @@ export class AnthropicCoach implements Coach {
         return null;
       }
       const body = (await res.json()) as { content?: { type: string; text?: string }[] };
-      const text = (body.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('').trim();
+      const text = (body.content ?? [])
+        .filter((c) => c.type === 'text')
+        .map((c) => c.text ?? '')
+        .join('')
+        .trim();
       return text || null;
     } catch (e) {
       this.o.log?.(`analyze: AI notes failed: ${(e as Error).message}`);
@@ -115,7 +119,10 @@ export class CoachBudget {
   private day = '';
   private used = 0;
   private readonly cache = new Map<string, string>();
-  constructor(private readonly perDay: number, private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly perDay: number,
+    private readonly now: () => number = Date.now,
+  ) {}
 
   cached(key: string): string | undefined {
     return this.cache.get(key);
@@ -123,7 +130,10 @@ export class CoachBudget {
   /** True if a call may be made now (and counts it). */
   take(): boolean {
     const d = new Date(this.now()).toISOString().slice(0, 10);
-    if (d !== this.day) { this.day = d; this.used = 0; }
+    if (d !== this.day) {
+      this.day = d;
+      this.used = 0;
+    }
     if (this.perDay > 0 && this.used >= this.perDay) return false;
     this.used++;
     return true;

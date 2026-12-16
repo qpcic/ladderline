@@ -10,15 +10,23 @@ export function casinoModal(game: 'bj' | 'sl', balance: number, opts: { customId
   return {
     title: game === 'bj' ? '🃏 Blackjack' : '🎰 Slots',
     custom_id: opts.customId ?? `${CASINO_PREFIX}m${game}`,
-    components: [{
-      type: 1,
-      components: [{
-        type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Bet (you have ${short(balance)})`.slice(0, 45),
-        placeholder: '100, 50k, 2.5m, half or all',
-        value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
-      }],
-    }],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Bet (you have ${short(balance)})`.slice(0, 45),
+            placeholder: '100, 50k, 2.5m, half or all',
+            value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
+          },
+        ],
+      },
+    ],
   };
 }
 
@@ -30,12 +38,18 @@ export function coinflipModal(balance: number) {
     components: [
       {
         type: 1,
-        components: [{
-          type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-          label: `Bet (you have ${short(balance)})`.slice(0, 45),
-          placeholder: '100, 50k, 2.5m, half or all',
-          value: String(Math.min(100, Math.max(1, balance))),
-        }],
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Bet (you have ${short(balance)})`.slice(0, 45),
+            placeholder: '100, 50k, 2.5m, half or all',
+            value: String(Math.min(100, Math.max(1, balance))),
+          },
+        ],
       },
       {
         type: 1,
@@ -53,21 +67,33 @@ export function rouletteModal(balance: number, opts: { customId?: string; value?
     components: [
       {
         type: 1,
-        components: [{
-          type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-          label: `Bet (you have ${short(balance)})`.slice(0, 45),
-          placeholder: '100, 50k, 2.5m, half or all',
-          value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
-        }],
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Bet (you have ${short(balance)})`.slice(0, 45),
+            placeholder: '100, 50k, 2.5m, half or all',
+            value: String(opts.value ?? Math.min(100, Math.max(1, balance))),
+          },
+        ],
       },
       {
         type: 1,
-        components: [{
-          type: 4, custom_id: 'bet', style: 1, required: true, max_length: 10,
-          label: 'On: 0–36, red, black, odd, even, low, high…',
-          placeholder: 'red · 17 · odd · high · 2nd · col3',
-          value: opts.bet ?? 'red',
-        }],
+        components: [
+          {
+            type: 4,
+            custom_id: 'bet',
+            style: 1,
+            required: true,
+            max_length: 10,
+            label: 'On: 0–36, red, black, odd, even, low, high…',
+            placeholder: 'red · 17 · odd · high · 2nd · col3',
+            value: opts.bet ?? 'red',
+          },
+        ],
       },
     ],
   };
@@ -77,10 +103,20 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
   const parts = i.customId.slice(CASINO_PREFIX.length).split(':');
   const casino = service.casino;
   const started = Date.now();
-  const audit = (text: string, ok = true, error?: string) => cmdLog?.({
-    text, name: 'casino', style: 'panel', userId: i.user.id, userName: i.user.username,
-    guildId: i.guildId, guildName: i.guild?.name, channelId: i.channelId, ok, error, ms: Date.now() - started,
-  });
+  const audit = (text: string, ok = true, error?: string) =>
+    cmdLog?.({
+      text,
+      name: 'casino',
+      style: 'panel',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId: i.guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok,
+      error,
+      ms: Date.now() - started,
+    });
   try {
     const [kind, a, b] = parts;
     if (i.isModalSubmit()) {
@@ -148,7 +184,13 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     if (kind === 'rlc') {
       if (a !== i.user.id) throw new CasinoError('Spin your own with `$roulette` or the casino panel.');
       const balance = casino.balance(i.user.id);
-      await i.showModal(rouletteModal(balance, { customId: `${CASINO_PREFIX}mrc`, value: Number(b) > 0 ? Math.max(1, Math.min(Number(b), balance)) : undefined, bet: parts[3] }));
+      await i.showModal(
+        rouletteModal(balance, {
+          customId: `${CASINO_PREFIX}mrc`,
+          value: Number(b) > 0 ? Math.max(1, Math.min(Number(b), balance)) : undefined,
+          bet: parts[3],
+        }),
+      );
       return;
     }
     if (kind === 'cfh' || kind === 'cft') {
@@ -171,7 +213,9 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
       // only the player whose result it is; the box starts at their last bet
       if (a !== i.user.id) throw new CasinoError('Open your own game with `$casino`.');
       const balance = casino.balance(i.user.id);
-      await i.showModal(casinoModal('sl', balance, { customId: `${CASINO_PREFIX}msu`, value: Number(b) > 0 ? Math.max(1, Math.min(Number(b), balance)) : undefined }));
+      await i.showModal(
+        casinoModal('sl', balance, { customId: `${CASINO_PREFIX}msu`, value: Number(b) > 0 ? Math.max(1, Math.min(Number(b), balance)) : undefined }),
+      );
       return;
     }
     if (kind === 'stats') {
@@ -215,7 +259,8 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     audit(i.customId, false, (e as Error).message);
     const r = { content: msg, flags: MessageFlags.Ephemeral } as const;
     // a new game (bet box) answered with "thinking…" first: take that placeholder down again
-    if (i.isModalSubmit() && i.deferred && (parts[0] === 'mbj' || parts[0] === 'msl' || parts[0] === 'mcf' || parts[0] === 'mrl')) await i.deleteReply().catch(() => {});
+    if (i.isModalSubmit() && i.deferred && (parts[0] === 'mbj' || parts[0] === 'msl' || parts[0] === 'mcf' || parts[0] === 'mrl'))
+      await i.deleteReply().catch(() => {});
     if (i.replied || i.deferred) await i.followUp(r).catch(() => {});
     else await i.reply(r).catch(() => {});
   }

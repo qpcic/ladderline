@@ -86,14 +86,17 @@ export function buildGameEmbed(r: GameResult, alsoTracked: Set<string> = new Set
     description: [lpLine(r), multi ? `🔥 **${multi}**` : ''].filter(Boolean).join('\n') || undefined,
     color,
     thumbnail: { url: championIcon(ver, me.championName) },
-    fields: r.remake || opt.compact ? [] : [
-      { name: 'KDA', value: `${me.kills}/${me.deaths}/${me.assists} (${kdaRatio(me.kills, me.deaths, me.assists)}) · ${kp}% KP`, inline: true },
-      { name: 'CS', value: `${cs} (${(cs / minutes).toFixed(1)}/m)`, inline: true },
-      { name: 'Damage', value: fmtK(me.totalDamageDealtToChampions), inline: true },
-      { name: 'Gold', value: fmtK(me.goldEarned), inline: true },
-      { name: 'Vision', value: String(me.visionScore), inline: true },
-      { name: 'Duration', value: fmtDuration(info.gameDuration), inline: true },
-    ],
+    fields:
+      r.remake || opt.compact
+        ? []
+        : [
+            { name: 'KDA', value: `${me.kills}/${me.deaths}/${me.assists} (${kdaRatio(me.kills, me.deaths, me.assists)}) · ${kp}% KP`, inline: true },
+            { name: 'CS', value: `${cs} (${(cs / minutes).toFixed(1)}/m)`, inline: true },
+            { name: 'Damage', value: fmtK(me.totalDamageDealtToChampions), inline: true },
+            { name: 'Gold', value: fmtK(me.goldEarned), inline: true },
+            { name: 'Vision', value: String(me.visionScore), inline: true },
+            { name: 'Duration', value: fmtDuration(info.gameDuration), inline: true },
+          ],
   };
   if (opt.compact) {
     // scoreboard is in the image
@@ -107,7 +110,9 @@ export function buildGameEmbed(r: GameResult, alsoTracked: Set<string> = new Set
   }
   if (!embed.fields!.length) delete embed.fields;
   Object.assign(embed, {
-    footer: { text: `${QUEUE_LABEL[info.queueId] ?? `Queue ${info.queueId}`} · ${me.teamPosition ? `${ROLE[me.teamPosition] ?? me.teamPosition} · ` : ''}${fmtDuration(info.gameDuration)} · Patch ${patchLabel(info.gameVersion)}` },
+    footer: {
+      text: `${QUEUE_LABEL[info.queueId] ?? `Queue ${info.queueId}`} · ${me.teamPosition ? `${ROLE[me.teamPosition] ?? me.teamPosition} · ` : ''}${fmtDuration(info.gameDuration)} · Patch ${patchLabel(info.gameVersion)}`,
+    },
     timestamp: new Date(info.gameEndTimestamp ?? info.gameStartTimestamp + info.gameDuration * 1000).toISOString(),
   });
   return embed;

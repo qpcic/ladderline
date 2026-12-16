@@ -37,17 +37,20 @@ export function buildLiveBuildEmbed(o: {
 }): Embed {
   const b = o.build;
   const list = (ids: number[]) => ids.map(o.itemName).join(' → ');
-  const core = b && (b.core.length || b.boots.length)
-    ? [
-        b.starter.length ? `**Start:** ${b.starter.map(o.itemName).join(' + ')}` : null,
-        b.core.length ? `**Core:** ${list(b.core)}` : null,
-        b.boots.length ? `**Boots:** ${o.itemName(b.boots[0]!)}` : null,
-        b.extra.length ? `**Then:** ${b.extra.map(o.itemName).join(', ')}` : null,
-        b.skills.length ? `**Skills:** ${b.skills.slice(0, 18).join(' ')}` : null,
-      ].filter(Boolean).join('\n')
-    : o.role
-      ? "OP.GG didn't answer right now, so only the swaps for this game are below."
-      : "Couldn't tell your role, so there's no usual build; the swaps below still apply.";
+  const core =
+    b && (b.core.length || b.boots.length)
+      ? [
+          b.starter.length ? `**Start:** ${b.starter.map(o.itemName).join(' + ')}` : null,
+          b.core.length ? `**Core:** ${list(b.core)}` : null,
+          b.boots.length ? `**Boots:** ${o.itemName(b.boots[0]!)}` : null,
+          b.extra.length ? `**Then:** ${b.extra.map(o.itemName).join(', ')}` : null,
+          b.skills.length ? `**Skills:** ${b.skills.slice(0, 18).join(' ')}` : null,
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : o.role
+        ? "OP.GG didn't answer right now, so only the swaps for this game are below."
+        : "Couldn't tell your role, so there's no usual build; the swaps below still apply.";
 
   const p = o.profile;
   const enemy = [
@@ -55,8 +58,15 @@ export function buildLiveBuildEmbed(o: {
     p.ap.length ? `**AP:** ${p.ap.map((c) => c.name).join(', ')}` : null,
     p.tanks.length ? `**Tanks:** ${p.tanks.map((c) => c.name).join(', ')}` : null,
     p.healers.length ? `**Healing:** ${p.healers.map((c) => c.name).join(', ')}` : null,
-    p.hardCc.length || p.suppress.length ? `**Hard CC:** ${[...p.suppress, ...p.hardCc].map((c) => c.name).filter((n, i, a) => a.indexOf(n) === i).join(', ')}` : null,
-  ].filter(Boolean).join(' · ');
+    p.hardCc.length || p.suppress.length
+      ? `**Hard CC:** ${[...p.suppress, ...p.hardCc]
+          .map((c) => c.name)
+          .filter((n, i, a) => a.indexOf(n) === i)
+          .join(', ')}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const lane = o.laneOpponent
     ? `Lane vs **${o.laneOpponent.name}**${b?.vs ? `: ${Math.round(b.vs.winRate * 1000) / 10}% win rate on OP.GG (${b.vs.games.toLocaleString('en-US')} games)` : ''}`
@@ -71,7 +81,12 @@ export function buildLiveBuildEmbed(o: {
       { name: `📦 Usual build${b && o.tier ? ` (OP.GG, ${TIER[o.tier] ?? o.tier})` : ''}`, value: core.slice(0, 1024), inline: false },
       {
         name: '🔁 Swaps for this game',
-        value: (o.swaps.length ? o.swaps.slice(0, 6).map((s) => `• **${s.items}**\n  ↳ ${s.why}`) : ['Nothing special: the usual build is fine against this team.']).join('\n').slice(0, 1024),
+        value: (o.swaps.length
+          ? o.swaps.slice(0, 6).map((s) => `• **${s.items}**\n  ↳ ${s.why}`)
+          : ['Nothing special: the usual build is fine against this team.']
+        )
+          .join('\n')
+          .slice(0, 1024),
         inline: false,
       },
       ...(enemy ? [{ name: '👀 Enemy team', value: enemy.slice(0, 1024), inline: false }] : []),

@@ -11,7 +11,14 @@ test('/recent: team average ranks, looked up at most 10 at a time, then cached',
   const red = [0, 1, 2].map((i) => mock.addAccount(`Reds${i}`, 'EUW', 'EUW1', r('DIAMOND')));
   await service.linkUser('u1', 'EUW', 'Mainacc#EUW');
   clock.advance(40 * 60_000);
-  mock.play({ players: [{ puuid: me.puuid, team: 100 }, ...blue.map((b) => ({ puuid: b.puuid, team: 100 as const })), ...red.map((x) => ({ puuid: x.puuid, team: 200 as const }))], winner: 100 });
+  mock.play({
+    players: [
+      { puuid: me.puuid, team: 100 },
+      ...blue.map((b) => ({ puuid: b.puuid, team: 100 as const })),
+      ...red.map((x) => ({ puuid: x.puuid, team: 200 as const })),
+    ],
+    winner: 100,
+  });
   const before = mock.calls.length;
   const rep = await service.recent(service.linkedOrThrow('u1', true));
   const lookups = mock.calls.slice(before).filter((c) => c.includes('/league/')).length;

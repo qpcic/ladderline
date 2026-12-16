@@ -115,7 +115,13 @@ test('two tracked players in one game: match fetched once, both posted, both hig
   await service.addPlayer('g1', 'EUW', 'Duo One#EUW');
   await service.addPlayer('g1', 'EUW', 'Duo Two#EUW');
   clock.advance(30 * MIN);
-  mock.play({ players: [{ puuid: a.puuid, team: 100 }, { puuid: b.puuid, team: 100 }], winner: 100 });
+  mock.play({
+    players: [
+      { puuid: a.puuid, team: 100 },
+      { puuid: b.puuid, team: 100 },
+    ],
+    winner: 100,
+  });
   mock.calls = [];
   await service.tick();
   assert.equal(mock.calls.filter((c) => /\/matches\/EUW1_\d+$/.test(c)).length, 1);
@@ -136,7 +142,13 @@ test('same player tracked in two guilds: polled once, posted to both', async () 
   mock.calls = [];
   await service.tick();
   assert.equal(mock.calls.filter((c) => c.endsWith('/ids')).length, 1);
-  assert.deepEqual(sink.take().map((p) => p.guild).sort(), ['g1', 'g2']);
+  assert.deepEqual(
+    sink
+      .take()
+      .map((p) => p.guild)
+      .sort(),
+    ['g1', 'g2'],
+  );
 });
 
 test('league never updates -> posted as unknown after settle timeout', async () => {

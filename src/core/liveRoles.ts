@@ -49,10 +49,14 @@ function score(counts: RoleCounts, championId: number, spells: number[], role: L
  */
 export function assignRoles(team: { championId: number; spells: number[] }[], counts: RoleCounts): (LiveRole | null)[] {
   if (team.length !== 5) return team.map(() => null);
-  let best = -Infinity, pick = PERMS[0]!;
+  let best = -Infinity,
+    pick = PERMS[0]!;
   for (const perm of PERMS) {
     const s = perm.reduce((acc, r, i) => acc + score(counts, team[i]!.championId, team[i]!.spells, LIVE_ROLES[r]!), 0);
-    if (s > best) { best = s; pick = perm; }
+    if (s > best) {
+      best = s;
+      pick = perm;
+    }
   }
   return pick.map((r) => LIVE_ROLES[r]!);
 }

@@ -5,7 +5,10 @@ import { parsePrefix } from '../src/discord/prefix.ts';
 import { setup } from './helpers.ts';
 
 /** rng that hands out these values in order (then 0.99 forever) */
-const seq = (...v: number[]) => () => (v.length ? v.shift()! : 0.99);
+const seq =
+  (...v: number[]) =>
+  () =>
+    v.length ? v.shift()! : 0.99;
 /** the rng value that lands on pocket n */
 const pocket = (n: number) => (n + 0.5) / 37;
 
@@ -41,7 +44,7 @@ test('roulette gives back ~90% on every bet at normal luck, more with admin luck
   }
   // simulated: red at normal luck
   let a = 12345;
-  const rng = () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const rng = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
   let paid = 0;
   const N = 200_000;
   for (let i = 0; i < N; i++) if (covers({ kind: 'red' }, spinRoulette(rng, { kind: 'red' }).n)) paid += 2;

@@ -16,7 +16,11 @@ test('bets: round opens when a tracked player is in a ranked game, locks, pays 2
   await service.addPlayer('g1', 'EUW', 'Kitten#EUW');
   await service.addPlayer('g1', 'EUW', 'Mapet#EUW');
   await service.linkUser('owner', 'EUW', 'Kitten#EUW');
-  for (const [u, n] of [['u2', 'Watch Two'], ['u3', 'Watch Three'], ['u4', 'Watch Four']] as const) {
+  for (const [u, n] of [
+    ['u2', 'Watch Two'],
+    ['u3', 'Watch Three'],
+    ['u4', 'Watch Four'],
+  ] as const) {
     mock.addAccount(n, 'EUW', 'EUW1', ranks);
     await service.linkUser(u, 'EUW', `${n}#EUW`);
   }
@@ -28,12 +32,23 @@ test('bets: round opens when a tracked player is in a ranked game, locks, pays 2
   await service.tick();
   // they've played together before: the post says so, like /live
   clock.advance(40 * MIN);
-  mock.play({ players: [{ puuid: a.puuid, team: 100 }, { puuid: b.puuid, team: 100 }], winner: 100 });
+  mock.play({
+    players: [
+      { puuid: a.puuid, team: 100 },
+      { puuid: b.puuid, team: 100 },
+    ],
+    winner: 100,
+  });
   await service.tick();
   clock.advance(20 * MIN);
 
   // both tracked players in the same game, same team: a post for each
-  const g = mock.startLive({ players: [{ puuid: a.puuid, team: 100, championId: 103 }, { puuid: b.puuid, team: 100, championId: 64 }] });
+  const g = mock.startLive({
+    players: [
+      { puuid: a.puuid, team: 100, championId: 103 },
+      { puuid: b.puuid, team: 100, championId: 64 },
+    ],
+  });
   clock.advance(2 * MIN);
   await service.tick();
   const posts = [...msgs.values()].filter((m) => m.channelId === '777');
@@ -77,8 +92,17 @@ test('bets: round opens when a tracked player is in a ranked game, locks, pays 2
   assert.throws(() => service.bets.place(roundId, 'u3', 'win', '10'), /closed/);
 
   // game ends: Kitten's team wins
-  mock.endLive(a.puuid); mock.endLive(b.puuid);
-  mock.play({ matchId: `EUW1_${g.gameId}`, players: [{ puuid: a.puuid, team: 100 }, { puuid: b.puuid, team: 100 }], winner: 100, lp: { [a.puuid]: 20, [b.puuid]: 20 } });
+  mock.endLive(a.puuid);
+  mock.endLive(b.puuid);
+  mock.play({
+    matchId: `EUW1_${g.gameId}`,
+    players: [
+      { puuid: a.puuid, team: 100 },
+      { puuid: b.puuid, team: 100 },
+    ],
+    winner: 100,
+    lp: { [a.puuid]: 20, [b.puuid]: 20 },
+  });
   clock.advance(2 * MIN);
   await service.tick();
   assert.match(round.reply.embed.title!, /Kitten won/);
@@ -152,7 +176,12 @@ test('bets: an untracked linked account in the game counts too', async () => {
   service.setLogPoster(poster);
   service.setBetChannel('g1', '777');
   await service.tick();
-  mock.startLive({ players: [{ puuid: a.puuid, team: 100, championId: 1 }, { puuid: enemy.puuid, team: 200, championId: 2 }] });
+  mock.startLive({
+    players: [
+      { puuid: a.puuid, team: 100, championId: 1 },
+      { puuid: enemy.puuid, team: 200, championId: 2 },
+    ],
+  });
   clock.advance(2 * MIN);
   await service.tick();
   const round = [...msgs.values()][0]!;
@@ -174,14 +203,17 @@ test('bets: games spotted late get no round', async () => {
   assert.equal(msgs.size, 0);
 });
 
-test('bets: odds from the teams\' ranks; props settle from the game; history and fans', async () => {
+test("bets: odds from the teams' ranks; props settle from the game; history and fans", async () => {
   const { mock, service, clock } = setup();
   const rank = (tier: string) => [{ queueType: 'RANKED_SOLO_5x5', tier, rank: 'II', lp: 50, wins: 10, losses: 10 }];
   const star = mock.addAccount('Star', 'EUW', 'EUW1', rank('GOLD'));
   const mates = [0, 1, 2, 3].map((i) => mock.addAccount(`Mate${i}`, 'EUW', 'EUW1', rank('GOLD')));
   const foes = [0, 1, 2, 3, 4].map((i) => mock.addAccount(`Foe${i}`, 'EUW', 'EUW1', rank('DIAMOND')));
   await service.addPlayer('g1', 'EUW', 'Star#EUW');
-  for (const [u, n] of [['f1', 'Fan One'], ['f2', 'Fan Two']] as const) {
+  for (const [u, n] of [
+    ['f1', 'Fan One'],
+    ['f2', 'Fan Two'],
+  ] as const) {
     mock.addAccount(n, 'EUW', 'EUW1', rank('GOLD'));
     await service.linkUser(u, 'EUW', `${n}#EUW`);
   }
@@ -195,10 +227,13 @@ test('bets: odds from the teams\' ranks; props settle from the game; history and
     await service.tick();
   }
 
-  const game = mock.startLive({ players: [
-    { puuid: star.puuid, team: 100, championId: 1 }, ...mates.map((m) => ({ puuid: m.puuid, team: 100 as const, championId: 2 })),
-    ...foes.map((f) => ({ puuid: f.puuid, team: 200 as const, championId: 3 })),
-  ] });
+  const game = mock.startLive({
+    players: [
+      { puuid: star.puuid, team: 100, championId: 1 },
+      ...mates.map((m) => ({ puuid: m.puuid, team: 100 as const, championId: 2 })),
+      ...foes.map((f) => ({ puuid: f.puuid, team: 200 as const, championId: 3 })),
+    ],
+  });
   clock.advance(2 * MIN);
   await service.tick();
   const round = [...msgs.values()].find((m) => m.channelId === '777')!;
@@ -210,7 +245,10 @@ test('bets: odds from the teams\' ranks; props settle from the game; history and
   const id = Number(buttons[0]!.custom_id.split(':')[2]);
   const menu = (round.reply.components![1] as any).components[0] as { custom_id: string; options: { label: string; value: string }[] };
   assert.equal(menu.custom_id, `bet:prop:${id}`);
-  assert.ok(menu.options.some((o) => o.value === 'kills:over' && /Kills over 8\.5 · 1\.9×/.test(o.label)), JSON.stringify(menu.options));
+  assert.ok(
+    menu.options.some((o) => o.value === 'kills:over' && /Kills over 8\.5 · 1\.9×/.test(o.label)),
+    JSON.stringify(menu.options),
+  );
   assert.ok(menu.options.some((o) => o.value === 'deaths:under' && /Deaths under 3\.5/.test(o.label)));
 
   service.bets.place(id, 'f1', 'win', '100');
@@ -236,7 +274,10 @@ test('bets: odds from the teams\' ranks; props settle from the game; history and
   // Star goes 11/2 in a 25 minute win
   mock.endLive(star.puuid);
   mock.play({
-    matchId: `EUW1_${game.gameId}`, players: [{ puuid: star.puuid, team: 100 }], winner: 100, durationSec: 1500,
+    matchId: `EUW1_${game.gameId}`,
+    players: [{ puuid: star.puuid, team: 100 }],
+    winner: 100,
+    durationSec: 1500,
     stats: { kills: 11, deaths: 2, firstBloodKill: true, quadraKills: 1 },
   });
   clock.advance(2 * MIN);
@@ -281,7 +322,7 @@ test('bets: points belong to the Discord user, the same in every server', async 
   assert.match(service.bets.pointsReply('g2', 'u1').embed.description!, /\*\*500\*\* points/);
 });
 
-test('$bet: how bets work, with this server\'s channel and your balance', async () => {
+test("$bet: how bets work, with this server's channel and your balance", async () => {
   const { service } = setup();
   const ctx = { callerId: 'u1', guildId: 'g1', canManageGuild: false };
   assert.equal(parsePrefix('$bet', '$', ctx)!.name, 'betinfo');

@@ -23,13 +23,28 @@ test('/live: not in game until the loading screen, then a card of both teams', a
   await assert.rejects(runCommand(service, { ...base, name: 'live', riotId: 'Duo Friend#EUW', region: 'EUW' }), /Duo Friend#EUW\*\* isn't in a game right now/);
 
   // the ALT is in game (with a known friend and one hidden player): /live finds it
-  mock.startLive({ players: [{ puuid: alt.puuid, team: 100, championId: 103 }, { puuid: friend.puuid, team: 100, championId: 222 }], startedAt: clock.now() - 754_000, hidden: 1 });
+  mock.startLive({
+    players: [
+      { puuid: alt.puuid, team: 100, championId: 103 },
+      { puuid: friend.puuid, team: 100, championId: 222 },
+    ],
+    startedAt: clock.now() - 754_000,
+    hidden: 1,
+  });
   const r = await runCommand(service, { ...base, name: 'live' });
   assert.equal(r.files[0]!.name, 'live.png');
   assert.equal(r.embed.image?.url, 'attachment://live.png');
   assert.match(r.embed.footer!.text, /Live Alt#EUW · EUW/);
   const btns = (r.components![0] as { components: { style: number; label: string; url: string }[] }).components;
-  assert.deepEqual(btns.map((b) => [b.style, b.label]), [[5, 'U.GG'], [5, 'OP.GG'], [5, 'DPM.LOL'], [5, 'DeepLoL']]);
+  assert.deepEqual(
+    btns.map((b) => [b.style, b.label]),
+    [
+      [5, 'U.GG'],
+      [5, 'OP.GG'],
+      [5, 'DPM.LOL'],
+      [5, 'DeepLoL'],
+    ],
+  );
   assert.equal(btns[0]!.url, 'https://u.gg/lol/profile/euw1/Live%20Alt-EUW/live-game');
   assert.ok(r.files[0]!.data.length > 10_000, 'rendered an image');
   if (process.env.WRITE_PREVIEWS) writeFileSync('/tmp/live.png', r.files[0]!.data);
@@ -55,34 +70,43 @@ test('/live: rank column follows the queue (Flex game shows Flex ranks); all 9 r
   void repo;
 });
 
-test('live links match the sites\' URL formats', async () => {
+test("live links match the sites' URL formats", async () => {
   const { liveGameLinks } = await import('../src/render/statsLinks.ts');
-  assert.deepEqual(liveGameLinks('EUN1', 'ferks kitten', 'retro').map((l) => l.url), [
-    'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/live-game',
-    'https://op.gg/lol/summoners/eune/ferks%20kitten-retro/ingame',
-    'https://dpm.lol/ferks%20kitten-retro/live',
-    'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro/ingame',
-  ]);
+  assert.deepEqual(
+    liveGameLinks('EUN1', 'ferks kitten', 'retro').map((l) => l.url),
+    [
+      'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/live-game',
+      'https://op.gg/lol/summoners/eune/ferks%20kitten-retro/ingame',
+      'https://dpm.lol/ferks%20kitten-retro/live',
+      'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro/ingame',
+    ],
+  );
 });
 
-test('profile links match the sites\' URL formats', async () => {
+test("profile links match the sites' URL formats", async () => {
   const { profileLinks } = await import('../src/render/statsLinks.ts');
-  assert.deepEqual(profileLinks('EUN1', 'ferks kitten', 'retro').map((l) => l.url), [
-    'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/overview',
-    'https://op.gg/lol/summoners/eune/ferks%20kitten-retro',
-    'https://dpm.lol/ferks%20kitten-retro',
-    'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro',
-  ]);
+  assert.deepEqual(
+    profileLinks('EUN1', 'ferks kitten', 'retro').map((l) => l.url),
+    [
+      'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/overview',
+      'https://op.gg/lol/summoners/eune/ferks%20kitten-retro',
+      'https://dpm.lol/ferks%20kitten-retro',
+      'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro',
+    ],
+  );
 });
 
 test('match links: DPM.LOL opens the game, U.GG / OP.GG the profile', async () => {
   const { matchLinks } = await import('../src/render/statsLinks.ts');
-  assert.deepEqual(matchLinks('EUN1', 'ferks kitten', 'retro', 'EUN1_4028021941').map((l) => l.url), [
-    'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/overview',
-    'https://op.gg/lol/summoners/eune/ferks%20kitten-retro',
-    'https://dpm.lol/ferks%20kitten-retro?match=4028021941',
-    'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro',
-  ]);
+  assert.deepEqual(
+    matchLinks('EUN1', 'ferks kitten', 'retro', 'EUN1_4028021941').map((l) => l.url),
+    [
+      'https://u.gg/lol/profile/eun1/ferks%20kitten-retro/overview',
+      'https://op.gg/lol/summoners/eune/ferks%20kitten-retro',
+      'https://dpm.lol/ferks%20kitten-retro?match=4028021941',
+      'https://www.deeplol.gg/summoner/eun/ferks%20kitten-retro',
+    ],
+  );
 });
 
 test('/live marks premades: teammates on the same side in 2+ recent games share a party colour', async () => {
@@ -93,15 +117,36 @@ test('/live marks premades: teammates on the same side in 2+ recent games share 
   await service.linkUser('u1', 'EUW', 'Duo A#EUW');
   for (let i = 0; i < 3; i++) {
     clock.advance(40 * 60_000);
-    mock.play({ players: [{ puuid: duoA.puuid, team: 100, champion: 'Ahri' }, { puuid: duoB.puuid, team: 100, champion: 'Lee Sin' }], winner: 100 });
+    mock.play({
+      players: [
+        { puuid: duoA.puuid, team: 100, champion: 'Ahri' },
+        { puuid: duoB.puuid, team: 100, champion: 'Lee Sin' },
+      ],
+      winner: 100,
+    });
   }
   // Solo C was in one of their games, once, as a teammate: not enough
   clock.advance(40 * 60_000);
-  mock.play({ players: [{ puuid: duoA.puuid, team: 100, champion: 'Ahri' }, { puuid: soloC.puuid, team: 100, champion: 'Jinx' }], winner: 200 });
+  mock.play({
+    players: [
+      { puuid: duoA.puuid, team: 100, champion: 'Ahri' },
+      { puuid: soloC.puuid, team: 100, champion: 'Jinx' },
+    ],
+    winner: 200,
+  });
 
-  mock.startLive({ players: [{ puuid: duoA.puuid, team: 100, championId: 103 }, { puuid: duoB.puuid, team: 100, championId: 64 }, { puuid: soloC.puuid, team: 100, championId: 222 }], startedAt: clock.now() - 60_000 });
-  const parties = await (service as unknown as { liveParties: (p: string, g: unknown) => Promise<(number | null)[]> })
-    .liveParties('EUW1', mock.live.get(duoA.puuid));
+  mock.startLive({
+    players: [
+      { puuid: duoA.puuid, team: 100, championId: 103 },
+      { puuid: duoB.puuid, team: 100, championId: 64 },
+      { puuid: soloC.puuid, team: 100, championId: 222 },
+    ],
+    startedAt: clock.now() - 60_000,
+  });
+  const parties = await (service as unknown as { liveParties: (p: string, g: unknown) => Promise<(number | null)[]> }).liveParties(
+    'EUW1',
+    mock.live.get(duoA.puuid),
+  );
   const byPuuid = new Map(mock.live.get(duoA.puuid)!.participants.map((p, i) => [p.puuid, parties[i]]));
   assert.equal(byPuuid.get(duoA.puuid), 0);
   assert.equal(byPuuid.get(duoB.puuid), 0, 'same party as their duo');

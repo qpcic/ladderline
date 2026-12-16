@@ -16,8 +16,13 @@ test('$mmr: average rank of recent lobbies vs your rank; ranks cached', async ()
   for (let g = 0; g < 4; g++) {
     clock.advance(40 * MIN);
     mock.play({
-      players: [{ puuid: me.puuid, team: 100, champion: 'Ahri' }, ...allies.map((a) => ({ puuid: a.puuid, team: 100 as const })), ...enemies.map((e) => ({ puuid: e.puuid, team: 200 as const }))],
-      winner: g % 2 ? 100 : 200, durationSec: 1700,
+      players: [
+        { puuid: me.puuid, team: 100, champion: 'Ahri' },
+        ...allies.map((a) => ({ puuid: a.puuid, team: 100 as const })),
+        ...enemies.map((e) => ({ puuid: e.puuid, team: 200 as const })),
+      ],
+      winner: g % 2 ? 100 : 200,
+      durationSec: 1700,
     });
     await service.tick();
   }

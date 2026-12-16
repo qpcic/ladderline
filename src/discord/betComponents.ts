@@ -15,56 +15,95 @@ export function propModal(roundId: number, market: string, side: string, label: 
   return {
     title: 'Prop bet',
     custom_id: `${BET_PREFIX}pm:${roundId}:${market}:${side}`,
-    components: [{
-      type: 1,
-      components: [{
-        type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${short(balance)})`.slice(0, 45),
-        placeholder: `${label} · pays ${fmtOdds(odds)}`.slice(0, 100),
-        value: String(Math.min(100, Math.max(1, balance))),
-      }],
-    }],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Points (you have ${short(balance)})`.slice(0, 45),
+            placeholder: `${label} · pays ${fmtOdds(odds)}`.slice(0, 100),
+            value: String(Math.min(100, Math.max(1, balance))),
+          },
+        ],
+      },
+    ],
   };
 }
 export function parlayModal(roundId: number, legs: string, labels: string[], odds: number, balance: number) {
   return {
     title: `Parlay · ${labels.length} picks · ${fmtOdds(odds)}`.slice(0, 45),
     custom_id: `${BET_PREFIX}qm:${roundId}:${legs}`,
-    components: [{
-      type: 1,
-      components: [{
-        type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${short(balance)})`.slice(0, 45),
-        placeholder: labels.join(' + ').slice(0, 100),
-        value: String(Math.min(100, Math.max(1, balance))),
-      }],
-    }],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Points (you have ${short(balance)})`.slice(0, 45),
+            placeholder: labels.join(' + ').slice(0, 100),
+            value: String(Math.min(100, Math.max(1, balance))),
+          },
+        ],
+      },
+    ],
   };
 }
 export function betModal(side: 'w' | 'l', roundId: number, balance: number) {
   return {
     title: side === 'w' ? 'Bet on a win' : 'Bet on a loss',
     custom_id: `${BET_PREFIX}m:${side}:${roundId}`,
-    components: [{
-      type: 1,
-      components: [{
-        type: 4, custom_id: 'amount', style: 1, required: true, max_length: 12,
-        label: `Points (you have ${short(balance)})`,
-        placeholder: '100, 50k, 2.5m, half or all',
-        value: String(Math.min(100, Math.max(1, balance))),
-      }],
-    }],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 4,
+            custom_id: 'amount',
+            style: 1,
+            required: true,
+            max_length: 12,
+            label: `Points (you have ${short(balance)})`,
+            placeholder: '100, 50k, 2.5m, half or all',
+            value: String(Math.min(100, Math.max(1, balance))),
+          },
+        ],
+      },
+    ],
   };
 }
 
-export async function onBetComponent(service: Service, i: ButtonInteraction | ModalSubmitInteraction | StringSelectMenuInteraction, log: (m: string) => void, cmdLog?: CommandLogger) {
+export async function onBetComponent(
+  service: Service,
+  i: ButtonInteraction | ModalSubmitInteraction | StringSelectMenuInteraction,
+  log: (m: string) => void,
+  cmdLog?: CommandLogger,
+) {
   const parts = i.customId.slice(BET_PREFIX.length).split(':');
   const guildId = i.guildId;
   const started = Date.now();
-  const audit = (text: string, ok = true, error?: string) => cmdLog?.({
-    text, name: 'bet', style: 'panel', userId: i.user.id, userName: i.user.username,
-    guildId, guildName: i.guild?.name, channelId: i.channelId, ok, error, ms: Date.now() - started,
-  });
+  const audit = (text: string, ok = true, error?: string) =>
+    cmdLog?.({
+      text,
+      name: 'bet',
+      style: 'panel',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok,
+      error,
+      ms: Date.now() - started,
+    });
   if (!guildId) return;
   try {
     if (i.isStringSelectMenu() && parts[0] === 'parlay') {
@@ -120,7 +159,8 @@ export async function onBetComponent(service: Service, i: ButtonInteraction | Mo
     const [, side, id] = parts;
     const amount = i.fields.getTextInputValue('amount');
     const r = service.bets.place(Number(id), i.user.id, side === 'w' ? 'win' : 'loss', amount);
-    if (i.isFromMessage()) await i.update(editPayload(r.reply)); // keeps the draft image
+    if (i.isFromMessage())
+      await i.update(editPayload(r.reply)); // keeps the draft image
     else await i.deferUpdate();
     await i.followUp({ content: r.note, flags: MessageFlags.Ephemeral });
     audit(`bet ${side === 'w' ? 'win' : 'loss'} ${amount} on round ${id}`);

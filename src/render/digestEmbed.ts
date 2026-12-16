@@ -19,8 +19,9 @@ export function buildDigestEmbed(d: Digest): Embed {
 
   // Table: name | games | W-L | LP. Kept narrow (~34 cols) so it doesn't wrap on mobile.
   const header = `${cell('Player', 14)} ${cell('G', 3, 'right')} ${cell('W-L', 5, 'right')} ${cell('LP', 6, 'right')}`;
-  const lines = active.map((p) =>
-    `${cell(p.player.game_name, 14)} ${cell(String(p.games), 3, 'right')} ${cell(`${p.wins}-${p.losses}`, 5, 'right')} ${cell(signed(p.lpNet), 6, 'right')}`,
+  const lines = active.map(
+    (p) =>
+      `${cell(p.player.game_name, 14)} ${cell(String(p.games), 3, 'right')} ${cell(`${p.wins}-${p.losses}`, 5, 'right')} ${cell(signed(p.lpNet), 6, 'right')}`,
   );
   // Split the table across fields if it outgrows 1024 chars.
   const fields: NonNullable<Embed['fields']> = [];
@@ -30,7 +31,7 @@ export function buildDigestEmbed(d: Digest): Embed {
     chunk = [];
   };
   for (const l of lines) {
-    if ((chunk.join('\n').length + l.length + 10) > 1000) flush();
+    if (chunk.join('\n').length + l.length + 10 > 1000) flush();
     chunk.push(l);
   }
   if (chunk.length) flush();
@@ -38,7 +39,8 @@ export function buildDigestEmbed(d: Digest): Embed {
   const top = active[0]!;
   const bottom = active[active.length - 1]!;
   if (top.lpNet > 0) fields.push({ name: '📈 Top climber', value: `**${top.player.game_name}** ${signed(top.lpNet)} LP`, inline: true });
-  if (bottom.lpNet < 0 && bottom !== top) fields.push({ name: '📉 Biggest drop', value: `**${bottom.player.game_name}** ${signed(bottom.lpNet)} LP`, inline: true });
+  if (bottom.lpNet < 0 && bottom !== top)
+    fields.push({ name: '📉 Biggest drop', value: `**${bottom.player.game_name}** ${signed(bottom.lpNet)} LP`, inline: true });
   const grinder = [...active].sort((a, b) => b.games - a.games)[0]!;
   if (grinder.games > 0) fields.push({ name: '🎮 Most games', value: `**${grinder.player.game_name}** ${grinder.games}`, inline: true });
 

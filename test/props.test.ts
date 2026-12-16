@@ -19,15 +19,21 @@ test('props: CS/min, top damage, Dragon Soul, first tower: lines, odds, settling
   for (let g = 0; g < 6; g++) {
     clock.advance(40 * MIN);
     mock.play({
-      players: [{ puuid: star.puuid, team: 100 }], winner: 100, durationSec: 1800, dragons: { 100: 4, 200: 1 }, firstTower: 100,
+      players: [{ puuid: star.puuid, team: 100 }],
+      winner: 100,
+      durationSec: 1800,
+      dragons: { 100: 4, 200: 1 },
+      firstTower: 100,
       stats: { totalMinionsKilled: 200, neutralMinionsKilled: 10, totalDamageDealtToChampions: 99_999 },
     });
     await service.tick();
   }
-  const game = mock.startLive({ players: [
-    { puuid: star.puuid, team: 100, championId: 1 },
-    ...others.map((p, i) => ({ puuid: p.puuid, team: (i < 4 ? 100 : 200) as 100 | 200, championId: 2 })),
-  ] });
+  const game = mock.startLive({
+    players: [
+      { puuid: star.puuid, team: 100, championId: 1 },
+      ...others.map((p, i) => ({ puuid: p.puuid, team: (i < 4 ? 100 : 200) as 100 | 200, championId: 2 })),
+    ],
+  });
   clock.advance(2 * MIN);
   await service.tick();
   const round = [...msgs.values()].find((m) => m.channelId === '777')!;
@@ -45,15 +51,19 @@ test('props: CS/min, top damage, Dragon Soul, first tower: lines, odds, settling
   assert.ok(parlayOpts.length <= 25 && parlayOpts.some((o: any) => o.value === 'soul:yes'));
 
   const odds = (v: string) => Number(label(v).match(/([\d.]+)×$/)![1]);
-  service.bets.placeProp(id, 'f1', 'cspm', 'over', '100');    // 10 CS/min: hits
-  service.bets.placeProp(id, 'f1', 'topdmg', 'yes', '100');   // hits
-  service.bets.placeProp(id, 'f1', 'soul', 'no', '100');      // they get soul: misses
-  service.bets.placeProp(id, 'f1', 'ft', 'no', '100');        // other team takes first tower: hits
+  service.bets.placeProp(id, 'f1', 'cspm', 'over', '100'); // 10 CS/min: hits
+  service.bets.placeProp(id, 'f1', 'topdmg', 'yes', '100'); // hits
+  service.bets.placeProp(id, 'f1', 'soul', 'no', '100'); // they get soul: misses
+  service.bets.placeProp(id, 'f1', 'ft', 'no', '100'); // other team takes first tower: hits
 
   mock.endLive(star.puuid);
   mock.play({
-    matchId: `EUW1_${game.gameId}`, players: [{ puuid: star.puuid, team: 100 }], winner: 100, durationSec: 1500,
-    dragons: { 100: 4, 200: 0 }, firstTower: 200,
+    matchId: `EUW1_${game.gameId}`,
+    players: [{ puuid: star.puuid, team: 100 }],
+    winner: 100,
+    durationSec: 1500,
+    dragons: { 100: 4, 200: 0 },
+    firstTower: 200,
     stats: { totalMinionsKilled: 250, neutralMinionsKilled: 0, totalDamageDealtToChampions: 99_999 },
   });
   clock.advance(2 * MIN);
@@ -68,9 +78,16 @@ test('props: CS/min, top damage, Dragon Soul, first tower: lines, odds, settling
 
 test('props: Dragon Soul with both teams on 4+ dragons (elders) refunds', async () => {
   const { gotSoul } = await import('../src/core/bets.ts');
-  const m = (a: number, b: number) => ({ info: { gameDuration: 1, participants: [], teams: [
-    { teamId: 100, objectives: { dragon: { kills: a } } }, { teamId: 200, objectives: { dragon: { kills: b } } },
-  ] } });
+  const m = (a: number, b: number) => ({
+    info: {
+      gameDuration: 1,
+      participants: [],
+      teams: [
+        { teamId: 100, objectives: { dragon: { kills: a } } },
+        { teamId: 200, objectives: { dragon: { kills: b } } },
+      ],
+    },
+  });
   assert.equal(gotSoul(m(4, 2), 100), true);
   assert.equal(gotSoul(m(4, 2), 200), false);
   assert.equal(gotSoul(m(4, 5), 100), null);

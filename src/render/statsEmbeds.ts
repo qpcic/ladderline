@@ -9,7 +9,16 @@ import { cell, signed } from './format.ts';
 
 const QUEUE_NAME: Record<string, string> = { RANKED_SOLO_5x5: 'Solo/Duo', RANKED_FLEX_SR: 'Flex' };
 const TIER_SHORT: Record<string, string> = {
-  IRON: 'I', BRONZE: 'B', SILVER: 'S', GOLD: 'G', PLATINUM: 'P', EMERALD: 'E', DIAMOND: 'D', MASTER: 'M', GRANDMASTER: 'GM', CHALLENGER: 'C',
+  IRON: 'I',
+  BRONZE: 'B',
+  SILVER: 'S',
+  GOLD: 'G',
+  PLATINUM: 'P',
+  EMERALD: 'E',
+  DIAMOND: 'D',
+  MASTER: 'M',
+  GRANDMASTER: 'GM',
+  CHALLENGER: 'C',
 };
 const DIV_NUM: Record<string, string> = { I: '1', II: '2', III: '3', IV: '4' };
 
@@ -59,9 +68,10 @@ export function buildPersonalRecapEmbed(r: PersonalRecap): Embed {
 
   const lastMatch = r.games[0]?.match;
   const me = lastMatch?.info.participants.find((p) => p.puuid === r.player.puuid);
-  const desc = s.games || s.remakes
-    ? `**${s.games}** game${s.games === 1 ? '' : 's'} · ${s.wins}W ${s.losses}L (${wr}%) · **${signed(s.lpNet)} LP**`
-    : 'No ranked games yet. 💤';
+  const desc =
+    s.games || s.remakes
+      ? `**${s.games}** game${s.games === 1 ? '' : 's'} · ${s.wins}W ${s.losses}L (${wr}%) · **${signed(s.lpNet)} LP**`
+      : 'No ranked games yet. 💤';
 
   return {
     author: { name: `${r.player.game_name}#${r.player.tag_line} · ${PLATFORM_LABEL[r.player.platform]}` },
@@ -80,13 +90,15 @@ export function buildLeaderboardEmbed(d: Digest, title: string): Embed {
   }
   const rows = [...d.players].sort((a, b) => {
     if (b.lpNet !== a.lpNet) return b.lpNet - a.lpNet;
-    const ra = mainRank(a.ranks), rb = mainRank(b.ranks);
+    const ra = mainRank(a.ranks),
+      rb = mainRank(b.ranks);
     return (rb ? absoluteLp(rb) : -1) - (ra ? absoluteLp(ra) : -1);
   });
 
   const header = `${cell('#', 2, 'right')} ${cell('Player', 12)} ${cell('G', 2, 'right')} ${cell('W-L', 5, 'right')} ${cell('LP', 5, 'right')} ${cell('Rank', 7, 'right')}`;
-  const lines = rows.map((p, i) =>
-    `${cell(String(i + 1), 2, 'right')} ${cell(p.player.game_name, 12)} ${cell(String(p.games), 2, 'right')} ${cell(`${p.wins}-${p.losses}`, 5, 'right')} ${cell(p.games || p.lpNet ? signed(p.lpNet) : '·', 5, 'right')} ${cell(shortRank(mainRank(p.ranks)), 7, 'right')}`,
+  const lines = rows.map(
+    (p, i) =>
+      `${cell(String(i + 1), 2, 'right')} ${cell(p.player.game_name, 12)} ${cell(String(p.games), 2, 'right')} ${cell(`${p.wins}-${p.losses}`, 5, 'right')} ${cell(p.games || p.lpNet ? signed(p.lpNet) : '·', 5, 'right')} ${cell(shortRank(mainRank(p.ranks)), 7, 'right')}`,
   );
 
   const fields: NonNullable<Embed['fields']> = [];

@@ -89,6 +89,3 @@ export function createCommandLogger(client: Client, consoleChannelId: string, lo
     timer ??= setTimeout(() => void flush(), FLUSH_MS);
   };
 }
-
-/** Logger for tests / CLI: stdout only. */
-export const stdoutCommandLogger = (log: (m: string) => void): CommandLogger => (e) => log(formatStdout(e));

@@ -39,8 +39,16 @@ const PAD = 24;
 const LEFT_W = 300;
 
 const TIER_COLOR: Record<string, string> = {
-  IRON: '#8a8282', BRONZE: '#b77b56', SILVER: '#b4bfcb', GOLD: '#e6bd5a', PLATINUM: '#4fc1bc', EMERALD: '#3ccb84',
-  DIAMOND: '#7f9eff', MASTER: '#c879e8', GRANDMASTER: '#f0645c', CHALLENGER: '#f8d98a',
+  IRON: '#8a8282',
+  BRONZE: '#b77b56',
+  SILVER: '#b4bfcb',
+  GOLD: '#e6bd5a',
+  PLATINUM: '#4fc1bc',
+  EMERALD: '#3ccb84',
+  DIAMOND: '#7f9eff',
+  MASTER: '#c879e8',
+  GRANDMASTER: '#f0645c',
+  CHALLENGER: '#f8d98a',
 };
 const title = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
 const fmtPts = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
@@ -65,7 +73,7 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
 
   // accent from best rank
   const main = queues[0]?.rank ?? null;
-  const accent = main ? TIER_COLOR[main.tier] ?? '#5865f2' : '#5865f2';
+  const accent = main ? (TIER_COLOR[main.tier] ?? '#5865f2') : '#5865f2';
   const g = ctx.createRadialGradient(PAD + 120, 110, 10, PAD + 120, 110, 420);
   g.addColorStop(0, hexA(accent, 0.28));
   g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -73,37 +81,51 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
   ctx.fillRect(0, 0, W, H);
 
   // ---- left: identity (vertically centred) + stats grid at the bottom ----
-  const cardTop = PAD, cardH = H - 2 * PAD;
+  const cardTop = PAD,
+    cardH = H - 2 * PAD;
   ctx.fillStyle = C.panel;
   rounded(ctx, PAD, cardTop, LEFT_W, cardH, 16);
   ctx.fill();
   const cx = PAD + LEFT_W / 2;
 
-  const GRID_ROW = 62, GRID_GAP = 10;
+  const GRID_ROW = 62,
+    GRID_GAP = 10;
   const gridH = 2 * GRID_ROW + GRID_GAP;
   const gridTop = cardTop + cardH - 18 - gridH;
   const IDENTITY_H = 248; // avatar ring top -> region pill bottom
   const RECENT_H = d.recent.length ? 88 : 0;
-  const regionTop = cardTop + 12, regionH = gridTop - 12 - regionTop;
+  const regionTop = cardTop + 12,
+    regionH = gridTop - 12 - regionTop;
   const top = regionTop + Math.max(0, (regionH - IDENTITY_H - RECENT_H) / 2); // y of avatar ring top
   const ay = top + 66; // avatar centre
 
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, ay, 66, 0, Math.PI * 2); ctx.closePath();
-  ctx.fillStyle = accent; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, ay, 66, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = accent;
+  ctx.fill();
   ctx.restore();
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, ay, 61, 0, Math.PI * 2); ctx.clip();
+  ctx.beginPath();
+  ctx.arc(cx, ay, 61, 0, Math.PI * 2);
+  ctx.clip();
   if (pIcon) ctx.drawImage(pIcon, cx - 61, ay - 61, 122, 122);
-  else { ctx.fillStyle = '#2b2e35'; ctx.fillRect(cx - 61, ay - 61, 122, 122); }
+  else {
+    ctx.fillStyle = '#2b2e35';
+    ctx.fillRect(cx - 61, ay - 61, 122, 122);
+  }
   ctx.restore();
   if (d.level !== null) {
     ctx.font = font(700, 14);
     const lt = String(d.level);
     const lw = ctx.measureText(lt).width + 18;
     ctx.fillStyle = '#0d0e10';
-    rounded(ctx, cx - lw / 2, ay + 52, lw, 24, 12); ctx.fill();
-    ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+    rounded(ctx, cx - lw / 2, ay + 52, lw, 24, 12);
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = C.text;
     ctx.textAlign = 'center';
     ctx.fillText(lt, cx, ay + 69);
@@ -119,7 +141,8 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
   ctx.font = font(700, 13);
   const rw = ctx.measureText(d.region).width + 22;
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  rounded(ctx, cx - rw / 2, top + 224, rw, 24, 12); ctx.fill();
+  rounded(ctx, cx - rw / 2, top + 224, rw, 24, 12);
+  ctx.fill();
   ctx.fillStyle = C.sub;
   ctx.fillText(d.region, cx, top + 241);
 
@@ -130,11 +153,13 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
     ctx.font = font(600, 11);
     ctx.fillText(`LAST ${d.recent.length} RECORDED SOLO GAMES`, cx, ry);
     const n = d.recent.length;
-    const sz = 16, gap = 5;
+    const sz = 16,
+      gap = 5;
     let x = cx - (n * sz + (n - 1) * gap) / 2;
     for (const w of d.recent) {
       ctx.fillStyle = w ? C.win : C.loss;
-      rounded(ctx, x, ry + 10, sz, sz, 4); ctx.fill();
+      rounded(ctx, x, ry + 10, sz, sz, 4);
+      ctx.fill();
       x += sz + gap;
     }
     const wins = d.recent.filter(Boolean).length;
@@ -160,7 +185,8 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
     const gx = PAD + 16 + (i % 2) * (cellW + GRID_GAP);
     const gy = gridTop + Math.floor(i / 2) * (GRID_ROW + GRID_GAP);
     ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    rounded(ctx, gx, gy, cellW, GRID_ROW, 10); ctx.fill();
+    rounded(ctx, gx, gy, cellW, GRID_ROW, 10);
+    ctx.fill();
     ctx.fillStyle = C.faint;
     ctx.font = font(600, 10);
     ctx.fillText(label, gx + 12, gy + 20);
@@ -181,7 +207,8 @@ export async function renderProfile(d: ProfileData, assets: AssetSource | null):
   const cy = PAD + CARD_H + 14;
   const ch = H - PAD - cy;
   ctx.fillStyle = C.panel;
-  rounded(ctx, rx, cy, rW, ch, 14); ctx.fill();
+  rounded(ctx, rx, cy, rW, ch, 14);
+  ctx.fill();
   ctx.fillStyle = C.faint;
   ctx.font = font(600, 12);
   ctx.fillText('MOST PLAYED · CHAMPION MASTERY', rx + 18, cy + 28);
@@ -221,10 +248,12 @@ export function sortQueues(qs: QueueCard[]): QueueCard[] {
 /** Compact vertical card (3 across): emblem, tier, LP, ladder, W/L bar. */
 function drawQueue(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, q: QueueCard, emblem: Image | null, best: boolean) {
   ctx.fillStyle = C.panel;
-  rounded(ctx, x, y, w, h, 14); ctx.fill();
-  const color = q.rank ? TIER_COLOR[q.rank.tier] ?? C.text : C.faint;
+  rounded(ctx, x, y, w, h, 14);
+  ctx.fill();
+  const color = q.rank ? (TIER_COLOR[q.rank.tier] ?? C.text) : C.faint;
   ctx.fillStyle = color;
-  rounded(ctx, x, y, w, 4, 2); ctx.fill();
+  rounded(ctx, x, y, w, 4, 2);
+  ctx.fill();
   const cx = x + w / 2;
 
   ctx.fillStyle = C.faint;
@@ -287,16 +316,19 @@ function drawQueue(ctx: SKRSContext2D, x: number, y: number, w: number, h: numbe
   ctx.fillText(`${Math.round(wr * 100)}%`, x + w - 16, by);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#2d3036';
-  rounded(ctx, x + 16, by + 9, w - 32, 7, 4); ctx.fill();
+  rounded(ctx, x + 16, by + 9, w - 32, 7, 4);
+  ctx.fill();
   ctx.fillStyle = wr >= 0.5 ? C.win : C.loss;
-  rounded(ctx, x + 16, by + 9, Math.max(7, (w - 32) * wr), 7, 4); ctx.fill();
+  rounded(ctx, x + 16, by + 9, Math.max(7, (w - 32) * wr), 7, 4);
+  ctx.fill();
 }
 
 function crest(ctx: SKRSContext2D, cx: number, cy: number, r: number, color: string, letter: string) {
   ctx.beginPath();
   for (let i = 0; i < 6; i++) {
     const a = (Math.PI / 3) * i - Math.PI / 2;
-    const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+    const px = cx + r * Math.cos(a),
+      py = cy + r * Math.sin(a);
     i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
   }
   ctx.closePath();

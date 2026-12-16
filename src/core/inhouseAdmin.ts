@@ -2,7 +2,22 @@ import type { PlayerRow, Repo } from '../db/repo.ts';
 import { renderInhouse } from '../render/image/inhouse.ts';
 import type { RiotClient } from '../riot/client.ts';
 import { FIVES_QUEUE_TYPE } from '../riot/types.ts';
-import { ForcedRolesError, generate, MODES, parseRole, rankValue, ratingChanges, ROLE_LABEL, ROLES, type Balance, type InhousePlayer, type Matchup, type Mode, type Role, type Seat } from './inhouse.ts';
+import {
+  ForcedRolesError,
+  generate,
+  MODES,
+  parseRole,
+  rankValue,
+  ratingChanges,
+  ROLE_LABEL,
+  ROLES,
+  type Balance,
+  type InhousePlayer,
+  type Matchup,
+  type Mode,
+  type Role,
+  type Seat,
+} from './inhouse.ts';
 import { rankAt } from '../render/image/lpGraph.ts';
 import { formatRank, formatTierDiv, type Rank } from './rank.ts';
 import { UserError, type Reply, type Service } from './service.ts';
@@ -16,11 +31,21 @@ export const POOL_MAX = 10;
  * A player's 5v5 rank blends their ranked queues: Solo/Duo counts fully, Flex and Ranked 5s half
  * as much (a weighted average of the queues they're ranked in). Only one queue: that rank as is.
  */
-const QUEUES: [string, string, number][] = [['RANKED_SOLO_5x5', 'Solo', 1], ['RANKED_FLEX_SR', 'Flex', 0.5], [FIVES_QUEUE_TYPE, '5s', 0.5]];
+const QUEUES: [string, string, number][] = [
+  ['RANKED_SOLO_5x5', 'Solo', 1],
+  ['RANKED_FLEX_SR', 'Flex', 0.5],
+  [FIVES_QUEUE_TYPE, '5s', 0.5],
+];
 type BlendRank = Rank & { queue: string; parts: string };
 const COLOR = 0x5865f2;
 
-interface Deps { service: Service; repo: Repo; riot: RiotClient; now: () => number; log: (m: string) => void }
+interface Deps {
+  service: Service;
+  repo: Repo;
+  riot: RiotClient;
+  now: () => number;
+  log: (m: string) => void;
+}
 type Listed = PlayerRow & { main_role: string; in_pool: number; rating: number; wins: number; losses: number; forced_roles: string };
 const forced = (p: Listed): Role[] => (p.forced_roles ? (p.forced_roles.split(',') as Role[]) : []);
 const roleList = (rs: Role[]) => rs.map((r) => ROLE_LABEL[r]).join(' / ');
@@ -54,17 +79,28 @@ export class InhouseAdmin {
 
   /** Fresh ranks for Solo/Duo, Flex and 5s (league-v4: platform host, not the busy match-v5 limit). */
   private async refreshRanks(players: PlayerRow[]): Promise<void> {
-    await Promise.all(players.map(async (p) => {
-      try {
-        const entries = await this.d.riot.getLeagueEntries(p.platform, p.puuid);
-        for (const e of entries) {
-          if (!QUEUES.some(([qt]) => qt === e.queueType)) continue;
-          this.d.repo.putSnapshot({ puuid: p.puuid, queue_type: e.queueType, tier: e.tier, division: e.rank, lp: e.leaguePoints, wins: e.wins, losses: e.losses, taken_at: this.d.now() });
+    await Promise.all(
+      players.map(async (p) => {
+        try {
+          const entries = await this.d.riot.getLeagueEntries(p.platform, p.puuid);
+          for (const e of entries) {
+            if (!QUEUES.some(([qt]) => qt === e.queueType)) continue;
+            this.d.repo.putSnapshot({
+              puuid: p.puuid,
+              queue_type: e.queueType,
+              tier: e.tier,
+              division: e.rank,
+              lp: e.leaguePoints,
+              wins: e.wins,
+              losses: e.losses,
+              taken_at: this.d.now(),
+            });
+          }
+        } catch (err) {
+          this.d.log(`5v5: rank refresh failed for ${p.game_name}#${p.tag_line}: ${(err as Error).message}`);
         }
-      } catch (err) {
-        this.d.log(`5v5: rank refresh failed for ${p.game_name}#${p.tag_line}: ${(err as Error).message}`);
-      }
-    }));
+      }),
+    );
   }
 
   private line(p: Listed, opts: { pool?: boolean } = {}): string {
@@ -90,25 +126,35 @@ export class InhouseAdmin {
     if (exact.length === 1) return exact[0]!;
     if (!exact.length && partial.length === 1) return partial[0]!;
     if (partial.length > 1 && !exact.length) {
-      throw new UserError(`**${q}** matches ${partial.length} people on the list: ${partial.slice(0, 5).map((p) => `\`${p.game_name}#${p.tag_line}\``).join(', ')}. Be more specific.`);
+      throw new UserError(
+        `**${q}** matches ${partial.length} people on the list: ${partial
+          .slice(0, 5)
+          .map((p) => `\`${p.game_name}#${p.tag_line}\``)
+          .join(', ')}. Be more specific.`,
+      );
     }
     return this.d.service.findKnown(q);
   }
 
   /** Comma-separated people, each optionally ending in a role: "kitten mid, Ferk#MANGO top, @user". */
   private parts(text: string): { who: string; role: Role | null }[] {
-    return text.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
-      const words = s.split(/\s+/);
-      const role = words.length > 1 ? parseRole(words[words.length - 1]) : null;
-      return { who: (role ? words.slice(0, -1) : words).join(' '), role };
-    });
+    return text
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => {
+        const words = s.split(/\s+/);
+        const role = words.length > 1 ? parseRole(words[words.length - 1]) : null;
+        return { who: (role ? words.slice(0, -1) : words).join(' '), role };
+      });
   }
 
   /** add: into the pool. Not on the list yet → needs a role, and gets listed too. A role on someone listed updates it. */
   async add(text: string): Promise<Reply> {
     const parts = this.parts(text);
     if (!parts.length) throw new UserError('Usage: `$admin 5v5 add <name> [role], <name> [role] …` (a role is needed the first time).');
-    const done: string[] = [], errors: string[] = [];
+    const done: string[] = [],
+      errors: string[] = [];
     const fresh: PlayerRow[] = [];
     for (const { who, role } of parts) {
       try {
@@ -122,7 +168,9 @@ export class InhouseAdmin {
           throw new UserError(`**${p.game_name}** ${listed ? '' : 'is on the list now, but '}didn't fit: the pool is full (${POOL_MAX}/${POOL_MAX}).`);
         }
         const added = this.d.repo.inhousePoolAdd(p.puuid, this.d.now());
-        done.push(`${p.game_name}${!listed ? ' (new on the list)' : role && listed.main_role !== role ? ` (main now ${ROLE_LABEL[role]})` : ''}${added ? '' : ' (already in)'}`);
+        done.push(
+          `${p.game_name}${!listed ? ' (new on the list)' : role && listed.main_role !== role ? ` (main now ${ROLE_LABEL[role]})` : ''}${added ? '' : ' (already in)'}`,
+        );
       } catch (e) {
         if (!(e instanceof UserError)) throw e;
         errors.push(e.message);
@@ -138,7 +186,9 @@ export class InhouseAdmin {
           done.length ? done.map((d) => `• ${d}`).join('\n') : '',
           errors.length ? errors.map((e) => `⚠️ ${e}`).join('\n') : '',
           `\nPool: **${size}/${POOL_MAX}**${size === POOL_MAX ? ' · ready: `$admin 5v5 generate [tryhard|random|offrole]`' : ''}`,
-        ].filter(Boolean).join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
       },
       files: [],
     };
@@ -152,7 +202,10 @@ export class InhouseAdmin {
       const p = await this.resolve(who);
       out.push(this.d.repo.inhousePoolRemove(p.puuid) ? `• ${p.game_name}` : `• ${p.game_name} wasn't in the pool`);
     }
-    return { embed: { title: 'Removed from the pool', color: COLOR, description: `${out.join('\n')}\n\nPool: **${this.poolPlayers().length}/10**` }, files: [] };
+    return {
+      embed: { title: 'Removed from the pool', color: COLOR, description: `${out.join('\n')}\n\nPool: **${this.poolPlayers().length}/10**` },
+      files: [],
+    };
   }
 
   async unlist(text: string): Promise<Reply> {
@@ -176,19 +229,26 @@ export class InhouseAdmin {
   }
 
   private byRoleThenRank(a: Listed, b: Listed) {
-    return ROLES.indexOf(a.main_role as Role) - ROLES.indexOf(b.main_role as Role) || (rankValue(this.rank(b.puuid)) ?? -1) - (rankValue(this.rank(a.puuid)) ?? -1);
+    return (
+      ROLES.indexOf(a.main_role as Role) - ROLES.indexOf(b.main_role as Role) || (rankValue(this.rank(b.puuid)) ?? -1) - (rankValue(this.rank(a.puuid)) ?? -1)
+    );
   }
 
   /** Everyone on the list, by main role; ✅ = in tonight's pool. */
   list(): Reply {
     const all = this.d.repo.inhouseList().sort((a, b) => this.byRoleThenRank(a, b));
-    const per = ROLES.map((r) => all.filter((p) => p.main_role === r).length).map((n, i) => `${ROLE_LABEL[ROLES[i]!]} ${n}`).join(' · ');
+    const per = ROLES.map((r) => all.filter((p) => p.main_role === r).length)
+      .map((n, i) => `${ROLE_LABEL[ROLES[i]!]} ${n}`)
+      .join(' · ');
     return {
       embed: {
         title: `5v5 list (${all.length})`,
         color: COLOR,
         description: all.length
-          ? `${all.map((p) => this.line(p, { pool: true })).join('\n').slice(0, 3900)}\n\n-# ${per} · ✅ in the pool`
+          ? `${all
+              .map((p) => this.line(p, { pool: true }))
+              .join('\n')
+              .slice(0, 3900)}\n\n-# ${per} · ✅ in the pool`
           : 'Nobody yet. Add people with `$admin 5v5 add <name> <role>`.',
       },
       files: [],
@@ -212,26 +272,32 @@ export class InhouseAdmin {
           note ? `${note}\n` : '',
           inPool.length ? inPool.map((p) => this.line(p)).join('\n') : 'Nobody yet.',
           inPool.length > POOL_MAX ? `\n⚠️ Only ${POOL_MAX} can play: untick ${inPool.length - POOL_MAX}.` : '',
-          all.length ? `\n-# Pick who's playing in the menu${chunks.length > 1 ? 's' : ''} below (${all.length} on the list).` : '\nThe list is empty: add people with `$admin 5v5 add <name> <role>`.',
-        ].filter(Boolean).join('\n'),
+          all.length
+            ? `\n-# Pick who's playing in the menu${chunks.length > 1 ? 's' : ''} below (${all.length} on the list).`
+            : '\nThe list is empty: add people with `$admin 5v5 add <name> <role>`.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
       },
       files: [],
       components: [
         ...chunks.slice(0, 3).map((c, k) => ({
           type: 1,
-          components: [{
-            type: 3,
-            custom_id: `${INHOUSE_PREFIX}pool:${k}`,
-            placeholder: chunks.length > 1 ? `Players ${c[0]!.game_name} – ${c[c.length - 1]!.game_name}` : 'Who is playing?',
-            min_values: 0,
-            max_values: Math.min(POOL_MAX, c.length),
-            options: c.map((p) => ({
-              label: `${p.game_name}#${p.tag_line}`.slice(0, 100),
-              value: p.puuid,
-              description: `${ROLE_LABEL[p.main_role as Role]} · ${this.rankLabel(p.puuid)} · ${p.rating} rating`.slice(0, 100),
-              default: !!p.in_pool,
-            })),
-          }],
+          components: [
+            {
+              type: 3,
+              custom_id: `${INHOUSE_PREFIX}pool:${k}`,
+              placeholder: chunks.length > 1 ? `Players ${c[0]!.game_name} – ${c[c.length - 1]!.game_name}` : 'Who is playing?',
+              min_values: 0,
+              max_values: Math.min(POOL_MAX, c.length),
+              options: c.map((p) => ({
+                label: `${p.game_name}#${p.tag_line}`.slice(0, 100),
+                value: p.puuid,
+                description: `${ROLE_LABEL[p.main_role as Role]} · ${this.rankLabel(p.puuid)} · ${p.rating} rating`.slice(0, 100),
+                default: !!p.in_pool,
+              })),
+            },
+          ],
         })),
         {
           type: 1,
@@ -299,30 +365,56 @@ export class InhouseAdmin {
           withForce.length
             ? withForce.map((p) => `🔒 **${p.game_name}**: ${roleList(forced(p))}${p.in_pool ? '' : ' · not in the pool'}`).join('\n')
             : '-# Nobody has forced roles.',
-        ].filter((x) => x !== '').join('\n'),
+        ]
+          .filter((x) => x !== '')
+          .join('\n'),
       },
       files: [],
       components: [
         {
           type: 1,
-          components: [{
-            type: 3, custom_id: `${INHOUSE_PREFIX}fp`, placeholder: 'Player', min_values: 1, max_values: 1,
-            options: shown.map((p) => ({
-              label: `${p.game_name}#${p.tag_line}`.slice(0, 100), value: p.puuid, default: p.puuid === sel?.puuid,
-              description: `${p.in_pool ? 'In the pool · ' : ''}Main ${ROLE_LABEL[p.main_role as Role]}${forced(p).length ? ` · forced: ${roleList(forced(p))}` : ''}`.slice(0, 100),
-            })),
-          }],
+          components: [
+            {
+              type: 3,
+              custom_id: `${INHOUSE_PREFIX}fp`,
+              placeholder: 'Player',
+              min_values: 1,
+              max_values: 1,
+              options: shown.map((p) => ({
+                label: `${p.game_name}#${p.tag_line}`.slice(0, 100),
+                value: p.puuid,
+                default: p.puuid === sel?.puuid,
+                description:
+                  `${p.in_pool ? 'In the pool · ' : ''}Main ${ROLE_LABEL[p.main_role as Role]}${forced(p).length ? ` · forced: ${roleList(forced(p))}` : ''}`.slice(
+                    0,
+                    100,
+                  ),
+              })),
+            },
+          ],
         },
-        ...(sel ? [{
-          type: 1,
-          components: [{
-            type: 3, custom_id: `${INHOUSE_PREFIX}fr:${sel.puuid}`, placeholder: 'Any role', min_values: 0, max_values: ROLES.length,
-            options: ROLES.map((r) => ({
-              label: ROLE_LABEL[r], value: r, default: forced(sel).includes(r),
-              description: r === sel.main_role ? 'main role' : undefined,
-            })),
-          }],
-        }] : []),
+        ...(sel
+          ? [
+              {
+                type: 1,
+                components: [
+                  {
+                    type: 3,
+                    custom_id: `${INHOUSE_PREFIX}fr:${sel.puuid}`,
+                    placeholder: 'Any role',
+                    min_values: 0,
+                    max_values: ROLES.length,
+                    options: ROLES.map((r) => ({
+                      label: ROLE_LABEL[r],
+                      value: r,
+                      default: forced(sel).includes(r),
+                      description: r === sel.main_role ? 'main role' : undefined,
+                    })),
+                  },
+                ],
+              },
+            ]
+          : []),
         {
           type: 1,
           components: [
@@ -339,7 +431,10 @@ export class InhouseAdmin {
     const list = rs.length === ROLES.length ? [] : rs; // all ticked = any
     if (!this.d.repo.inhouseForce(puuid, list)) throw new UserError("They aren't on the list any more.");
     const p = this.d.repo.inhouseList().find((x) => x.puuid === puuid);
-    return this.forcePanel(puuid, p ? (list.length ? `🔒 **${p.game_name}** will play ${roleList(list)}.` : `**${p.game_name}** can play any role.`) : undefined);
+    return this.forcePanel(
+      puuid,
+      p ? (list.length ? `🔒 **${p.game_name}** will play ${roleList(list)}.` : `**${p.game_name}** can play any role.`) : undefined,
+    );
   }
 
   clearForces(): Reply {
@@ -357,7 +452,13 @@ export class InhouseAdmin {
         title: '5v5 rating',
         color: 0xf5c542,
         description: played.length
-          ? played.slice(0, 30).map((p, i) => `${medal[i] ?? `\`${String(i + 1).padStart(2)}.\``} **${p.game_name}** · **${p.rating}** · ${p.wins}W ${p.losses}L (${Math.round((p.wins / (p.wins + p.losses)) * 100)}%)`).join('\n')
+          ? played
+              .slice(0, 30)
+              .map(
+                (p, i) =>
+                  `${medal[i] ?? `\`${String(i + 1).padStart(2)}.\``} **${p.game_name}** · **${p.rating}** · ${p.wins}W ${p.losses}L (${Math.round((p.wins / (p.wins + p.losses)) * 100)}%)`,
+              )
+              .join('\n')
           : 'No games decided yet. Generate teams and press **Blue won** / **Red won** after the game.',
         footer: { text: 'Everyone starts at 1000 · ±25 for even teams, more for upsets · half on your main role' },
       },
@@ -369,14 +470,21 @@ export class InhouseAdmin {
   async generate(mode: Mode): Promise<Reply> {
     const pool = this.poolPlayers();
     if (pool.length !== POOL_MAX) {
-      throw new UserError(pool.length < POOL_MAX
-        ? `The pool has ${pool.length}/${POOL_MAX} players. Add more with \`$admin 5v5 pool\`.`
-        : `The pool has ${pool.length} players but only ${POOL_MAX} can play: untick ${pool.length - POOL_MAX} in \`$admin 5v5 pool\`.`);
+      throw new UserError(
+        pool.length < POOL_MAX
+          ? `The pool has ${pool.length}/${POOL_MAX} players. Add more with \`$admin 5v5 pool\`.`
+          : `The pool has ${pool.length} players but only ${POOL_MAX} can play: untick ${pool.length - POOL_MAX} in \`$admin 5v5 pool\`.`,
+      );
     }
     await this.refreshRanks(pool);
     let m: Matchup;
     try {
-      m = generate(pool.map((p) => this.toPlayer(p)), mode, Math.random, this.balance());
+      m = generate(
+        pool.map((p) => this.toPlayer(p)),
+        mode,
+        Math.random,
+        this.balance(),
+      );
     } catch (e) {
       if (e instanceof ForcedRolesError) throw new UserError(e.message);
       throw e;
@@ -387,7 +495,16 @@ export class InhouseAdmin {
   }
 
   private toPlayer(p: Listed): InhousePlayer {
-    return { puuid: p.puuid, name: p.game_name, tag: p.tag_line, main: p.main_role as Role, rank: this.rank(p.puuid), rankQueue: this.rank(p.puuid)?.queue, rating: p.rating, allowed: forced(p) };
+    return {
+      puuid: p.puuid,
+      name: p.game_name,
+      tag: p.tag_line,
+      main: p.main_role as Role,
+      rank: this.rank(p.puuid),
+      rankQueue: this.rank(p.puuid)?.queue,
+      rating: p.rating,
+      allowed: forced(p),
+    };
   }
 
   /** A saved game, rebuilt from the list (current ratings), as its card + buttons. */
@@ -395,30 +512,44 @@ export class InhouseAdmin {
     const row = this.d.repo.inhouseMatch(id);
     if (!row) throw new UserError('That 5v5 game is gone.');
     const byId = new Map(this.d.repo.inhouseList().map((p) => [p.puuid, p]));
-    const team = (json: string): Seat[] => (JSON.parse(json) as { puuid: string; role: Role }[]).map((s) => {
-      const p = byId.get(s.puuid);
-      if (!p) throw new UserError('Someone from that game was taken off the list.');
-      return { player: this.toPlayer(p), role: s.role };
-    });
-    const blue = team(row.blue), red = team(row.red);
+    const team = (json: string): Seat[] =>
+      (JSON.parse(json) as { puuid: string; role: Role }[]).map((s) => {
+        const p = byId.get(s.puuid);
+        if (!p) throw new UserError('Someone from that game was taken off the list.');
+        return { player: this.toPlayer(p), role: s.role };
+      });
+    const blue = team(row.blue),
+      red = team(row.red);
     const result = row.winner ? { winner: row.winner, deltas: JSON.parse(row.deltas ?? '{}') as Record<string, number> } : null;
     const avg = (t: Seat[]) => t.reduce((s, x) => s + (rankValue(x.player.rank) ?? 1200), 0) / 5;
     // ratings as they were when the teams were made (a result has moved them since)
     const ratingAvg = (t: Seat[]) => t.reduce((s, x) => s + x.player.rating - (result?.deltas[x.player.puuid] ?? 0), 0) / 5;
     const balance = (row.balance === 'rating' ? 'rating' : 'rank') as Balance;
     const m: Matchup = {
-      mode: row.mode as Mode, balance, blue, red, blueAvg: avg(blue), redAvg: avg(red),
+      mode: row.mode as Mode,
+      balance,
+      blue,
+      red,
+      blueAvg: avg(blue),
+      redAvg: avg(red),
       gap: Math.abs(balance === 'rating' ? ratingAvg(blue) - ratingAvg(red) : avg(blue) - avg(red)),
-      onMain: [...blue, ...red].filter((s) => s.player.main === s.role).length, bench: [],
+      onMain: [...blue, ...red].filter((s) => s.player.main === s.role).length,
+      bench: [],
     };
     const png = await renderInhouse(m, this.d.service.assetSource(), result);
     const rerolls = {
       type: 1,
       components: MODES.map((k) => ({
-        type: 2, style: !result && k === row.mode ? 1 : 2, custom_id: `${INHOUSE_PREFIX}${result ? 'new:' : ''}${k}`,
+        type: 2,
+        style: !result && k === row.mode ? 1 : 2,
+        custom_id: `${INHOUSE_PREFIX}${result ? 'new:' : ''}${k}`,
         label: result
           ? `New ${k === 'offrole' ? 'off-role' : k} teams`
-          : k === row.mode ? `Reroll ${k}` : k === 'offrole' ? 'Off-role' : k.charAt(0).toUpperCase() + k.slice(1),
+          : k === row.mode
+            ? `Reroll ${k}`
+            : k === 'offrole'
+              ? 'Off-role'
+              : k.charAt(0).toUpperCase() + k.slice(1),
       })),
     };
     // balance toggle: switches the setting; on an open game it also makes new teams with it
@@ -467,10 +598,11 @@ export class InhouseAdmin {
     if (row.winner === winner) return this.matchReply(id);
     if (row.winner) this.undoRow(row);
     const byId = new Map(this.d.repo.inhouseList().map((p) => [p.puuid, p]));
-    const side = (json: string) => (JSON.parse(json) as { puuid: string; role: Role }[]).flatMap((s) => {
-      const p = byId.get(s.puuid);
-      return p ? [{ puuid: p.puuid, rating: p.rating, onMain: p.main_role === s.role }] : [];
-    });
+    const side = (json: string) =>
+      (JSON.parse(json) as { puuid: string; role: Role }[]).flatMap((s) => {
+        const p = byId.get(s.puuid);
+        return p ? [{ puuid: p.puuid, rating: p.rating, onMain: p.main_role === s.role }] : [];
+      });
     this.d.repo.inhouseResult(id, winner, ratingChanges(side(row.blue), side(row.red), winner), 1, this.d.now());
     return this.matchReply(id);
   }
@@ -485,6 +617,12 @@ export class InhouseAdmin {
   private undoRow(row: NonNullable<ReturnType<Repo['inhouseMatch']>>) {
     const deltas = JSON.parse(row.deltas ?? '{}') as Record<string, number>;
     const winners = new Set((JSON.parse(row.winner === 'blue' ? row.blue : row.red) as { puuid: string }[]).map((s) => s.puuid));
-    this.d.repo.inhouseResult(row.id, null, Object.entries(deltas).map(([puuid, delta]) => ({ puuid, delta, won: winners.has(puuid) })), -1, this.d.now());
+    this.d.repo.inhouseResult(
+      row.id,
+      null,
+      Object.entries(deltas).map(([puuid, delta]) => ({ puuid, delta, won: winners.has(puuid) })),
+      -1,
+      this.d.now(),
+    );
   }
 }

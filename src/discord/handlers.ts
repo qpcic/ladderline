@@ -68,22 +68,27 @@ function toRequest(i: ChatInputCommandInteraction): CommandRequest {
     callerId: i.user.id,
     targetUserId: o.getUser('user')?.id,
     targetIsBot: o.getUser('user')?.bot ?? false,
-    amount: i.commandName === 'pay' || i.commandName === 'coinflip' || i.commandName === 'roulette' ? o.getString('amount') ?? undefined : undefined,
-    rouletteBet: i.commandName === 'roulette' ? o.getString('bet') ?? undefined : undefined,
-    ...(i.commandName === 'coinflip' ? {
-      targetUserId: o.getUser('player')?.id,
-      targetIsBot: o.getUser('player')?.bot ?? false,
-      coinOpen: o.getBoolean('open') ?? false,
-      coinSide: (o.getString('side') ?? undefined) as 'heads' | 'tails' | undefined,
-    } : {}),
+    amount: i.commandName === 'pay' || i.commandName === 'coinflip' || i.commandName === 'roulette' ? (o.getString('amount') ?? undefined) : undefined,
+    rouletteBet: i.commandName === 'roulette' ? (o.getString('bet') ?? undefined) : undefined,
+    ...(i.commandName === 'coinflip'
+      ? {
+          targetUserId: o.getUser('player')?.id,
+          targetIsBot: o.getUser('player')?.bot ?? false,
+          coinOpen: o.getBoolean('open') ?? false,
+          coinSide: (o.getString('side') ?? undefined) as 'heads' | 'tails' | undefined,
+        }
+      : {}),
     casinoView: i.commandName === 'casino' && o.getString('view') === 'stats' ? 'stats' : undefined,
     guildId: i.guildId,
     guildName: i.guild?.name,
     serverCount: i.client.guilds.cache.size,
-    champion: i.commandName === 'champ' ? o.getString('champion') ?? undefined : undefined,
-    riotIds: i.commandName === 'scout'
-      ? [o.getString('riot_id'), o.getString('player_2'), o.getString('player_3'), o.getString('player_4'), o.getString('player_5')].filter((x): x is string => !!x)
-      : undefined,
+    champion: i.commandName === 'champ' ? (o.getString('champion') ?? undefined) : undefined,
+    riotIds:
+      i.commandName === 'scout'
+        ? [o.getString('riot_id'), o.getString('player_2'), o.getString('player_3'), o.getString('player_4'), o.getString('player_5')].filter(
+            (x): x is string => !!x,
+          )
+        : undefined,
     // Discord enforces default_member_permissions (Manage Server) on /track itself; /casino is for
     // everyone, so its channel setting checks the member's permissions here.
     canManageGuild: i.commandName === 'casino' || i.commandName === 'lotto' ? !!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild) : true,
@@ -97,35 +102,61 @@ function toRequest(i: ChatInputCommandInteraction): CommandRequest {
     games: o.getInteger('games') ?? undefined,
     window: o.getString('window') === '24h' ? '24h' : o.getString('window') === 'today' ? 'today' : undefined,
     sub,
-    account: sub === 'remove' || i.commandName === 'unlink' ? o.getString('account') ?? undefined : undefined,
-    compare: i.commandName === 'graph' && o.getString('compare')
-      ? o.getString('compare')!.replace(/(<@!?\d+>)/g, ',$1,').split(',').map((x) => x.trim()).filter(Boolean)
-      : undefined,
+    account: sub === 'remove' || i.commandName === 'unlink' ? (o.getString('account') ?? undefined) : undefined,
+    compare:
+      i.commandName === 'graph' && o.getString('compare')
+        ? o
+            .getString('compare')!
+            .replace(/(<@!?\d+>)/g, ',$1,')
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+        : undefined,
     compareWithTarget: i.commandName === 'graph' ? true : undefined,
-    days: i.commandName === 'graph' ? o.getInteger('days') ?? undefined : undefined,
+    days: i.commandName === 'graph' ? (o.getInteger('days') ?? undefined) : undefined,
     channelId: ['recap', 'log', 'bets', 'casino'].includes(i.commandName) ? o.getChannel('channel')?.id : undefined,
-    off: ['recap', 'log', 'bets'].includes(i.commandName) ? o.getBoolean('off') ?? undefined
-      : i.commandName === 'casino' && o.getBoolean('anywhere') ? true : undefined,
+    off: ['recap', 'log', 'bets'].includes(i.commandName)
+      ? (o.getBoolean('off') ?? undefined)
+      : i.commandName === 'casino' && o.getBoolean('anywhere')
+        ? true
+        : undefined,
   };
 }
 
 export function createInteractionHandler(service: Service, log: (m: string) => void, cmdLog?: CommandLogger) {
   async function onAutocomplete(i: AutocompleteInteraction) {
     if (i.commandName === 'champ') {
-      const q = i.options.getFocused().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const q = i.options
+        .getFocused()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
       const names = await service.championNames();
-      return i.respond(names.filter((n) => n.toLowerCase().replace(/[^a-z0-9]/g, '').includes(q)).slice(0, 25).map((n) => ({ name: n, value: n })));
+      return i.respond(
+        names
+          .filter((n) =>
+            n
+              .toLowerCase()
+              .replace(/[^a-z0-9]/g, '')
+              .includes(q),
+          )
+          .slice(0, 25)
+          .map((n) => ({ name: n, value: n })),
+      );
     }
     if (i.commandName === 'unlink') {
       const q = i.options.getFocused().toLowerCase();
-      return i.respond(service.linkedAccounts(i.user.id)
-        .filter((p) => tag(p).toLowerCase().includes(q))
-        .slice(0, 25)
-        .map((p) => ({ name: `${tag(p)} (${PLATFORM_LABEL[p.platform]})${p.is_main ? ' · main' : ''}`, value: p.puuid.slice(0, 100) })));
+      return i.respond(
+        service
+          .linkedAccounts(i.user.id)
+          .filter((p) => tag(p).toLowerCase().includes(q))
+          .slice(0, 25)
+          .map((p) => ({ name: `${tag(p)} (${PLATFORM_LABEL[p.platform]})${p.is_main ? ' · main' : ''}`, value: p.puuid.slice(0, 100) })),
+      );
     }
     if (i.commandName !== 'track' || !i.guildId) return i.respond([]);
     const q = i.options.getFocused().toLowerCase();
-    const choices = service.listPlayers(i.guildId)
+    const choices = service
+      .listPlayers(i.guildId)
       .map((r) => r.player)
       .filter((p) => tag(p).toLowerCase().includes(q))
       .slice(0, 25)
@@ -181,10 +212,14 @@ export function createInteractionHandler(service: Service, log: (m: string) => v
           await i.editReply(payload(await ih.generate(parseMode(a) ?? 'tryhard')));
         } else {
           await i.deferUpdate();
-          const r = kind === 'win' ? await ih.setWinner(Number(a), b === 'red' ? 'red' : 'blue')
-            : kind === 'bal' ? await ih.toggleBalance(Number(a))
-            : kind === 'undo' ? await ih.undo(Number(a))
-            : await ih.generate(parseMode(kind) ?? 'tryhard'); // reroll in place
+          const r =
+            kind === 'win'
+              ? await ih.setWinner(Number(a), b === 'red' ? 'red' : 'blue')
+              : kind === 'bal'
+                ? await ih.toggleBalance(Number(a))
+                : kind === 'undo'
+                  ? await ih.undo(Number(a))
+                  : await ih.generate(parseMode(kind) ?? 'tryhard'); // reroll in place
           await i.editReply(editPayload(r));
         }
       } catch (e) {

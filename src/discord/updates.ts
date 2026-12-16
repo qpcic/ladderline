@@ -7,7 +7,13 @@ import { COLORS } from '../render/embed.ts';
  * RAILWAY_GIT_* variables. Posted once per commit (kv), so crash restarts and
  * $import restarts don't repeat it.
  */
-export interface CommitInfo { sha: string; message: string; author?: string; branch?: string; repo?: string }
+export interface CommitInfo {
+  sha: string;
+  message: string;
+  author?: string;
+  branch?: string;
+  repo?: string;
+}
 
 export function commitFromEnv(env = process.env): CommitInfo | null {
   const sha = env.RAILWAY_GIT_COMMIT_SHA?.trim();
@@ -31,7 +37,11 @@ export function changeText(message: string): string {
   while (lines.length && !lines[0]!.trim()) lines.shift();
   // ship.cmd: "<note>" + "- <commit>" bullets. Drop bullets that just repeat the note,
   // and the generic "Zeke update" title when there are bullets to show instead.
-  const norm = (x: string) => x.replace(/^[-*]\s+/, '').trim().toLowerCase();
+  const norm = (x: string) =>
+    x
+      .replace(/^[-*]\s+/, '')
+      .trim()
+      .toLowerCase();
   const subject = lines[0] ?? '';
   let rest = lines.slice(1).filter((l) => !/^[-*]\s+/.test(l) || norm(l) !== norm(subject));
   const hasBullets = rest.some((l) => /^[-*]\s+/.test(l));

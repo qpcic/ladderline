@@ -26,7 +26,10 @@ async function games(t: Awaited<ReturnType<typeof server>>, puuid: string, n: nu
   for (let i = 0; i < n; i++) {
     t.clock.advance(40 * MIN);
     t.mock.play({ players: [{ puuid, team: 100 }], winner: 100, remake });
-    for (let k = 0; k < 3; k++) { t.clock.advance(MIN); await t.service.tick(); }
+    for (let k = 0; k < 3; k++) {
+      t.clock.advance(MIN);
+      await t.service.tick();
+    }
   }
 }
 
@@ -39,7 +42,14 @@ test('lotto: a ticket per recap game (no remakes), 4444 per game, only linked pl
   await games(t, t.c.puuid, 2);
   await games(t, t.a.puuid, 1, true); // a remake: no ticket
   const entries = await t.service.lottoEntries('g1', allDay(t));
-  assert.deepEqual(entries.map((e) => [e.player.game_name, e.tickets, e.users.length > 0]), [['Alpha', 3, true], ['Charlie', 2, false], ['Bravo', 1, true]]);
+  assert.deepEqual(
+    entries.map((e) => [e.player.game_name, e.tickets, e.users.length > 0]),
+    [
+      ['Alpha', 3, true],
+      ['Charlie', 2, false],
+      ['Bravo', 1, true],
+    ],
+  );
 
   // the draw: Alpha and Bravo share 4 winnable tickets; rng 0.1 lands on Alpha
   t.service.casinoRng = () => 0.1;
@@ -91,8 +101,7 @@ test('lotto is off by default: no draw and $lotto says so until $lotto on', asyn
 
 test('$lotto on / off needs Manage Server', async () => {
   const t = setup();
-  const run = (text: string, canManageGuild: boolean) =>
-    runCommand(t.service, parsePrefix(text, '$', { callerId: 'u', guildId: 'g1', canManageGuild })!);
+  const run = (text: string, canManageGuild: boolean) => runCommand(t.service, parsePrefix(text, '$', { callerId: 'u', guildId: 'g1', canManageGuild })!);
   await assert.rejects(run('$lotto on', false), /Manage Server/);
   assert.equal(t.service.lottoEnabled('g1'), false);
   await run('$lotto on', true);

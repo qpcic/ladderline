@@ -17,11 +17,27 @@ export async function onLinkComponent(service: Service, i: LinkInteraction, log:
   const started = Date.now();
   const style = i.message?.interactionMetadata ? '/' : config.prefix || '/';
   const audit = (what: string, ok = true, error?: string) =>
-    cmdLog?.({ text: `[link panel] ${what}`, name: 'link-panel', style: 'panel', userId: i.user.id, userName: i.user.username, guildId: i.guildId, guildName: i.guild?.name, channelId: i.channelId, ok, error, ms: Date.now() - started });
+    cmdLog?.({
+      text: `[link panel] ${what}`,
+      name: 'link-panel',
+      style: 'panel',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId: i.guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok,
+      error,
+      ms: Date.now() - started,
+    });
 
   try {
     if (i.user.id !== id.owner) {
-      await i.reply({ content: `This panel belongs to <@${id.owner}>. Use \`/link\` for your own.`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+      await i.reply({
+        content: `This panel belongs to <@${id.owner}>. Use \`/link\` for your own.`,
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] },
+      });
       return;
     }
     const panel = (opts: { status?: string; ok?: boolean; mode?: PanelMode } = {}) => payload(linkPanel(service, id.owner, style, opts));

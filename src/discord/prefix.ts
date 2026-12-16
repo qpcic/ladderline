@@ -23,45 +23,134 @@ import { short } from '../core/num.ts';
  */
 
 const ALIASES: Record<string, CommandName> = {
-  link: 'link', unlink: 'unlink', mode: 'mode', queue: 'mode',
-  profile: 'profile', p: 'profile', pf: 'profile', me: 'profile',
-  recent: 'recent', r: 'recent', rs: 'recent', last: 'recent',
-  recap: 'recap', dailyrecap: 'recap',
-  ladder: 'ladder', ranks: 'ladder', rankings: 'ladder',
-  peak: 'peak', best: 'peak', highest: 'peak',
-  duo: 'duo', together: 'duo',
-  roles: 'roles', role: 'roles', positions: 'roles', pos: 'roles',
-  mmr: 'mmr', lobby: 'mmr', lobbies: 'mmr', elo: 'mmr',
-  rivals: 'rivals', rival: 'rivals', vs: 'rivals', h2h: 'rivals',
-  champ: 'champ', c: 'champ', champion: 'champ',
-  analyze: 'analyze', analyse: 'analyze', an: 'analyze', analysis: 'analyze', coach: 'analyze', review: 'analyze',
-  log: 'log', gamelog: 'log',
-  bets: 'bets', betting: 'bets',
-  bet: 'betinfo', betinfo: 'betinfo', bethelp: 'betinfo',
-  points: 'points', pts: 'points', bal: 'points', balance: 'points', wallet: 'points',
-  lotto: 'lotto', lottery: 'lotto', lottos: 'lotto',
-  coinflip: 'coinflip', cf: 'coinflip', flip: 'coinflip', coin: 'coinflip',
-  roulette: 'roulette', rl: 'roulette', rou: 'roulette', wheel: 'roulette', spinwheel: 'roulette',
-  casino: 'casino', gamble: 'casino', blackjack: 'casino', bj: 'casino', slots: 'casino', slot: 'casino',
-  pay: 'pay', send: 'pay', tip: 'pay', transfer: 'pay',
-  bethistory: 'bethistory', bh: 'bethistory', mybets: 'bethistory', betlog: 'bethistory',
-  server: 'server', serverinfo: 'server', settings: 'server',
-  live: 'live', lg: 'live', ingame: 'live', spectate: 'live', game: 'live',
-  graph: 'graph', g: 'graph',
-  daily: 'daily', d: 'daily', today: 'daily',
-  weekly: 'weekly', w: 'weekly', week: 'weekly',
-  leaderboard: 'leaderboard', lb: 'leaderboard', top: 'leaderboard',
+  link: 'link',
+  unlink: 'unlink',
+  mode: 'mode',
+  queue: 'mode',
+  profile: 'profile',
+  p: 'profile',
+  pf: 'profile',
+  me: 'profile',
+  recent: 'recent',
+  r: 'recent',
+  rs: 'recent',
+  last: 'recent',
+  recap: 'recap',
+  dailyrecap: 'recap',
+  ladder: 'ladder',
+  ranks: 'ladder',
+  rankings: 'ladder',
+  peak: 'peak',
+  best: 'peak',
+  highest: 'peak',
+  duo: 'duo',
+  together: 'duo',
+  roles: 'roles',
+  role: 'roles',
+  positions: 'roles',
+  pos: 'roles',
+  mmr: 'mmr',
+  lobby: 'mmr',
+  lobbies: 'mmr',
+  elo: 'mmr',
+  rivals: 'rivals',
+  rival: 'rivals',
+  vs: 'rivals',
+  h2h: 'rivals',
+  champ: 'champ',
+  c: 'champ',
+  champion: 'champ',
+  analyze: 'analyze',
+  analyse: 'analyze',
+  an: 'analyze',
+  analysis: 'analyze',
+  coach: 'analyze',
+  review: 'analyze',
+  log: 'log',
+  gamelog: 'log',
+  bets: 'bets',
+  betting: 'bets',
+  bet: 'betinfo',
+  betinfo: 'betinfo',
+  bethelp: 'betinfo',
+  points: 'points',
+  pts: 'points',
+  bal: 'points',
+  balance: 'points',
+  wallet: 'points',
+  lotto: 'lotto',
+  lottery: 'lotto',
+  lottos: 'lotto',
+  coinflip: 'coinflip',
+  cf: 'coinflip',
+  flip: 'coinflip',
+  coin: 'coinflip',
+  roulette: 'roulette',
+  rl: 'roulette',
+  rou: 'roulette',
+  wheel: 'roulette',
+  spinwheel: 'roulette',
+  casino: 'casino',
+  gamble: 'casino',
+  blackjack: 'casino',
+  bj: 'casino',
+  slots: 'casino',
+  slot: 'casino',
+  pay: 'pay',
+  send: 'pay',
+  tip: 'pay',
+  transfer: 'pay',
+  bethistory: 'bethistory',
+  bh: 'bethistory',
+  mybets: 'bethistory',
+  betlog: 'bethistory',
+  server: 'server',
+  serverinfo: 'server',
+  settings: 'server',
+  live: 'live',
+  lg: 'live',
+  ingame: 'live',
+  spectate: 'live',
+  game: 'live',
+  graph: 'graph',
+  g: 'graph',
+  daily: 'daily',
+  d: 'daily',
+  today: 'daily',
+  weekly: 'weekly',
+  w: 'weekly',
+  week: 'weekly',
+  leaderboard: 'leaderboard',
+  lb: 'leaderboard',
+  top: 'leaderboard',
   track: 'track',
-  scout: 'scout', banfor: 'scout', ban: 'scout', bans: 'scout',
-  help: 'help', commands: 'help',
-  zeke: 'zeke', about: 'zeke', info: 'zeke', invite: 'zeke',
+  scout: 'scout',
+  banfor: 'scout',
+  ban: 'scout',
+  bans: 'scout',
+  help: 'help',
+  commands: 'help',
+  zeke: 'zeke',
+  about: 'zeke',
+  info: 'zeke',
+  invite: 'zeke',
 };
 
 const QUEUE_WORDS: Record<string, number> = {
-  solo: 420, soloq: 420, solo_duo: 420, soloduo: 420, duo: 420, sd: 420,
+  solo: 420,
+  soloq: 420,
+  solo_duo: 420,
+  soloduo: 420,
+  duo: 420,
+  sd: 420,
   flex: 440,
   // Ranked 5s: resolved to the real queue id by the service (FIVES pseudo id)
-  '5s': 5, fives: 5, '5v5': 5, r5: 5, r5s: 5, premade: 5,
+  '5s': 5,
+  fives: 5,
+  '5v5': 5,
+  r5: 5,
+  r5s: 5,
+  premade: 5,
 };
 const WINDOW_24H = new Set(['24h', '24', 'last24', 'last24h', 'rolling', 'past24h']);
 const KEYWORDS = new Set([...Object.keys(QUEUE_WORDS), ...WINDOW_24H, 'daily', 'weekly', 'week', 'w', 'today']);
@@ -73,7 +162,27 @@ const isKeyword = (w: string) => KEYWORDS.has(w.toLowerCase()) || /^\d+$/.test(w
  * non-keyword tokens directly before it. Returns the riot id and remaining words.
  */
 /** Champion names written as two words ("lee sin"), normalised; everything else is one word. */
-const MULTI_WORD_CHAMPS = new Set(['leesin', 'missfortune', 'twistedfate', 'jarvaniv', 'masteryi', 'aurelionsol', 'tahmkench', 'xinzhao', 'drmundo', 'nunuwillump', 'renataglasc', 'kogmaw', 'reksai', 'chogath', 'kaisa', 'khazix', 'velkoz', 'belveth', 'ksante']);
+const MULTI_WORD_CHAMPS = new Set([
+  'leesin',
+  'missfortune',
+  'twistedfate',
+  'jarvaniv',
+  'masteryi',
+  'aurelionsol',
+  'tahmkench',
+  'xinzhao',
+  'drmundo',
+  'nunuwillump',
+  'renataglasc',
+  'kogmaw',
+  'reksai',
+  'chogath',
+  'kaisa',
+  'khazix',
+  'velkoz',
+  'belveth',
+  'ksante',
+]);
 
 /**
  * Several Riot IDs in one line: each token containing "#" ends an ID, the words before it
@@ -112,7 +221,14 @@ export function extractRiotId(words: string[]): { riotId?: string; rest: string[
 export function parsePrefix(
   content: string,
   prefix: string,
-  ctx: { callerId: string; guildId: string | null; canManageGuild: boolean; mentionedUserId?: string; mentionedUserIds?: string[]; mentionedChannelId?: string },
+  ctx: {
+    callerId: string;
+    guildId: string | null;
+    canManageGuild: boolean;
+    mentionedUserId?: string;
+    mentionedUserIds?: string[];
+    mentionedChannelId?: string;
+  },
 ): CommandRequest | null {
   if (!prefix || !content.startsWith(prefix)) return null;
   // drop user mentions from the argument text; they arrive via ctx.mentionedUserId
@@ -149,8 +265,13 @@ export function parsePrefix(
   // "$roulette 500 red", "$roulette red 500", "$roulette 1k 17" (the first word is the amount unless it's a bet word)
   if (name === 'roulette') {
     const [x, y] = words;
-    if (x && y && parseRouletteBet(x) && !/^\d/.test(x)) { req.rouletteBet = x; req.amount = y; }
-    else { req.amount = x; req.rouletteBet = words.slice(1).join(''); }
+    if (x && y && parseRouletteBet(x) && !/^\d/.test(x)) {
+      req.rouletteBet = x;
+      req.amount = y;
+    } else {
+      req.amount = x;
+      req.rouletteBet = words.slice(1).join('');
+    }
     return req;
   }
 
@@ -170,7 +291,19 @@ export function parsePrefix(
   }
 
   // Queue is always the LAST argument ("$daily @friend flex", "$lb week flex"); default Solo/Duo.
-  if (name === 'recent' || name === 'graph' || name === 'daily' || name === 'weekly' || name === 'leaderboard' || name === 'mode' || name === 'ladder' || name === 'champ' || name === 'roles' || name === 'mmr' || name === 'analyze') {
+  if (
+    name === 'recent' ||
+    name === 'graph' ||
+    name === 'daily' ||
+    name === 'weekly' ||
+    name === 'leaderboard' ||
+    name === 'mode' ||
+    name === 'ladder' ||
+    name === 'champ' ||
+    name === 'roles' ||
+    name === 'mmr' ||
+    name === 'analyze'
+  ) {
     const last = words[words.length - 1]?.toLowerCase();
     if (last && last in QUEUE_WORDS) {
       req.queue = QUEUE_WORDS[last];
@@ -201,8 +334,12 @@ export function parsePrefix(
     if (mentions.length >= 2 || words.join(' ').includes(',') || (vs && (mentions.length > 0 || words.length > 1))) {
       const daysW = words.find((w) => /^\d+d?$/i.test(w));
       if (daysW) req.days = parseInt(daysW, 10);
-      const names = words.filter((w) => w !== daysW && !/^(vs|me),?$/i.test(w)).join(' ')
-        .split(',').map((x) => x.trim()).filter(Boolean);
+      const names = words
+        .filter((w) => w !== daysW && !/^(vs|me),?$/i.test(w))
+        .join(' ')
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
       req.compare = [...(vs ? ['me'] : []), ...mentions.map((id) => `<@${id}>`), ...names];
       req.targetUserId = undefined;
       words = [];
@@ -210,7 +347,21 @@ export function parsePrefix(
   }
 
   // Target lookups: "$graph ferks kitten#retro eune flex 30"
-  if (name === 'recent' || name === 'live' || name === 'graph' || name === 'daily' || name === 'weekly' || name === 'profile' || name === 'champ' || name === 'peak' || name === 'duo' || name === 'rivals' || name === 'roles' || name === 'mmr' || name === 'analyze') {
+  if (
+    name === 'recent' ||
+    name === 'live' ||
+    name === 'graph' ||
+    name === 'daily' ||
+    name === 'weekly' ||
+    name === 'profile' ||
+    name === 'champ' ||
+    name === 'peak' ||
+    name === 'duo' ||
+    name === 'rivals' ||
+    name === 'roles' ||
+    name === 'mmr' ||
+    name === 'analyze'
+  ) {
     const ex = extractRiotId(words);
     if (ex.riotId) {
       req.riotId = ex.riotId;
@@ -299,13 +450,7 @@ export function parsePrefix(
 
 const COOLDOWN_MS = 2500;
 
-export function createPrefixHandler(
-  service: Service,
-  prefix: string,
-  botUserId: () => string | undefined,
-  log: (m: string) => void,
-  cmdLog?: CommandLogger,
-) {
+export function createPrefixHandler(service: Service, prefix: string, botUserId: () => string | undefined, log: (m: string) => void, cmdLog?: CommandLogger) {
   const audit = (msg: Message, started: number, ok: boolean, error?: string, name?: string) =>
     cmdLog?.({
       text: msg.content,
@@ -324,17 +469,24 @@ export function createPrefixHandler(
 
   /** Owner-only: replace the database with an attached export (npm run export-db), then restart. */
   async function handleImport(msg: Message): Promise<void> {
-    const reply = (title: string, desc: string, color: number = COLORS.info) => msg.reply({ embeds: [info(title, desc, color)], allowedMentions: { repliedUser: false } });
-    if (!config.ownerId) return void (await reply('Import disabled', 'Set `OWNER_ID` (your Discord user ID) in the bot\'s environment to enable `$import`.', COLORS.loss));
+    const reply = (title: string, desc: string, color: number = COLORS.info) =>
+      msg.reply({ embeds: [info(title, desc, color)], allowedMentions: { repliedUser: false } });
+    if (!config.ownerId)
+      return void (await reply('Import disabled', "Set `OWNER_ID` (your Discord user ID) in the bot's environment to enable `$import`.", COLORS.loss));
     if (msg.author.id !== config.ownerId) return; // silently ignore everyone else
     const file = msg.attachments.find((a) => /\.db(\.gz)?$/i.test(a.name));
-    if (!file) return void (await reply('Attach the export', 'Run `npm run export-db` on your PC and send the `.db.gz` file with the message `$import`.', COLORS.loss));
+    if (!file)
+      return void (await reply('Attach the export', 'Run `npm run export-db` on your PC and send the `.db.gz` file with the message `$import`.', COLORS.loss));
     if (file.size > 50 * 1024 * 1024) return void (await reply('Too big', 'Export is over 50 MB.', COLORS.loss));
     try {
       const res = await fetch(file.url);
       if (!res.ok) throw new Error(`download failed (${res.status})`);
       const s = stageImport(config.dbPath, Buffer.from(await res.arrayBuffer()));
-      await reply('Import staged ✔', `${s.players} players · ${s.links} links · ${s.tracked} server tracks · ${s.games} recorded games\nRestarting to apply. The current database is backed up first. Back in a few seconds.`, COLORS.win);
+      await reply(
+        'Import staged ✔',
+        `${s.players} players · ${s.links} links · ${s.tracked} server tracks · ${s.games} recorded games\nRestarting to apply. The current database is backed up first. Back in a few seconds.`,
+        COLORS.win,
+      );
       log(`import staged by owner: ${JSON.stringify(s)}; exiting so the host restarts us`);
       setTimeout(() => process.exit(1), 1500); // non-zero: Railway / docker restart policies bring us back
     } catch (e) {
@@ -350,7 +502,11 @@ export function createPrefixHandler(
     if (!config.ownerId || !config.adminChannelId) return;
     if (msg.author.id !== config.ownerId || msg.channelId !== config.adminChannelId) return;
     const send = (embed: Embed, files: Reply['files'] = []) =>
-      msg.reply({ embeds: [embed], files: files.map((f) => new AttachmentBuilder(f.data, { name: f.name })), allowedMentions: { parse: [], repliedUser: false } });
+      msg.reply({
+        embeds: [embed],
+        files: files.map((f) => new AttachmentBuilder(f.data, { name: f.name })),
+        allowedMentions: { parse: [], repliedUser: false },
+      });
     const sub = (args[0] ?? '').toLowerCase();
     const rest = args.slice(1);
     const page = Number(rest.find((w) => /^\d+$/.test(w)) ?? 1);
@@ -358,14 +514,30 @@ export function createPrefixHandler(
       switch (sub) {
         case 'list': {
           const r = service.adminPlayers(page);
-          const lines = r.rows.map((p) => `**${p.game_name}#${p.tag_line}** · ${PLATFORM_LABEL[p.platform as Platform] ?? p.platform} · ${p.games} games · ${p.links} link${p.links === 1 ? '' : 's'} · ${p.servers} server${p.servers === 1 ? '' : 's'}`);
-          await send({ title: `Known accounts (${r.total})`, description: lines.join('\n') || 'None yet.', color: COLORS.info, footer: { text: `Page ${r.page}/${r.pages}${r.page < r.pages ? ` · ${prefix}admin list ${r.page + 1}` : ''}` } });
+          const lines = r.rows.map(
+            (p) =>
+              `**${p.game_name}#${p.tag_line}** · ${PLATFORM_LABEL[p.platform as Platform] ?? p.platform} · ${p.games} games · ${p.links} link${p.links === 1 ? '' : 's'} · ${p.servers} server${p.servers === 1 ? '' : 's'}`,
+          );
+          await send({
+            title: `Known accounts (${r.total})`,
+            description: lines.join('\n') || 'None yet.',
+            color: COLORS.info,
+            footer: { text: `Page ${r.page}/${r.pages}${r.page < r.pages ? ` · ${prefix}admin list ${r.page + 1}` : ''}` },
+          });
           return;
         }
         case 'links': {
           const r = service.adminLinks(page);
-          const lines = r.rows.map((l) => `<@${l.discord_user_id}> → ${l.is_main ? '⭐ ' : ''}**${l.game_name}#${l.tag_line}** · ${PLATFORM_LABEL[l.platform as Platform] ?? l.platform} · <t:${Math.floor(l.linked_at / 1000)}:d>`);
-          await send({ title: `Links (${r.total})`, description: lines.join('\n') || 'No links yet.', color: COLORS.info, footer: { text: `Page ${r.page}/${r.pages}${r.page < r.pages ? ` · ${prefix}admin links ${r.page + 1}` : ''}` } });
+          const lines = r.rows.map(
+            (l) =>
+              `<@${l.discord_user_id}> → ${l.is_main ? '⭐ ' : ''}**${l.game_name}#${l.tag_line}** · ${PLATFORM_LABEL[l.platform as Platform] ?? l.platform} · <t:${Math.floor(l.linked_at / 1000)}:d>`,
+          );
+          await send({
+            title: `Links (${r.total})`,
+            description: lines.join('\n') || 'No links yet.',
+            color: COLORS.info,
+            footer: { text: `Page ${r.page}/${r.pages}${r.page < r.pages ? ` · ${prefix}admin links ${r.page + 1}` : ''}` },
+          });
           return;
         }
         case 'remove':
@@ -377,10 +549,18 @@ export function createPrefixHandler(
           const c = r.counts;
           const what = `${c.games} recorded games · ${c.lpEvents} LP entries · ${c.links} Discord link${c.links === 1 ? '' : 's'} · ${c.servers} server track${c.servers === 1 ? '' : 's'}`;
           if (!r.done) {
-            await send({ title: `Remove ${r.player.game_name}#${r.player.tag_line}?`, description: `This permanently deletes:\n${what}\nand stops tracking the account.\n\nRun \`${prefix}admin remove ${r.player.game_name}#${r.player.tag_line} confirm\` to do it.`, color: COLORS.loss });
+            await send({
+              title: `Remove ${r.player.game_name}#${r.player.tag_line}?`,
+              description: `This permanently deletes:\n${what}\nand stops tracking the account.\n\nRun \`${prefix}admin remove ${r.player.game_name}#${r.player.tag_line} confirm\` to do it.`,
+              color: COLORS.loss,
+            });
           } else {
             log(`admin: purged ${r.player.game_name}#${r.player.tag_line} (${what})`);
-            await send({ title: `Removed ${r.player.game_name}#${r.player.tag_line}`, description: `Deleted ${what}. The account is no longer tracked.`, color: COLORS.win });
+            await send({
+              title: `Removed ${r.player.game_name}#${r.player.tag_line}`,
+              description: `Deleted ${what}. The account is no longer tracked.`,
+              color: COLORS.win,
+            });
           }
           return;
         }
@@ -391,7 +571,8 @@ export function createPrefixHandler(
           const id = target?.[1] ?? target?.[2];
           const pct = (v: number) => `${Math.round(v * 100)}%`;
           const effect = (m: number) => {
-            const bj = luckFor('bj', m), sl = luckFor('slots', m);
+            const bj = luckFor('bj', m),
+              sl = luckFor('slots', m);
             const rl = rouletteReturn({ kind: 'red' }, ROULETTE_RETURN * m);
             return `blackjack ~${pct(bj.ret)}${bj.clamped ? ' (max)' : ''} · slots ~${pct(sl.ret)}${sl.clamped ? ' (max)' : ''} · roulette ~${pct(rl)} on red`;
           };
@@ -400,7 +581,8 @@ export function createPrefixHandler(
             const list = Object.entries(casino.luckList());
             await send({
               title: '🍀 Casino luck',
-              description: (list.length ? list.map(([u, m]) => `<@${u}> · **×${m}** · ${effect(m)}`).join('\n') : 'Nobody has luck set (everyone ×1).') + `\n\n${usage}`,
+              description:
+                (list.length ? list.map(([u, m]) => `<@${u}> · **×${m}** · ${effect(m)}`).join('\n') : 'Nobody has luck set (everyone ×1).') + `\n\n${usage}`,
               color: COLORS.info,
               footer: { text: `Normal: ${effect(1)}. Blackjack can do ×0.88–×1.31, slots ×0.16–×2.18.` },
             });
@@ -427,7 +609,6 @@ export function createPrefixHandler(
           const sub = (rest[0] ?? 'help').toLowerCase();
           const userOf = (s: string | undefined) => /^<@!?(\d+)>$/.exec(s ?? '')?.[1] ?? (/^\d{15,21}$/.test(s ?? '') ? s : undefined);
           const amountOf = (s: string | undefined) => (s ? (s.startsWith('-') ? -amountValue(s.slice(1)) : amountValue(s)) : NaN);
-          const fmt = short;
           const done = (title: string, d: string, color: number = COLORS.info) => send({ title: `💰 ${title}`, description: d, color });
           const bets = service.bets;
           const repo = service.repoForAdmin();
@@ -445,12 +626,15 @@ export function createPrefixHandler(
               }
               const delta = sub === 'add' || sub === 'give' ? n : -n;
               const c = repo.walletsAddAll(delta);
-              await done('Points', `${delta >= 0 ? 'Gave' : 'Took'} **${fmt(Math.abs(delta))}** ${delta >= 0 ? 'to' : 'from'} all ${c} wallet${c === 1 ? '' : 's'}.`);
+              await done(
+                'Points',
+                `${delta >= 0 ? 'Gave' : 'Took'} **${short(Math.abs(delta))}** ${delta >= 0 ? 'to' : 'from'} all ${c} wallet${c === 1 ? '' : 's'}.`,
+              );
               return;
             }
             const before = bets.balance('', who);
             const after = sub === 'set' ? (repo.walletPut(who, n), n) : repo.walletAdjust(who, sub === 'add' || sub === 'give' ? n : -n, 1000);
-            await done('Points', `<@${who}>: ${fmt(before)} → **${fmt(after)}** (${after - before >= 0 ? '+' : ''}${fmt(after - before)})`);
+            await done('Points', `<@${who}>: ${short(before)} → **${short(after)}** (${after - before >= 0 ? '+' : ''}${short(after - before)})`);
             return;
           }
           if (sub === 'reset') {
@@ -461,7 +645,7 @@ export function createPrefixHandler(
             }
             const before = bets.balance('', who);
             repo.walletPut(who, 1000);
-            await done('Points', `<@${who}>: ${fmt(before)} → **1,000** (reset)`);
+            await done('Points', `<@${who}>: ${short(before)} → **1,000** (reset)`);
             return;
           }
           if (sub === 'show' || sub === 'check' || sub === 'bal') {
@@ -476,29 +660,43 @@ export function createPrefixHandler(
           if (sub === 'top') {
             const top = repo.walletTopGlobal(20);
             const { n, total } = repo.walletCount();
-            await done('Points · richest everywhere', top.length
-              ? `${top.map((t, i) => `\`${String(i + 1).padStart(2)}.\` <@${t.user_id}> · ${fmt(t.points)}`).join('\n')}\n\n-# ${n} wallets · ${fmt(total)} points in total`
-              : 'Nobody has a wallet yet.');
+            await done(
+              'Points · richest everywhere',
+              top.length
+                ? `${top.map((t, i) => `\`${String(i + 1).padStart(2)}.\` <@${t.user_id}> · ${short(t.points)}`).join('\n')}\n\n-# ${n} wallets · ${short(total)} points in total`
+                : 'Nobody has a wallet yet.',
+            );
             return;
           }
           if (sub === 'resetall') {
             const n = Number.isFinite(amountOf(rest[1])) ? amountOf(rest[1]) : 1000;
             if (!rest.some((w) => w.toLowerCase() === 'confirm')) {
               const { n: c } = repo.walletCount();
-              await done('Points', `This puts **all ${c} wallets** on ${fmt(n)} points. Bet history stays.\nRun \`${prefix}admin points resetall ${n === 1000 ? '' : `${n} `}confirm\` to do it.`, COLORS.loss);
+              await done(
+                'Points',
+                `This puts **all ${c} wallets** on ${short(n)} points. Bet history stays.\nRun \`${prefix}admin points resetall ${n === 1000 ? '' : `${n} `}confirm\` to do it.`,
+                COLORS.loss,
+              );
               return;
             }
             const c = repo.walletsResetAll(n);
-            await done('Points', `All ${c} wallet${c === 1 ? '' : 's'} set to **${fmt(n)}**.`);
+            await done('Points', `All ${c} wallet${c === 1 ? '' : 's'} set to **${short(n)}**.`);
             return;
           }
           if (sub === 'wipe') {
             if (!rest.some((w) => w.toLowerCase() === 'confirm')) {
-              await done('Points', `This deletes **every bet, prop, bet post record and wallet** (a fresh start: everyone back to 1,000, history and fan stats gone; open bet posts stop working).\nRun \`${prefix}admin points wipe confirm\` to do it.`, COLORS.loss);
+              await done(
+                'Points',
+                `This deletes **every bet, prop, bet post record and wallet** (a fresh start: everyone back to 1,000, history and fan stats gone; open bet posts stop working).\nRun \`${prefix}admin points wipe confirm\` to do it.`,
+                COLORS.loss,
+              );
               return;
             }
             const r = repo.wipeBets();
-            await done('Points', `Wiped ${r.rounds} bet post${r.rounds === 1 ? '' : 's'}, ${r.bets} bet${r.bets === 1 ? '' : 's'} and ${r.wallets} wallet${r.wallets === 1 ? '' : 's'}. Everyone starts again at 1,000.`);
+            await done(
+              'Points',
+              `Wiped ${r.rounds} bet post${r.rounds === 1 ? '' : 's'}, ${r.bets} bet${r.bets === 1 ? '' : 's'} and ${r.wallets} wallet${r.wallets === 1 ? '' : 's'}. Everyone starts again at 1,000.`,
+            );
             return;
           }
           await send({
@@ -524,7 +722,8 @@ export function createPrefixHandler(
           // $admin event · $admin event on [30m|2h|3d] (default 24h) · $admin event off
           const casino = service.casino;
           const word = (rest[0] ?? '').toLowerCase();
-          const what = 'Slots: Reality Fracture and Reaper\'s Toll ×3 as common, Stat Anvils ×2, Dragonheart / Hemomancer\'s Helm / Overlord\'s Bloodmail become Golden Spatulas. Slots pay back about **209%** while it\'s on (normal ~90%).';
+          const what =
+            "Slots: Reality Fracture and Reaper's Toll ×3 as common, Stat Anvils ×2, Dragonheart / Hemomancer's Helm / Overlord's Bloodmail become Golden Spatulas. Slots pay back about **209%** while it's on (normal ~90%).";
           if (word === 'off' || word === 'stop' || word === 'end') {
             casino.setSlotsEvent(null);
             await send({ title: '🎉 Spatula Event', description: 'The event is over. Slots are back to normal.', color: COLORS.win });
@@ -534,7 +733,11 @@ export function createPrefixHandler(
             const d = /^(\d+(?:\.\d+)?)(m|min|h|d)?$/.exec(word === 'on' || word === 'start' ? (rest[1] ?? '24h').toLowerCase() : word);
             const ms = d ? Number(d[1]) * ({ m: 60_000, min: 60_000, h: 3_600_000, d: 86_400_000 }[d[2] ?? 'h'] ?? 3_600_000) : NaN;
             if (!(ms > 0 && ms <= 30 * 86_400_000)) {
-              await send({ title: '🎉 Spatula Event', description: `\`${prefix}admin event on [30m|2h|3d]\` (default 24h, max 30d) · \`${prefix}admin event off\``, color: COLORS.loss });
+              await send({
+                title: '🎉 Spatula Event',
+                description: `\`${prefix}admin event on [30m|2h|3d]\` (default 24h, max 30d) · \`${prefix}admin event off\``,
+                color: COLORS.loss,
+              });
               return;
             }
             casino.setSlotsEvent(ms);
@@ -554,11 +757,19 @@ export function createPrefixHandler(
           const sub = (rest[0] ?? 'help').toLowerCase();
           if (sub === 'clear' || sub === 'reset' || sub === 'wipe') {
             if (!rest.some((w) => w.toLowerCase() === 'confirm')) {
-              await send({ title: '🎰 Casino', color: COLORS.loss, description: `This deletes **all casino history** in every server: every slots spin and blackjack hand, the stats, jackpot history and server records, and resets the jackpot pot to 10,000. Hands still being played get their bet back. Balances stay.\nRun \`${prefix}admin casino clear confirm\` to do it.` });
+              await send({
+                title: '🎰 Casino',
+                color: COLORS.loss,
+                description: `This deletes **all casino history** in every server: every slots spin and blackjack hand, the stats, jackpot history and server records, and resets the jackpot pot to 10,000. Hands still being played get their bet back. Balances stay.\nRun \`${prefix}admin casino clear confirm\` to do it.`,
+              });
               return;
             }
             const r = service.casino.clearAll();
-            await send({ title: '🎰 Casino cleared', color: COLORS.win, description: `Deleted ${r.games} game${r.games === 1 ? '' : 's'}${r.refunded ? ` and refunded ${r.refunded} open hand${r.refunded === 1 ? '' : 's'}` : ''}. The jackpot pot is back to 10,000.` });
+            await send({
+              title: '🎰 Casino cleared',
+              color: COLORS.win,
+              description: `Deleted ${r.games} game${r.games === 1 ? '' : 's'}${r.refunded ? ` and refunded ${r.refunded} open hand${r.refunded === 1 ? '' : 's'}` : ''}. The jackpot pot is back to 10,000.`,
+            });
             return;
           }
           await send({
@@ -603,16 +814,25 @@ export function createPrefixHandler(
           const text = rest.slice(1).join(' ');
           const ih = service.inhouse;
           const r =
-            action === 'generate' || action === 'gen' || action === 'g' ? await ih.generate(parseMode(rest[1]) ?? 'tryhard')
-            : action === 'add' ? await ih.add(text)
-            : action === 'remove' || action === 'rm' || action === 'kick' ? await ih.remove(text)
-            : action === 'unlist' || action === 'delete' ? await ih.unlist(text)
-            : action === 'list' || action === 'all' ? ih.list()
-            : action === 'top' || action === 'rating' || action === 'ratings' || action === 'lb' ? ih.top()
-            : action === 'force' || action === 'lock' || action === 'roles' ? ih.forcePanel()
-            : action === 'clear' || action === 'reset' ? ih.clear()
-            : action === 'pool' || action === '' ? ih.pool()
-            : null;
+            action === 'generate' || action === 'gen' || action === 'g'
+              ? await ih.generate(parseMode(rest[1]) ?? 'tryhard')
+              : action === 'add'
+                ? await ih.add(text)
+                : action === 'remove' || action === 'rm' || action === 'kick'
+                  ? await ih.remove(text)
+                  : action === 'unlist' || action === 'delete'
+                    ? await ih.unlist(text)
+                    : action === 'list' || action === 'all'
+                      ? ih.list()
+                      : action === 'top' || action === 'rating' || action === 'ratings' || action === 'lb'
+                        ? ih.top()
+                        : action === 'force' || action === 'lock' || action === 'roles'
+                          ? ih.forcePanel()
+                          : action === 'clear' || action === 'reset'
+                            ? ih.clear()
+                            : action === 'pool' || action === ''
+                              ? ih.pool()
+                              : null;
           if (r) {
             await msg.reply({ ...payload(r), allowedMentions: { parse: [], repliedUser: false } });
             return;

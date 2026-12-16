@@ -5,7 +5,7 @@ import { fakePoster, setup } from './helpers.ts';
 const MIN = 60_000;
 const rank = [{ queueType: 'RANKED_SOLO_5x5', tier: 'GOLD', rank: 'II', lp: 50, wins: 10, losses: 10 }];
 
-test('bets: an idle player\'s first game of the session gets a post within a minute', async () => {
+test("bets: an idle player's first game of the session gets a post within a minute", async () => {
   const { mock, service, clock } = setup();
   const a = mock.addAccount('Sleeper', 'EUW', 'EUW1', rank);
   await service.addPlayer('g1', 'EUW', 'Sleeper#EUW');

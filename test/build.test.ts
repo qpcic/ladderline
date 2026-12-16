@@ -69,14 +69,23 @@ test('swaps react to the enemy team and say why', () => {
   assert.ok(mage.some((s) => /Assassins: Zed, Talon/.test(s.why)));
   assert.match(swaps('ad', healers, true)[0]!.items, /Mortal Reminder/);
 
-  const tanks = enemyProfile([c('Ornn', 'Tank'), c('Sejuani', 'Tank', 'Fighter'), c('Malzahar', 'Mage'), c('Lux', 'Mage', 'Support'), c('Lulu', 'Support', 'Mage')]);
+  const tanks = enemyProfile([
+    c('Ornn', 'Tank'),
+    c('Sejuani', 'Tank', 'Fighter'),
+    c('Malzahar', 'Mage'),
+    c('Lux', 'Mage', 'Support'),
+    c('Lulu', 'Support', 'Mage'),
+  ]);
   const adc = swaps('ad', tanks, true);
   assert.ok(adc.some((s) => /Lord Dominik/.test(s.items)));
   assert.ok(adc.some((s) => /Mercurial Scimitar/.test(s.items) && /Malzahar/.test(s.why)));
   assert.ok(adc.some((s) => /Serpent's Fang/.test(s.items)));
   assert.ok(swaps('tank', tanks, false).some((s) => /Force of Nature/.test(s.items)));
 
-  assert.deepEqual(swaps('ap', enemyProfile([c('Garen', 'Fighter'), c('Ahri', 'Mage'), c('Poppy', 'Tank'), c('Jinx', 'Marksman'), c('Bard', 'Support')]), false), []);
+  assert.deepEqual(
+    swaps('ap', enemyProfile([c('Garen', 'Fighter'), c('Ahri', 'Mage'), c('Poppy', 'Tank'), c('Jinx', 'Marksman'), c('Bard', 'Support')]), false),
+    [],
+  );
 });
 
 test('build button id round trip', () => {
@@ -92,32 +101,63 @@ class BuildAssets extends FakeAssets {
   constructor() {
     super();
     const champs: [number, string, string, string[]][] = [
-      [45, 'Veigar', 'Veigar', ['Mage']], [91, 'Talon', 'Talon', ['Assassin']], [238, 'Zed', 'Zed', ['Assassin']],
-      [266, 'Aatrox', 'Aatrox', ['Fighter']], [16, 'Soraka', 'Soraka', ['Support', 'Mage']],
+      [45, 'Veigar', 'Veigar', ['Mage']],
+      [91, 'Talon', 'Talon', ['Assassin']],
+      [238, 'Zed', 'Zed', ['Assassin']],
+      [266, 'Aatrox', 'Aatrox', ['Fighter']],
+      [16, 'Soraka', 'Soraka', ['Support', 'Mage']],
     ];
     this.data = {
       version: '0.0.1',
       champions: new Map(champs.map(([key, id, name, tags]) => [key, { id, key, name, image: `${id}.png`, tags }])),
-      championsById: new Map(), spells: new Map(), perks: new Map(),
-      items: new Map([[3089, "Rabadon's Deathcap"], [4645, 'Shadowflame'], [3157, "Zhonya's Hourglass"], [3020, "Sorcerer's Shoes"]]),
+      championsById: new Map(),
+      spells: new Map(),
+      perks: new Map(),
+      items: new Map([
+        [3089, "Rabadon's Deathcap"],
+        [4645, 'Shadowflame'],
+        [3157, "Zhonya's Hourglass"],
+        [3020, "Sorcerer's Shoes"],
+      ]),
     };
   }
-  override async staticData() { return this.data; }
+  override async staticData() {
+    return this.data;
+  }
 }
 
-test('$live gets a Build button; the clicker gets their own champion\'s build vs the enemy team', async () => {
+test("$live gets a Build button; the clicker gets their own champion's build vs the enemy team", async () => {
   let t = Date.UTC(2026, 11, 5, 20);
-  const clock = { now: () => t, advance: (ms: number) => { t += ms; } };
+  const clock = {
+    now: () => t,
+    advance: (ms: number) => {
+      t += ms;
+    },
+  };
   const mock = new MockRiot(clock, mulberry32(3));
-  const app = bootstrap({ dbPath: ':memory:', now: clock.now, sink: new CaptureSink(), assets: new BuildAssets(), riot: { apiKey: 'test', fetch: mock.fetch, baseUrl: (h) => `http://mock/${h}` } });
+  const app = bootstrap({
+    dbPath: ':memory:',
+    now: clock.now,
+    sink: new CaptureSink(),
+    assets: new BuildAssets(),
+    riot: { apiKey: 'test', fetch: mock.fetch, baseUrl: (h) => `http://mock/${h}` },
+  });
   const me = mock.addAccount('Veigar Main', 'EUW', 'EUW1');
   const friend = mock.addAccount('Duo Pal', 'EUW', 'EUW1');
   await app.service.linkUser('u1', 'EUW', 'Veigar Main#EUW');
   await app.service.linkUser('u2', 'EUW', 'Duo Pal#EUW');
   // me mid (3rd slot), the enemy fills in with Zed, Talon, Aatrox, Soraka
-  const g = mock.startLive({ players: [{ puuid: friend.puuid, team: 100, championId: 266 }, { puuid: me.puuid, team: 100, championId: 45 }], startedAt: clock.now() - 60_000 });
+  const g = mock.startLive({
+    players: [
+      { puuid: friend.puuid, team: 100, championId: 266 },
+      { puuid: me.puuid, team: 100, championId: 45 },
+    ],
+    startedAt: clock.now() - 60_000,
+  });
   const enemy = g.participants.filter((p) => p.teamId === 200);
-  [238, 91, 266, 16, 16].forEach((id, i) => { enemy[i]!.championId = id; });
+  [238, 91, 266, 16, 16].forEach((id, i) => {
+    enemy[i]!.championId = id;
+  });
 
   const calls: [string, string, number | null][] = [];
   const fake: OpggSource = {
@@ -135,7 +175,11 @@ test('$live gets a Build button; the clicker gets their own champion\'s build vs
   assert.equal(id.puuid, friend.puuid, 'button points at the player $live was run on');
 
   // u1 clicks: they're in the game, so it's their Veigar
-  const r = await app.service.liveBuild(id.platform, id.puuid, app.service.linkedAccounts('u1').map((p) => p.puuid));
+  const r = await app.service.liveBuild(
+    id.platform,
+    id.puuid,
+    app.service.linkedAccounts('u1').map((p) => p.puuid),
+  );
   assert.deepEqual(validateEmbed(r.embed), []);
   assert.match(r.embed.title!, /Veigar/);
   assert.equal(calls[0]![0], 'Veigar');
@@ -146,7 +190,11 @@ test('$live gets a Build button; the clicker gets their own champion\'s build vs
   assert.match(sw, /Assassins: Zed, Talon/);
 
   // someone not in the game gets the $live player's champion; OP.GG down = swaps only
-  app.service.opgg = { async build() { return null; } };
+  app.service.opgg = {
+    async build() {
+      return null;
+    },
+  };
   const other = await app.service.liveBuild(id.platform, id.puuid, []);
   assert.match(other.embed.title!, /Aatrox/);
   assert.match(other.embed.fields![0]!.value, /OP.GG didn't answer|Couldn't tell your role/);

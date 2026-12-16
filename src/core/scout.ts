@@ -2,7 +2,7 @@ import type { Repo } from '../db/repo.ts';
 import { loadFivesQueue, saveFivesQueue } from './queues.ts';
 import type { RiotClient } from '../riot/client.ts';
 import type { Platform } from '../riot/regions.ts';
-import type { MatchDto, ParticipantDto } from '../riot/types.ts';
+import type { MatchDto } from '../riot/types.ts';
 
 /**
  * Pre-game scouting for premade 5v5 (Flex + Ranked 5s):
@@ -19,7 +19,15 @@ export const ROLES = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'] as const;
 export type Role = (typeof ROLES)[number];
 
 /** games/wins are raw counts (shown, used for the min-games rule); wGames/wWins are queue-weighted (used for ranking). */
-export interface ChampStat { championId: number; championName: string; games: number; wins: number; wGames: number; wWins: number; version: string }
+export interface ChampStat {
+  championId: number;
+  championName: string;
+  games: number;
+  wins: number;
+  wGames: number;
+  wWins: number;
+  version: string;
+}
 
 /** Share of total weight given to Ranked 5s games when both queues are in the sample. */
 export const FIVES_WEIGHT = 0.9;
@@ -31,7 +39,8 @@ export const FIVES_WEIGHT = 0.9;
  */
 const SMOOTH = 6;
 export function banScore(c: { games: number; wins: number; wGames?: number; wWins?: number }): number {
-  const g = c.wGames ?? c.games, w = c.wGames !== undefined ? c.wWins ?? 0 : c.wins;
+  const g = c.wGames ?? c.games,
+    w = c.wGames !== undefined ? (c.wWins ?? 0) : c.wins;
   return (w + SMOOTH / 2) / (g + SMOOTH);
 }
 
@@ -105,7 +114,10 @@ export function assignRoles(counts: Map<string, Record<string, number>>): Map<st
   const permute = (arr: Role[], k: number) => {
     if (k === arr.length) {
       const score = players.reduce((n, p, i) => n + (counts.get(p)![arr[i]!] ?? 0), 0);
-      if (score > best) { best = score; bestPerm = [...arr]; }
+      if (score > best) {
+        best = score;
+        bestPerm = [...arr];
+      }
       return;
     }
     for (let i = k; i < arr.length; i++) {
@@ -153,7 +165,10 @@ export async function scoutIds(riot: RiotClient, platform: Platform, puuid: stri
   if (fives.length >= n) return fives.slice(0, n);
   const need = n - fives.length;
   const ranked = await riot.getMatchIds(platform, puuid, { type: 'ranked', count: Math.min(100, n + fives.length) }).catch(() => [] as string[]);
-  const fill = ranked.filter((id) => !fives.includes(id)).sort((a, b) => num(b) - num(a)).slice(0, need);
+  const fill = ranked
+    .filter((id) => !fives.includes(id))
+    .sort((a, b) => num(b) - num(a))
+    .slice(0, need);
   return [...fives, ...fill];
 }
 
@@ -169,24 +184,25 @@ export async function scoutTeam(
   const ids = await scoutIds(riot, target.platform, target.puuid, fivesQ, N);
 
   const matches: MatchDto[] = [];
-  await Promise.all(ids.map(async (id) => {
-    // Matches cached before an API key change hold other-key PUUIDs: refetch so teammates line up.
-    let m = repo.getCachedMatchSince(id, Number(repo.getKv('puuid_epoch') ?? 0));
-    if (!m) {
-      m = await riot.getMatch(target.platform, id).catch(() => null);
-      if (m) repo.cacheMatch(m);
-    }
-    if (m && m.info.participants.some((p) => p.puuid === target.puuid) && !m.info.participants[0]?.gameEndedInEarlySurrender) matches.push(m);
-  }));
+  await Promise.all(
+    ids.map(async (id) => {
+      // Matches cached before an API key change hold other-key PUUIDs: refetch so teammates line up.
+      let m = repo.getCachedMatchSince(id, Number(repo.getKv('puuid_epoch') ?? 0));
+      if (!m) {
+        m = await riot.getMatch(target.platform, id).catch(() => null);
+        if (m) repo.cacheMatch(m);
+      }
+      if (m && m.info.participants.some((p) => p.puuid === target.puuid) && !m.info.participants[0]?.gameEndedInEarlySurrender) matches.push(m);
+    }),
+  );
   opts.log?.(`scout ${target.name}#${target.tag}: ${matches.length} games from ${ids.length} ids`);
 
   // queue weights: Ranked 5s holds FIVES_WEIGHT of the total, Flex the rest (mean weight 1)
   const isFivesGame = (m: MatchDto) => fivesQ !== null && m.info.queueId === fivesQ;
   const nFives = matches.filter(isFivesGame).length;
   const nFlex = matches.length - nFives; // Flex and Solo/Duo fill-ins share the rest
-  const weights = nFives && nFlex
-    ? { fives: (FIVES_WEIGHT * matches.length) / nFives, flex: ((1 - FIVES_WEIGHT) * matches.length) / nFlex }
-    : { fives: 1, flex: 1 };
+  const weights =
+    nFives && nFlex ? { fives: (FIVES_WEIGHT * matches.length) / nFives, flex: ((1 - FIVES_WEIGHT) * matches.length) / nFlex } : { fives: 1, flex: 1 };
   const wOf = (m: MatchDto) => (isFivesGame(m) ? weights.fives : weights.flex);
 
   // allies frequency (raw count for the threshold, weighted for ranking)
@@ -199,7 +215,11 @@ export async function scoutTeam(
       allyCount.set(p.puuid, { n: cur.n + 1, w: cur.w + wOf(m) });
     }
   }
-  const mates = [...allyCount.entries()].filter(([, v]) => v.n >= MIN_SHARED).sort((a, b) => b[1].w - a[1].w).slice(0, 4).map(([k]) => k);
+  const mates = [...allyCount.entries()]
+    .filter(([, v]) => v.n >= MIN_SHARED)
+    .sort((a, b) => b[1].w - a[1].w)
+    .slice(0, 4)
+    .map(([k]) => k);
   const team = [target.puuid, ...mates];
 
   // per-member stats from games in the sample
@@ -221,10 +241,21 @@ export async function scoutTeam(
       if (p.teamPosition) pc[p.teamPosition] = (pc[p.teamPosition] ?? 0) + w;
       pos.set(p.puuid, pc);
       const cm = champs.get(p.puuid) ?? new Map<string, ChampStat>();
-      const c = cm.get(p.championName) ?? { championId: p.championId, championName: p.championName, games: 0, wins: 0, wGames: 0, wWins: 0, version: m.info.gameVersion };
+      const c = cm.get(p.championName) ?? {
+        championId: p.championId,
+        championName: p.championName,
+        games: 0,
+        wins: 0,
+        wGames: 0,
+        wWins: 0,
+        version: m.info.gameVersion,
+      };
       c.games++;
       c.wGames += w;
-      if (p.win) { c.wins++; c.wWins += w; }
+      if (p.win) {
+        c.wins++;
+        c.wWins += w;
+      }
       cm.set(p.championName, c);
       champs.set(p.puuid, cm);
     }
@@ -345,22 +376,28 @@ export async function scoutPlayers(
         allies.set(p.puuid, a);
       }
     }
-    for (const [puuid, a] of [...allies].filter(([, a]) => a.n >= MIN_SHARED).sort((x, y) => y[1].w - x[1].w).slice(0, 5 - players.length)) {
+    for (const [puuid, a] of [...allies]
+      .filter(([, a]) => a.n >= MIN_SHARED)
+      .sort((x, y) => y[1].w - x[1].w)
+      .slice(0, 5 - players.length)) {
       filled.push({ puuid, name: a.name, tag: a.tag });
     }
   }
   const team = [...players.map((p) => ({ puuid: p.puuid, name: p.name, tag: p.tag, given: true })), ...filled.map((f) => ({ ...f, given: false }))];
 
   // games per member: given players from all their games; found teammates from games with a given player
-  const gamesOf = (puuid: string, isGiven: boolean) => [...all.values()].filter((m) => {
-    const me = m.info.participants.find((p) => p.puuid === puuid);
-    if (!me) return false;
-    return isGiven || m.info.participants.some((p) => given.has(p.puuid) && p.teamId === me.teamId);
-  });
+  const gamesOf = (puuid: string, isGiven: boolean) =>
+    [...all.values()].filter((m) => {
+      const me = m.info.participants.find((p) => p.puuid === puuid);
+      if (!me) return false;
+      return isGiven || m.info.participants.some((p) => given.has(p.puuid) && p.teamId === me.teamId);
+    });
 
   const pos = new Map<string, Record<string, number>>();
   const members: MemberReport[] = [];
-  let nFives = 0, nFlex = 0, nSolo = 0;
+  let nFives = 0,
+    nFlex = 0,
+    nSolo = 0;
   for (const pl of team) {
     const ms = gamesOf(pl.puuid, pl.given);
     // per player: Ranked 5s holds FIVES_WEIGHT of the weight when both kinds are present
@@ -376,17 +413,33 @@ export async function scoutPlayers(
       const w = isFives(m) ? wF : wO;
       if (p.win) wins++;
       if (p.teamPosition) pc[p.teamPosition] = (pc[p.teamPosition] ?? 0) + w;
-      const c = cm.get(p.championName) ?? { championId: p.championId, championName: p.championName, games: 0, wins: 0, wGames: 0, wWins: 0, version: m.info.gameVersion };
+      const c = cm.get(p.championName) ?? {
+        championId: p.championId,
+        championName: p.championName,
+        games: 0,
+        wins: 0,
+        wGames: 0,
+        wWins: 0,
+        version: m.info.gameVersion,
+      };
       c.games++;
       c.wGames += w;
-      if (p.win) { c.wins++; c.wWins += w; }
+      if (p.win) {
+        c.wins++;
+        c.wWins += w;
+      }
       cm.set(p.championName, c);
     }
     pos.set(pl.puuid, pc);
     const list = [...cm.values()];
     members.push({
-      puuid: pl.puuid, name: pl.name, tag: pl.tag, role: null, roleShare: 0,
-      games: ms.length, wins,
+      puuid: pl.puuid,
+      name: pl.name,
+      tag: pl.tag,
+      role: null,
+      roleShare: 0,
+      games: ms.length,
+      wins,
       mostPlayed: [...list].sort((a, b) => b.games - a.games || b.wGames - a.wGames).slice(0, 10),
       bans: topBans(list),
       isTarget: pl.given && players.length < 5, // badge who was entered when others were filled in
@@ -408,7 +461,8 @@ export async function scoutPlayers(
   members.sort((a, b) => (a.role ? ROLES.indexOf(a.role) : 9) - (b.role ? ROLES.indexOf(b.role) : 9));
 
   // how often the given players actually queue together: 2+ of them on one team / all of them
-  let together = 0, full = 0;
+  let together = 0,
+    full = 0;
   for (const m of all.values()) {
     const byTeam = new Map<number, number>();
     for (const p of m.info.participants) if (given.has(p.puuid)) byTeam.set(p.teamId, (byTeam.get(p.teamId) ?? 0) + 1);

@@ -50,7 +50,13 @@ export interface ParticipantDto {
   damageSelfMitigated?: number;
   timeCCingOthers?: number;
   visionScore: number;
-  item0: number; item1: number; item2: number; item3: number; item4: number; item5: number; item6: number;
+  item0: number;
+  item1: number;
+  item2: number;
+  item3: number;
+  item4: number;
+  item5: number;
+  item6: number;
   summoner1Id: number;
   summoner2Id: number;
   perks?: { styles: { description: string; style: number; selections: { perk: number }[] }[] };
@@ -131,8 +137,19 @@ export const QUEUE_LABEL: Record<number, string> = {
   490: 'Quickplay',
 };
 
-export interface SummonerDto { puuid: string; profileIconId: number; summonerLevel: number; revisionDate?: number }
-export interface ChampionMasteryDto { puuid: string; championId: number; championLevel: number; championPoints: number; lastPlayTime?: number }
+export interface SummonerDto {
+  puuid: string;
+  profileIconId: number;
+  summonerLevel: number;
+  revisionDate?: number;
+}
+export interface ChampionMasteryDto {
+  puuid: string;
+  championId: number;
+  championLevel: number;
+  championPoints: number;
+  lastPlayTime?: number;
+}
 export interface LeagueListDto {
   tier: string;
   queue: string;

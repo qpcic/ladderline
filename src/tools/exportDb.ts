@@ -17,7 +17,9 @@ const out = join(dirname(src), `zeke-export-${stamp}.db.gz`);
 
 const db = new DatabaseSync(src);
 db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
-const counts = Object.fromEntries(['players', 'tracked', 'links', 'player_matches', 'match_cache'].map((t) => [t, (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n]));
+const counts = Object.fromEntries(
+  ['players', 'tracked', 'links', 'player_matches', 'match_cache'].map((t) => [t, (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n]),
+);
 db.close();
 
 writeFileSync(out, gzipSync(readFileSync(tmp), { level: 9 }));

@@ -3,9 +3,21 @@
  * errors from the log, and Riot API request metrics. Resets on restart by design.
  */
 
-export interface TickInfo { at: number; ms: number; players: number; games: number; requests: number; ok: boolean }
+export interface TickInfo {
+  at: number;
+  ms: number;
+  players: number;
+  games: number;
+  requests: number;
+  ok: boolean;
+}
 
-export interface ApiCall { at: number; method: string; status: number | 'network'; ms: number }
+export interface ApiCall {
+  at: number;
+  method: string;
+  status: number | 'network';
+  ms: number;
+}
 
 const KEEP_MS = 2 * 3_600_000;
 
@@ -24,7 +36,10 @@ export class ApiMetrics {
     const since = this.now() - windowMs;
     const calls = this.calls.filter((c) => c.at > since);
     const by = (f: (c: ApiCall) => boolean) => calls.filter(f).length;
-    const lat = calls.filter((c) => typeof c.status === 'number' && c.status < 400).map((c) => c.ms).sort((a, b) => a - b);
+    const lat = calls
+      .filter((c) => typeof c.status === 'number' && c.status < 400)
+      .map((c) => c.ms)
+      .sort((a, b) => a - b);
     const pct = (p: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(p * lat.length))]! : 0);
     const methods = new Map<string, { n: number; errors: number }>();
     for (const c of calls) {

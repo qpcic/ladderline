@@ -16,7 +16,9 @@ export const log = (msg: string) => {
   console.log(`${new Date().toISOString().slice(11, 19)} ${msg}`);
 };
 
-export function bootstrap(overrides: { riot?: Partial<RiotClientOptions>; sink?: Sink; dbPath?: string; now?: () => number; assets?: AssetSource | null } = {}) {
+export function bootstrap(
+  overrides: { riot?: Partial<RiotClientOptions>; sink?: Sink; dbPath?: string; now?: () => number; assets?: AssetSource | null } = {},
+) {
   const dbPath = overrides.dbPath ?? config.dbPath;
   const db = openDb(dbPath);
   const assets = overrides.assets !== undefined ? overrides.assets : new DDragon(join(dbPath === ':memory:' ? './data' : dirname(dbPath), 'cache'), fetch, log);

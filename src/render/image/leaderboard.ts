@@ -39,8 +39,16 @@ const ROW_H = 76;
 const FOOT_H = 40;
 
 const TIER_COLOR: Record<string, string> = {
-  IRON: '#8a8282', BRONZE: '#b77b56', SILVER: '#b4bfcb', GOLD: '#e6bd5a', PLATINUM: '#4fc1bc', EMERALD: '#3ccb84',
-  DIAMOND: '#7f9eff', MASTER: '#c879e8', GRANDMASTER: '#f0645c', CHALLENGER: '#f8d98a',
+  IRON: '#8a8282',
+  BRONZE: '#b77b56',
+  SILVER: '#b4bfcb',
+  GOLD: '#e6bd5a',
+  PLATINUM: '#4fc1bc',
+  EMERALD: '#3ccb84',
+  DIAMOND: '#7f9eff',
+  MASTER: '#c879e8',
+  GRANDMASTER: '#f0645c',
+  CHALLENGER: '#f8d98a',
 };
 const MEDAL = ['#f5c542', '#c9d1d9', '#d08a52'];
 
@@ -48,8 +56,9 @@ const COL = { pos: PAD + 34, champ: PAD + 70, name: PAD + 136, wl: 470, spark: 6
 
 export async function renderLeaderboard(rows: LeaderboardRow[], o: LeaderboardOptions, assets: AssetSource | null, sd: StaticData | null): Promise<Buffer> {
   ensureFonts();
-  const champIcons: (Image | null)[] = await Promise.all(rows.map(async (r) =>
-    assets && sd && r.champ ? decode(await assets.image(assets.championUrl(sd, r.champ.id, r.champ.name))) : null));
+  const champIcons: (Image | null)[] = await Promise.all(
+    rows.map(async (r) => (assets && sd && r.champ ? decode(await assets.image(assets.championUrl(sd, r.champ.id, r.champ.name))) : null)),
+  );
 
   const H = HEAD_H + rows.length * ROW_H + FOOT_H;
   const canvas = createCanvas(W, H);
@@ -96,10 +105,9 @@ export async function renderLeaderboard(rows: LeaderboardRow[], o: LeaderboardOp
   // ---- footer ----
   ctx.fillStyle = C.faint;
   ctx.font = font(400, 13);
-  const foot = [
-    o.hiddenCount ? `${o.hiddenCount} tracked account${o.hiddenCount === 1 ? '' : 's'} without games hidden` : '',
-    'LP includes dodges/decay',
-  ].filter(Boolean).join('  ·  ');
+  const foot = [o.hiddenCount ? `${o.hiddenCount} tracked account${o.hiddenCount === 1 ? '' : 's'} without games hidden` : '', 'LP includes dodges/decay']
+    .filter(Boolean)
+    .join('  ·  ');
   ctx.fillText(foot, PAD + 8, H - 14);
   return canvas.toBuffer('image/png');
 }
@@ -120,7 +128,9 @@ function drawRow(ctx: SKRSContext2D, y: number, i: number, r: LeaderboardRow, ch
   ctx.textAlign = 'center';
   if (i < 3) {
     ctx.fillStyle = MEDAL[i]!;
-    ctx.beginPath(); ctx.arc(COL.pos, mid, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(COL.pos, mid, 15, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#16171a';
     ctx.font = font(700, 16);
     ctx.fillText(String(i + 1), COL.pos, mid + 6);
@@ -163,9 +173,11 @@ function drawRow(ctx: SKRSContext2D, y: number, i: number, r: LeaderboardRow, ch
   ctx.font = font(600, 17);
   ctx.fillText(`${r.wins}W ${r.losses}L`, COL.wl + 50, mid - 4);
   ctx.fillStyle = '#2d3036';
-  rounded(ctx, COL.wl, mid + 8, 100, 7, 4); ctx.fill();
+  rounded(ctx, COL.wl, mid + 8, 100, 7, 4);
+  ctx.fill();
   ctx.fillStyle = wr >= 0.5 ? C.win : C.loss;
-  rounded(ctx, COL.wl, mid + 8, Math.max(7, 100 * wr), 7, 4); ctx.fill();
+  rounded(ctx, COL.wl, mid + 8, Math.max(7, 100 * wr), 7, 4);
+  ctx.fill();
   ctx.fillStyle = C.sub;
   ctx.font = font(400, 12);
   ctx.fillText(`${Math.round(wr * 100)}%`, COL.wl + 50, mid + 30);
@@ -205,7 +217,8 @@ function drawSpark(ctx: SKRSContext2D, pts: number[], x: number, y: number, w: n
     ctx.fillRect(x, y + h / 2, w, 1);
     return;
   }
-  const lo = Math.min(...pts), hi = Math.max(...pts);
+  const lo = Math.min(...pts),
+    hi = Math.max(...pts);
   const span = Math.max(20, hi - lo);
   const X = (i: number) => x + (i / (pts.length - 1)) * w;
   const Y = (v: number) => y + h - ((v - lo) / span) * h - (span > hi - lo ? (h * (span - (hi - lo))) / span / 2 : 0);
@@ -233,4 +246,3 @@ function drawSpark(ctx: SKRSContext2D, pts: number[], x: number, y: number, w: n
   ctx.fillStyle = color;
   ctx.fill();
 }
-

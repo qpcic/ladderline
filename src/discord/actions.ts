@@ -13,7 +13,41 @@ import type { LeagueEntryDto } from '../riot/types.ts';
  * Transport-agnostic command logic. Slash commands and $prefix messages both
  * parse into a CommandRequest and render the returned Reply.
  */
-export type CommandName = 'zeke' | 'ladder' | 'champ' | 'analyze' | 'peak' | 'duo' | 'rivals' | 'roles' | 'bets' | 'points' | 'pay' | 'casino' | 'coinflip' | 'roulette' | 'lotto' | 'bethistory' | 'betinfo' | 'mmr' | 'link' | 'unlink' | 'mode' | 'profile' | 'recent' | 'live' | 'recap' | 'log' | 'server' | 'graph' | 'daily' | 'weekly' | 'leaderboard' | 'track' | 'scout' | 'help';
+export type CommandName =
+  | 'zeke'
+  | 'ladder'
+  | 'champ'
+  | 'analyze'
+  | 'peak'
+  | 'duo'
+  | 'rivals'
+  | 'roles'
+  | 'bets'
+  | 'points'
+  | 'pay'
+  | 'casino'
+  | 'coinflip'
+  | 'roulette'
+  | 'lotto'
+  | 'bethistory'
+  | 'betinfo'
+  | 'mmr'
+  | 'link'
+  | 'unlink'
+  | 'mode'
+  | 'profile'
+  | 'recent'
+  | 'live'
+  | 'recap'
+  | 'log'
+  | 'server'
+  | 'graph'
+  | 'daily'
+  | 'weekly'
+  | 'leaderboard'
+  | 'track'
+  | 'scout'
+  | 'help';
 
 export interface CommandRequest {
   name: CommandName;
@@ -129,7 +163,9 @@ export function zekeEmbed(p: string, s: { players: number; linkedUsers: number; 
           `[GitHub](${LINKS.github})`,
           `[Terms](${LINKS.terms})`,
           `[Privacy](${LINKS.privacy})`,
-        ].filter(Boolean).join(' · '),
+        ]
+          .filter(Boolean)
+          .join(' · '),
       },
     ],
     footer: {
@@ -139,7 +175,9 @@ export function zekeEmbed(p: string, s: { players: number; linkedUsers: number; 
         s.servers !== undefined ? `${s.servers} server${s.servers === 1 ? '' : 's'}` : null,
         sha ? `version ${sha}` : null,
         `${p}help for all commands`,
-      ].filter(Boolean).join(' · '),
+      ]
+        .filter(Boolean)
+        .join(' · '),
     },
   };
 }
@@ -240,10 +278,21 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
   switch (req.name) {
     case 'mode': {
       if (req.queue === undefined) {
-        return only(info(`Default mode: ${queueName(queue)}`, `Stats commands use **${queueName(queue)}** unless you add a queue.\nChange it with \`${p}mode solo\`, \`${p}mode flex\` or \`${p}mode 5s\`.`));
+        return only(
+          info(
+            `Default mode: ${queueName(queue)}`,
+            `Stats commands use **${queueName(queue)}** unless you add a queue.\nChange it with \`${p}mode solo\`, \`${p}mode flex\` or \`${p}mode 5s\`.`,
+          ),
+        );
       }
       service.setDefaultQueue(req.callerId, req.queue);
-      return only(info(`Default mode set to ${queueName(req.queue)}`, `\`${p}daily\`, \`${p}weekly\`, \`${p}graph\` and \`${p}leaderboard\` now use **${queueName(req.queue)}** when you don't name a queue (\`${p}recent\` always shows the latest ranked game). Add \`${req.queue === FLEX || req.queue === FIVES ? 'solo' : 'flex'}\` at the end to override once.`, COLORS.win));
+      return only(
+        info(
+          `Default mode set to ${queueName(req.queue)}`,
+          `\`${p}daily\`, \`${p}weekly\`, \`${p}graph\` and \`${p}leaderboard\` now use **${queueName(req.queue)}** when you don't name a queue (\`${p}recent\` always shows the latest ranked game). Add \`${req.queue === FLEX || req.queue === FIVES ? 'solo' : 'flex'}\` at the end to override once.`,
+          COLORS.win,
+        ),
+      );
     }
 
     case 'help':
@@ -333,9 +382,14 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       const cur = service.betChannel(g);
       const c = (x: string) => `\`${p}${x}\``;
       if (!req.channelId && !req.off) {
-        return only(info('🎲 Bets', cur
-          ? `Bets are posted in <#${cur}> when a tracked player starts a ranked game.\nChange it with ${c('bets #channel')} or turn it off with ${c('bets off')}.`
-          : `Bets are off. Turn them on with ${c('bets #channel')}: when a tracked player starts a ranked game, Zeke posts it there and people bet points (not real) on Win or Lose.`));
+        return only(
+          info(
+            '🎲 Bets',
+            cur
+              ? `Bets are posted in <#${cur}> when a tracked player starts a ranked game.\nChange it with ${c('bets #channel')} or turn it off with ${c('bets off')}.`
+              : `Bets are off. Turn them on with ${c('bets #channel')}: when a tracked player starts a ranked game, Zeke posts it there and people bet points (not real) on Win or Lose.`,
+          ),
+        );
       }
       if (!req.canManageGuild) throw new UserError('You need the **Manage Server** permission to set up bets.');
       if (req.off) {
@@ -343,7 +397,12 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
         return only(info('🎲 Bets', 'Bets turned off. Open rounds still pay out.'));
       }
       service.setBetChannel(g, req.channelId!);
-      return only(info('🎲 Bets', `Bets will be posted in <#${req.channelId}> when a tracked player starts a ranked game. Everyone starts with 1000 points; a win pays 2x.`));
+      return only(
+        info(
+          '🎲 Bets',
+          `Bets will be posted in <#${req.channelId}> when a tracked player starts a ranked game. Everyone starts with 1000 points; a win pays 2x.`,
+        ),
+      );
     }
 
     case 'casino': {
@@ -354,11 +413,15 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
         if (!req.canManageGuild) throw new UserError('You need the **Manage Server** permission to pick the casino channel.');
         service.setCasinoChannel(g, req.off ? null : req.channelId!);
         const undo = p === '/' ? '/casino anywhere:True' : `${p}casino anywhere`;
-        return only(info(
-          req.off ? 'Casino open everywhere' : 'Casino channel set',
-          req.off ? `Blackjack and slots now work in any channel. Lock them to one with \`${p}casino #channel\`.`
-            : `Blackjack and slots now only work in <#${req.channelId}>. Hands already being played elsewhere can still be finished. Undo with \`${undo}\`.`,
-          COLORS.win));
+        return only(
+          info(
+            req.off ? 'Casino open everywhere' : 'Casino channel set',
+            req.off
+              ? `Blackjack and slots now work in any channel. Lock them to one with \`${p}casino #channel\`.`
+              : `Blackjack and slots now only work in <#${req.channelId}>. Hands already being played elsewhere can still be finished. Undo with \`${undo}\`.`,
+            COLORS.win,
+          ),
+        );
       }
       const casinoCh = service.casinoChannel(g);
       if (casinoCh && req.inChannelId && req.inChannelId !== casinoCh) throw new UserError(`The casino is only open in <#${casinoCh}>.`);
@@ -369,12 +432,15 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       if (req.lottoSet !== undefined) {
         if (!req.canManageGuild) throw new UserError('You need the **Manage Server** permission to turn the lotto on or off.');
         service.setLottoEnabled(g, req.lottoSet);
-        return only(info(
-          req.lottoSet ? 'Daily lotto on' : 'Daily lotto off',
-          req.lottoSet
-            ? `Every game in the recap is a ticket, drawn each night with the recap (needs a recap channel: \`${p}recap #channel\`). See it with \`${p}lotto\`, turn it off with \`${p}lotto off\`.`
-            : `No more draws in this server. Turn it back on with \`${p}lotto on\`; the pot carried over is kept.`,
-          req.lottoSet ? COLORS.win : COLORS.info));
+        return only(
+          info(
+            req.lottoSet ? 'Daily lotto on' : 'Daily lotto off',
+            req.lottoSet
+              ? `Every game in the recap is a ticket, drawn each night with the recap (needs a recap channel: \`${p}recap #channel\`). See it with \`${p}lotto\`, turn it off with \`${p}lotto off\`.`
+              : `No more draws in this server. Turn it back on with \`${p}lotto on\`; the pot carried over is kept.`,
+            req.lottoSet ? COLORS.win : COLORS.info,
+          ),
+        );
       }
       return service.lottoReply(g);
     }
@@ -383,7 +449,8 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       const g = needGuild();
       const casinoCh = service.casinoChannel(g);
       if (casinoCh && req.inChannelId && req.inChannelId !== casinoCh) throw new UserError(`The casino is only open in <#${casinoCh}>.`);
-      if (!req.amount) throw new UserError(`Usage: \`${p}coinflip <amount> [heads|tails]\`, \`${p}coinflip @player <amount>\` or \`${p}coinflip open <amount>\``);
+      if (!req.amount)
+        throw new UserError(`Usage: \`${p}coinflip <amount> [heads|tails]\`, \`${p}coinflip @player <amount>\` or \`${p}coinflip open <amount>\``);
       try {
         if (req.targetUserId || req.coinOpen) {
           return service.casino.coinflipChallenge(g, req.inChannelId ?? null, req.callerId, req.amount, req.targetUserId ?? null, req.targetIsBot);
@@ -398,7 +465,10 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       const g = needGuild();
       const casinoCh = service.casinoChannel(g);
       if (casinoCh && req.inChannelId && req.inChannelId !== casinoCh) throw new UserError(`The casino is only open in <#${casinoCh}>.`);
-      if (!req.amount || !req.rouletteBet) throw new UserError(`Usage: \`${p}roulette <amount> <bet>\`, e.g. \`${p}roulette 500 red\`. Bets: a number 0–36, red/black, odd/even, low/high, 1st/2nd/3rd (dozens), col1/col2/col3.`);
+      if (!req.amount || !req.rouletteBet)
+        throw new UserError(
+          `Usage: \`${p}roulette <amount> <bet>\`, e.g. \`${p}roulette 500 red\`. Bets: a number 0–36, red/black, odd/even, low/high, 1st/2nd/3rd (dozens), col1/col2/col3.`,
+        );
       try {
         return await service.casino.roulette(g, req.inChannelId ?? null, req.callerId, req.amount, req.rouletteBet);
       } catch (e) {
@@ -453,10 +523,7 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
           }
           return (await service.lookup(e, req.region, ctx)).player;
         };
-        const players = [
-          ...(req.compareWithTarget ? [await target()] : []),
-          ...(await Promise.all(req.compare.map(resolve))),
-        ];
+        const players = [...(req.compareWithTarget ? [await target()] : []), ...(await Promise.all(req.compare.map(resolve)))];
         const days = Math.min(90, Math.max(1, req.days ?? 14));
         return service.graphCompare(players, await service.resolveQueue(queue, players[0]), days);
       }
@@ -470,8 +537,7 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
     }
 
     case 'daily':
-    case 'weekly':
-    {
+    case 'weekly': {
       const pl = await target();
       return withNote(await service.personalRecap(pl, req.name, await service.resolveQueue(queue, pl), req.window ?? 'today'));
     }
@@ -512,11 +578,23 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       if (sub === 'remove') {
         const acc = need(req.account, 'track remove <Name#TAG>');
         const pl = acc.includes('#') ? service.removePlayer(guildId, acc) : service.removeTracked(guildId, acc);
-        return only(info('Removed from this server', `**${tag(pl)}** is off this server's leaderboard. Their history is kept and they're still tracked globally.`));
+        return only(
+          info('Removed from this server', `**${tag(pl)}** is off this server's leaderboard. Their history is kept and they're still tracked globally.`),
+        );
       }
       const rows = service.listPlayers(guildId);
       const body = rows.length
-        ? rows.map((r) => `**${tag(r.player)}** · ${PLATFORM_LABEL[r.player.platform]} — ${r.ranks.filter((x) => QUEUE_NAME[x.queue]).map((x) => `${QUEUE_NAME[x.queue]}: ${x.rank}`).join(' · ') || 'Unranked'}`).join('\n')
+        ? rows
+            .map(
+              (r) =>
+                `**${tag(r.player)}** · ${PLATFORM_LABEL[r.player.platform]} — ${
+                  r.ranks
+                    .filter((x) => QUEUE_NAME[x.queue])
+                    .map((x) => `${QUEUE_NAME[x.queue]}: ${x.rank}`)
+                    .join(' · ') || 'Unranked'
+                }`,
+            )
+            .join('\n')
         : `Nothing tracked yet. Use \`${p}track add\`.`;
       return only(info(`Tracked accounts (${rows.length})`, body.slice(0, 4000)));
     }
