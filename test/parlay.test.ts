@@ -12,7 +12,11 @@ async function liveRound() {
   const star = mock.addAccount('Star', 'EUW', 'EUW1', rank);
   const others = Array.from({ length: 9 }, (_, i) => mock.addAccount(`P${i}`, 'EUW', 'EUW1', rank));
   await service.addPlayer('g1', 'EUW', 'Star#EUW');
-  for (const [u, n] of [['f1', 'Fan One'], ['f2', 'Fan Two'], ['f3', 'Fan Three']] as const) {
+  for (const [u, n] of [
+    ['f1', 'Fan One'],
+    ['f2', 'Fan Two'],
+    ['f3', 'Fan Three'],
+  ] as const) {
     mock.addAccount(n, 'EUW', 'EUW1', rank);
     await service.linkUser(u, 'EUW', `${n}#EUW`);
   }
@@ -24,10 +28,12 @@ async function liveRound() {
     mock.play({ players: [{ puuid: star.puuid, team: 100 }], winner: 100, durationSec: 1800, stats: { kills: 8, deaths: 3 } });
     await service.tick();
   }
-  const game = mock.startLive({ players: [
-    { puuid: star.puuid, team: 100, championId: 1 },
-    ...others.map((p, i) => ({ puuid: p.puuid, team: (i < 4 ? 100 : 200) as 100 | 200, championId: 2 })),
-  ] });
+  const game = mock.startLive({
+    players: [
+      { puuid: star.puuid, team: 100, championId: 1 },
+      ...others.map((p, i) => ({ puuid: p.puuid, team: (i < 4 ? 100 : 200) as 100 | 200, championId: 2 })),
+    ],
+  });
   clock.advance(2 * MIN);
   await service.tick();
   const round = [...msgs.values()].find((m) => m.channelId === '777')!;

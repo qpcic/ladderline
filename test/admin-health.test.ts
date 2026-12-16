@@ -34,7 +34,12 @@ test('$admin health and stats: real data in, valid embeds out', async () => {
   health.noteLog('poll failed for X: Riot 503');
   health.noteLog('tick: 1 players, 0 new games'); // not an error
 
-  for (const [name, style, ok] of [['recent', '/', true], ['recent', '$', true], ['profile', '/', false], ['link-panel', 'panel', true]] as const) {
+  for (const [name, style, ok] of [
+    ['recent', '/', true],
+    ['recent', '$', true],
+    ['profile', '/', false],
+    ['link-panel', 'panel', true],
+  ] as const) {
     repo.recordCommand({ at: clock.now(), name, style, userId: 'u1', guildId: 'g1', ok, ms: 800 });
   }
   repo.recordCommand({ at: clock.now() - 10 * 86_400_000, name: 'old', style: '/', userId: 'u2', guildId: null, ok: true, ms: 10 });
@@ -42,7 +47,7 @@ test('$admin health and stats: real data in, valid embeds out', async () => {
   const h = healthEmbed(service, fakeClient, { dbPath: '/nonexistent.db', pollIntervalSec: 120 }, clock.now());
   assert.deepEqual(validateEmbed(h), []);
   const hf = Object.fromEntries(h.fields!.map((f) => [f.name, f.value]));
-  assert.match(hf["Discord"]!, /42 ms\*\* · 1 servers/);
+  assert.match(hf['Discord']!, /42 ms\*\* · 1 servers/);
   assert.match(hf['Riot API · last hour']!, /requests/);
   assert.match(hf['Recent errors']!, /Riot 503/);
   assert.doesNotMatch(hf['Recent errors']!, /new games/);

@@ -23,7 +23,19 @@ import { renderChamp, type ChampCard, type ChampGame } from '../render/image/cha
 import { linkButtonRow, liveGameLinks, matchLinks, profileLinks } from '../render/statsLinks.ts';
 import type { CurrentGameInfo, MatchDto, ParticipantDto } from '../riot/types.ts';
 import { formatRank } from './rank.ts';
-import { personalSpan, personalTitle, personalWindow, previousDay, previousWeek, recapTitle, recapWindow, today, zonedParts, type DailyWindow, type Period } from './time.ts';
+import {
+  personalSpan,
+  personalTitle,
+  personalWindow,
+  previousDay,
+  previousWeek,
+  recapTitle,
+  recapWindow,
+  today,
+  zonedParts,
+  type DailyWindow,
+  type Period,
+} from './time.ts';
 import type { GameResult, LpAdjustment } from './events.ts';
 import { isFivesQueue, QUEUE_TYPE_BY_ID } from '../riot/types.ts';
 import { buildLeaderboardEmbed, buildPersonalRecapEmbed } from '../render/statsEmbeds.ts';
@@ -61,7 +73,13 @@ export interface LogPoster {
   edit(channelId: string, messageId: string, r: Reply): Promise<void>;
 }
 
-export interface RankChange { player: PlayerRow; queueType: string; from: Rank; to: Rank; up: boolean }
+export interface RankChange {
+  player: PlayerRow;
+  queueType: string;
+  from: Rank;
+  to: Rank;
+  up: boolean;
+}
 
 const QUEUE_TYPE_LABEL: Record<string, string> = { RANKED_SOLO_5x5: 'Solo/Duo', RANKED_FLEX_SR: 'Flex', RANKED_PREMADE_5x5: 'Ranked 5s' };
 
@@ -75,22 +93,41 @@ export const ROLES_SAMPLE = 50;
 export const ANALYZE_SAMPLE = 50;
 /** New (uncached) games one /roles may download. */
 export const ROLES_NEW_MAX = 20;
-const roleName = (r: string) => ({ TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'Bot', UTILITY: 'Support' } as Record<string, string>)[r] ?? r;
+const roleName = (r: string) => (({ TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'Bot', UTILITY: 'Support' }) as Record<string, string>)[r] ?? r;
 
 const normChamp = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** Champion id from user text: exact name/id, then prefix ("mf" style aliases too), then games seen. */
 export function findChampion(input: string, sd: StaticData | null, seen: { id: number; name: string }[]): number | null {
   const q = normChamp(input);
   if (!q) return null;
-  const alias: Record<string, string> = { mf: 'missfortune', tf: 'twistedfate', ww: 'warwick', j4: 'jarvaniv', asol: 'aurelionsol', mundo: 'drmundo', nunu: 'nunuwillump', kass: 'kassadin', yi: 'masteryi', lee: 'leesin', cass: 'cassiopeia', heim: 'heimerdinger', kog: 'kogmaw', voli: 'volibear', blitz: 'blitzcrank', naut: 'nautilus' };
+  const alias: Record<string, string> = {
+    mf: 'missfortune',
+    tf: 'twistedfate',
+    ww: 'warwick',
+    j4: 'jarvaniv',
+    asol: 'aurelionsol',
+    mundo: 'drmundo',
+    nunu: 'nunuwillump',
+    kass: 'kassadin',
+    yi: 'masteryi',
+    lee: 'leesin',
+    cass: 'cassiopeia',
+    heim: 'heimerdinger',
+    kog: 'kogmaw',
+    voli: 'volibear',
+    blitz: 'blitzcrank',
+    naut: 'nautilus',
+  };
   const want = alias[q] ?? q;
   const all = [
     ...(sd ? [...sd.champions.values()].map((c) => ({ id: c.key, names: [normChamp(c.name), normChamp(c.id)] })) : []),
     ...seen.map((s) => ({ id: s.id, names: [normChamp(s.name)] })),
   ];
-  return all.find((c) => c.names.includes(want))?.id
-    ?? all.filter((c) => c.names.some((n) => n.startsWith(want))).sort((a, b) => a.names[0]!.length - b.names[0]!.length)[0]?.id
-    ?? null;
+  return (
+    all.find((c) => c.names.includes(want))?.id ??
+    all.filter((c) => c.names.some((n) => n.startsWith(want))).sort((a, b) => a.names[0]!.length - b.names[0]!.length)[0]?.id ??
+    null
+  );
 }
 
 /** Daily recap goes out this long after local midnight (late games' LP settles first). */
@@ -178,10 +215,17 @@ export class Service {
   /** Bets on live games (posted with the same poster as game logs). */
   private betsImpl: Bets | null = null;
   get bets(): Bets {
-    this.betsImpl ??= new Bets(this.repo, this.now, this.log, this.assets, () => {
-      const fives = Number(this.repo.getKv('ranked5s_queue_id'));
-      return [420, 440, ...(fives ? [fives] : [])];
-    }, async (player, game) => ({ png: await this.liveImage(player, game), history: this.lobbyHistory(player, game) }));
+    this.betsImpl ??= new Bets(
+      this.repo,
+      this.now,
+      this.log,
+      this.assets,
+      () => {
+        const fives = Number(this.repo.getKv('ranked5s_queue_id'));
+        return [420, 440, ...(fives ? [fives] : [])];
+      },
+      async (player, game) => ({ png: await this.liveImage(player, game), history: this.lobbyHistory(player, game) }),
+    );
     return this.betsImpl;
   }
   /** $casino: blackjack and slots for bet points. */
@@ -272,14 +316,23 @@ export class Service {
     return { player, entries, changed };
   }
 
-  async addPlayer(guildId: string, regionInput: string, riotIdInput: string, addedBy?: string): Promise<{ player: PlayerRow; entries: LeagueEntryDto[]; alreadyTracked: boolean }> {
+  async addPlayer(
+    guildId: string,
+    regionInput: string,
+    riotIdInput: string,
+    addedBy?: string,
+  ): Promise<{ player: PlayerRow; entries: LeagueEntryDto[]; alreadyTracked: boolean }> {
     this.guild(guildId);
     const r = await this.resolvePlayer(regionInput, riotIdInput, (puuid) => this.repo.track(guildId, puuid, addedBy));
     return { player: r.player, entries: r.entries, alreadyTracked: !r.changed };
   }
 
   /** Add a linked account. The first one is the main; later ones are alts. */
-  async linkUser(discordUserId: string, regionInput: string | undefined, riotIdInput: string): Promise<{ player: PlayerRow; entries: LeagueEntryDto[]; added: boolean; isMain: boolean }> {
+  async linkUser(
+    discordUserId: string,
+    regionInput: string | undefined,
+    riotIdInput: string,
+  ): Promise<{ player: PlayerRow; entries: LeagueEntryDto[]; added: boolean; isMain: boolean }> {
     if (this.repo.linkedPlayers(discordUserId).length >= MAX_LINKS) {
       throw new UserError(`You can link up to ${MAX_LINKS} accounts. Remove one first.`);
     }
@@ -340,10 +393,14 @@ export class Service {
     for (const m of members) {
       for (const p of this.repo.linkedPlayers(m.id)) add(p, `@${m.name}${p.is_main ? '' : ' · alt'}`);
     }
-    return this.ladderReply([...entries.values()].map((e) => ({ player: e.player, owner: e.owners.join(', ') || 'tracked' })), queueType, {
-      title: `Server ladder · ${queueName(queueId)}`,
-      note: 'Tracked accounts + linked accounts of server members',
-    });
+    return this.ladderReply(
+      [...entries.values()].map((e) => ({ player: e.player, owner: e.owners.join(', ') || 'tracked' })),
+      queueType,
+      {
+        title: `Server ladder · ${queueName(queueId)}`,
+        note: 'Tracked accounts + linked accounts of server members',
+      },
+    );
   }
 
   /**
@@ -363,7 +420,11 @@ export class Service {
     return this.ladderReply(entries, queueType, { title: `Global ladder · ${queueName(queueId)}`, note: 'Every account Zeke knows', page });
   }
 
-  private async ladderReply(entries: { player: PlayerRow; owner: string }[], queueType: string, o: { title: string; note: string; page?: number }): Promise<Reply> {
+  private async ladderReply(
+    entries: { player: PlayerRow; owner: string }[],
+    queueType: string,
+    o: { title: string; note: string; page?: number },
+  ): Promise<Reply> {
     const rows: LadderRow[] = [];
     let unranked = 0;
     for (const { player, owner } of entries) {
@@ -379,12 +440,16 @@ export class Service {
     const pages = Math.max(1, Math.ceil(rows.length / per));
     const page = Math.min(Math.max(1, o.page ?? 1), pages);
     const shown = rows.slice((page - 1) * per, page * per);
-    const png = await renderLadder(shown, {
-      title: o.title,
-      subtitle: `${rows.length} ranked account${rows.length === 1 ? '' : 's'}${pages > 1 ? ` · page ${page}/${pages}` : ''}`,
-      footer: [unranked ? `${unranked} unranked hidden` : '', `${o.note} · ranks as of their last check`].filter(Boolean).join('  ·  '),
-      startRank: (page - 1) * per,
-    }, this.assets);
+    const png = await renderLadder(
+      shown,
+      {
+        title: o.title,
+        subtitle: `${rows.length} ranked account${rows.length === 1 ? '' : 's'}${pages > 1 ? ` · page ${page}/${pages}` : ''}`,
+        footer: [unranked ? `${unranked} unranked hidden` : '', `${o.note} · ranks as of their last check`].filter(Boolean).join('  ·  '),
+        startRank: (page - 1) * per,
+      },
+      this.assets,
+    );
     return { embed: { color: 0x5865f2, image: { url: 'attachment://ladder.png' } }, files: [{ name: 'ladder.png', data: png }] };
   }
 
@@ -423,15 +488,22 @@ export class Service {
       g.me.win ? s.w++ : s.l++;
       pairs.set(k, s);
     }
-    const best = [...pairs].filter(([, s]) => s.w + s.l >= 2)
-      .sort((a, b) => b[1].w / (b[1].w + b[1].l) - a[1].w / (a[1].w + a[1].l) || b[1].w + b[1].l - (a[1].w + a[1].l)).slice(0, 5);
-    const recent = games.slice(0, 10).reverse().map((g) => (g.me.win ? '🟩' : '🟥')).join('');
+    const best = [...pairs]
+      .filter(([, s]) => s.w + s.l >= 2)
+      .sort((a, b) => b[1].w / (b[1].w + b[1].l) - a[1].w / (a[1].w + a[1].l) || b[1].w + b[1].l - (a[1].w + a[1].l))
+      .slice(0, 5);
+    const recent = games
+      .slice(0, 10)
+      .reverse()
+      .map((g) => (g.me.win ? '🟩' : '🟥'))
+      .join('');
     const last = games[0]!.m.info.gameEndTimestamp ?? games[0]!.m.info.gameStartTimestamp;
     return {
       embed: {
         title: `🤝 ${myName} & ${theirName}`,
         color: wins / games.length >= 0.5 ? 0x3fb950 : 0xf85149,
-        description: `**${wins}W ${games.length - wins}L** together · ${Math.round((wins / games.length) * 100)}% in ${games.length} game${games.length === 1 ? '' : 's'}\n` +
+        description:
+          `**${wins}W ${games.length - wins}L** together · ${Math.round((wins / games.length) * 100)}% in ${games.length} game${games.length === 1 ? '' : 's'}\n` +
           `${[...byQueue].map(([q, n]) => `${q} ${n}`).join(' · ')} · last <t:${Math.floor(last / 1000)}:R>`,
         fields: [
           { name: 'Recent', value: recent, inline: false },
@@ -451,25 +523,54 @@ export class Service {
     const laneW = lane.filter((g) => g.me.win).length;
     const avg = (f: (g: (typeof games)[number]) => number) => games.reduce((s, g) => s + f(g), 0) / games.length;
     const kda = (k: number, d: number, a: number) => `${k.toFixed(1)} / ${d.toFixed(1)} / ${a.toFixed(1)}`;
-    const recent = games.slice(0, 10).reverse().map((g) => (g.me.win ? '🟩' : '🟥')).join('');
+    const recent = games
+      .slice(0, 10)
+      .reverse()
+      .map((g) => (g.me.win ? '🟩' : '🟥'))
+      .join('');
     const top = (pick: (g: (typeof games)[number]) => string) => {
       const c = new Map<string, number>();
       for (const g of games) c.set(pick(g), (c.get(pick(g)) ?? 0) + 1);
-      return [...c].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, k]) => `${n} ${k}×`).join(', ');
+      return [...c]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([n, k]) => `${n} ${k}×`)
+        .join(', ');
     };
     const lead = wins > games.length - wins ? myName : wins < games.length - wins ? theirName : null;
     return {
       embed: {
         title: `⚔️ ${myName} vs ${theirName}`,
         color: wins * 2 >= games.length ? 0x3fb950 : 0xf85149,
-        description: `**${myName} ${wins} – ${games.length - wins} ${theirName}** in ${games.length} game${games.length === 1 ? '' : 's'} against each other` +
+        description:
+          `**${myName} ${wins} – ${games.length - wins} ${theirName}** in ${games.length} game${games.length === 1 ? '' : 's'} against each other` +
           (lead ? ` · ${lead} leads` : ' · dead even') +
           (lane.length ? `\nSame lane ${lane.length}× · ${laneW}–${lane.length - laneW}` : ''),
         fields: [
-          { name: `${myName} KDA`, value: kda(avg((g) => g.me.kills), avg((g) => g.me.deaths), avg((g) => g.me.assists)), inline: true },
-          { name: `${theirName} KDA`, value: kda(avg((g) => g.them.kills), avg((g) => g.them.deaths), avg((g) => g.them.assists)), inline: true },
+          {
+            name: `${myName} KDA`,
+            value: kda(
+              avg((g) => g.me.kills),
+              avg((g) => g.me.deaths),
+              avg((g) => g.me.assists),
+            ),
+            inline: true,
+          },
+          {
+            name: `${theirName} KDA`,
+            value: kda(
+              avg((g) => g.them.kills),
+              avg((g) => g.them.deaths),
+              avg((g) => g.them.assists),
+            ),
+            inline: true,
+          },
           { name: 'Recent (your side)', value: recent, inline: false },
-          { name: 'Most played against each other', value: `${myName}: ${top((g) => g.me.championName)}\n${theirName}: ${top((g) => g.them.championName)}`, inline: false },
+          {
+            name: 'Most played against each other',
+            value: `${myName}: ${top((g) => g.me.championName)}\n${theirName}: ${top((g) => g.them.championName)}`,
+            inline: false,
+          },
         ],
         footer: { text: 'From games Zeke has seen (tracked accounts, /recent, /scout …) · all linked accounts count' },
       },
@@ -497,20 +598,30 @@ export class Service {
     const cached = this.repo.rankCache(puuids, queueType, fresh);
     for (const p of new Set(puuids)) {
       const s = this.repo.getPlayer(p) ? this.repo.getSnapshot(p, queueType) : undefined;
-      if (s && s.taken_at >= fresh) { out.set(p, s.tier === 'UNRANKED' ? null : { tier: s.tier, division: s.division, lp: s.lp } as Rank); continue; }
+      if (s && s.taken_at >= fresh) {
+        out.set(p, s.tier === 'UNRANKED' ? null : ({ tier: s.tier, division: s.division, lp: s.lp } as Rank));
+        continue;
+      }
       const c = cached.get(p);
-      if (c) { out.set(p, c.tier === 'UNRANKED' ? null : c as Rank); continue; }
+      if (c) {
+        out.set(p, c.tier === 'UNRANKED' ? null : (c as Rank));
+        continue;
+      }
       todo.push(p);
     }
     const batch = todo.slice(0, maxLookups);
-    await Promise.all(batch.map(async (p) => {
-      try {
-        const es = await this.riot.getLeagueEntries(platform, p);
-        this.cacheEntries(p, es);
-        const e = es.find((x) => x.queueType === queueType);
-        out.set(p, e ? { tier: e.tier, division: e.rank, lp: e.leaguePoints } as Rank : null);
-      } catch { /* leave it out */ }
-    }));
+    await Promise.all(
+      batch.map(async (p) => {
+        try {
+          const es = await this.riot.getLeagueEntries(platform, p);
+          this.cacheEntries(p, es);
+          const e = es.find((x) => x.queueType === queueType);
+          out.set(p, e ? ({ tier: e.tier, division: e.rank, lp: e.leaguePoints } as Rank) : null);
+        } catch {
+          /* leave it out */
+        }
+      }),
+    );
     return { ranks: out, looked: batch.length };
   }
 
@@ -523,35 +634,48 @@ export class Service {
     const n = Math.min(MMR_MAX_GAMES, Math.max(3, games));
     const qt = q === FLEX ? 'RANKED_FLEX_SR' : isFivesQueue(q) ? 'RANKED_PREMADE_5x5' : 'RANKED_SOLO_5x5';
     const label = QUEUE_LABEL[q] ?? 'Ranked';
-    const ms = this.repo.cachedMatchesWith(player.puuid)
+    const ms = this.repo
+      .cachedMatchesWith(player.puuid)
       .filter((m) => m.info.queueId === q && m.info.gameDuration > 300)
       .sort((a, b) => (b.info.gameEndTimestamp ?? 0) - (a.info.gameEndTimestamp ?? 0))
       .slice(0, n);
     if (!ms.length) throw new UserError(`No ${label} games of **${player.game_name}** stored yet. Play a few (or run \`/recent\`) first.`);
     const rows = ms.map((m) => {
       const me = m.info.participants.find((x) => x.puuid === player.puuid)!;
-      return { m, me, enemies: m.info.participants.filter((x) => x.teamId !== me.teamId), allies: m.info.participants.filter((x) => x.teamId === me.teamId && x.puuid !== me.puuid) };
+      return {
+        m,
+        me,
+        enemies: m.info.participants.filter((x) => x.teamId !== me.teamId),
+        allies: m.info.participants.filter((x) => x.teamId === me.teamId && x.puuid !== me.puuid),
+      };
     });
     const all = rows.flatMap((r) => [...r.enemies, ...r.allies].map((x) => x.puuid)).filter(Boolean);
     const { ranks } = await this.ranksFor(player.platform, all, qt, MMR_MAX_LOOKUPS);
-    const value = (puuid: string) => { const r = ranks.get(puuid); return r ? absoluteLp(r) : null; };
-    const avgOf = (ps: ParticipantDto[]) => { const v = ps.map((x) => value(x.puuid)).filter((x): x is number => x !== null); return { avg: v.length ? v.reduce((s, x) => s + x, 0) / v.length : null, n: v.length }; };
+    const value = (puuid: string) => {
+      const r = ranks.get(puuid);
+      return r ? absoluteLp(r) : null;
+    };
+    const avgOf = (ps: ParticipantDto[]) => {
+      const v = ps.map((x) => value(x.puuid)).filter((x): x is number => x !== null);
+      return { avg: v.length ? v.reduce((s, x) => s + x, 0) / v.length : null, n: v.length };
+    };
     const enemy = avgOf(rows.flatMap((r) => r.enemies));
     const ally = avgOf(rows.flatMap((r) => r.allies));
     if (enemy.avg === null) throw new UserError(`Couldn't get ranks for the people in those games yet. Try again in a minute.`);
     const mineSnap = this.repo.getSnapshot(player.puuid, qt);
-    const mine = mineSnap && mineSnap.tier !== 'UNRANKED' ? { tier: mineSnap.tier, division: mineSnap.division, lp: mineSnap.lp } as Rank : null;
+    const mine = mineSnap && mineSnap.tier !== 'UNRANKED' ? ({ tier: mineSnap.tier, division: mineSnap.division, lp: mineSnap.lp } as Rank) : null;
     const fmtAbs = (v: number) => formatRank(rankAtAbs(Math.round(v)));
     const lobby = (enemy.avg + (ally.avg ?? enemy.avg)) / 2;
     let verdict = '';
     if (mine) {
       const diff = lobby - absoluteLp(mine);
       const divs = Math.abs(diff) / 100;
-      verdict = Math.abs(diff) < 50
-        ? 'Your lobbies are right around your rank: your MMR looks about where your rank is.'
-        : diff > 0
-          ? `Your lobbies are **~${divs.toFixed(1)} division${divs >= 1.5 ? 's' : ''} above** your rank: your MMR is probably higher than your rank (bigger LP gains, smaller losses).`
-          : `Your lobbies are **~${divs.toFixed(1)} division${divs >= 1.5 ? 's' : ''} below** your rank: your MMR is probably lower than your rank (smaller LP gains, bigger losses).`;
+      verdict =
+        Math.abs(diff) < 50
+          ? 'Your lobbies are right around your rank: your MMR looks about where your rank is.'
+          : diff > 0
+            ? `Your lobbies are **~${divs.toFixed(1)} division${divs >= 1.5 ? 's' : ''} above** your rank: your MMR is probably higher than your rank (bigger LP gains, smaller losses).`
+            : `Your lobbies are **~${divs.toFixed(1)} division${divs >= 1.5 ? 's' : ''} below** your rank: your MMR is probably lower than your rank (smaller LP gains, bigger losses).`;
     }
     const total = rows.reduce((s, r) => s + r.enemies.length + r.allies.length, 0);
     const known = enemy.n + ally.n;
@@ -568,7 +692,9 @@ export class Service {
           ally.avg !== null ? `Average teammate: **≈ ${fmtAbs(ally.avg)}**` : '',
           `Your rank: **${formatRank(mine)}**`,
           verdict ? `\n${verdict}` : '',
-        ].filter(Boolean).join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
         fields: [{ name: `Last ${rows.length} game${rows.length === 1 ? '' : 's'}`, value: lines.join('\n'), inline: false }],
         footer: { text: `Current ranks of ${known} of ${total} players (unranked left out) · Riot doesn't show MMR, this is an estimate` },
       },
@@ -594,18 +720,26 @@ export class Service {
 
   private async rolesImpl(player: PlayerRow, queueId: number | undefined): Promise<Reply> {
     const q = queueId === undefined ? undefined : await this.resolveQueue(queueId, player);
-    const ids = await this.riot.getMatchIds(player.platform, player.puuid, q === undefined ? { count: ROLES_SAMPLE, type: 'ranked' } : { count: ROLES_SAMPLE, queue: q });
+    const ids = await this.riot.getMatchIds(
+      player.platform,
+      player.puuid,
+      q === undefined ? { count: ROLES_SAMPLE, type: 'ranked' } : { count: ROLES_SAMPLE, queue: q },
+    );
     // cached games are free; at most ROLES_NEW_MAX downloads so a cold /roles stays cheap
     let fetched = 0;
-    const matches = (await Promise.all(ids.map(async (id) => {
-      const cached = this.repo.getCachedMatch(id);
-      if (cached) return cached;
-      if (fetched >= ROLES_NEW_MAX) return null;
-      fetched++;
-      const m = await this.riot.getMatch(player.platform, id).catch(() => null);
-      if (m) this.repo.cacheMatch(m);
-      return m;
-    }))).filter((m): m is MatchDto => !!m);
+    const matches = (
+      await Promise.all(
+        ids.map(async (id) => {
+          const cached = this.repo.getCachedMatch(id);
+          if (cached) return cached;
+          if (fetched >= ROLES_NEW_MAX) return null;
+          fetched++;
+          const m = await this.riot.getMatch(player.platform, id).catch(() => null);
+          if (m) this.repo.cacheMatch(m);
+          return m;
+        }),
+      )
+    ).filter((m): m is MatchDto => !!m);
     if (fetched) this.log(`roles: fetched ${fetched} matches for ${player.game_name}#${player.tag_line}`);
     const mine = matches
       .map((m) => ({ m, me: m.info.participants.find((x) => x.puuid === player.puuid) }))
@@ -625,8 +759,12 @@ export class Service {
         champs.set(x.me.championId, c);
       }
       return {
-        role, games: gs.length, wins: gs.filter((x) => x.me.win).length,
-        k: avg((x) => x.me.kills), d: avg((x) => x.me.deaths), a: avg((x) => x.me.assists),
+        role,
+        games: gs.length,
+        wins: gs.filter((x) => x.me.win).length,
+        k: avg((x) => x.me.kills),
+        d: avg((x) => x.me.deaths),
+        a: avg((x) => x.me.assists),
         csPerMin: avg((x) => (x.me.totalMinionsKilled + x.me.neutralMinionsKilled) / Math.max(1, x.m.info.gameDuration / 60)),
         kp: kps.length ? kps.reduce((s, v) => s + v, 0) / kps.length : null,
         champs: [...champs.values()].sort((a, b) => b.games - a.games || b.wins - a.wins).slice(0, 3),
@@ -635,7 +773,10 @@ export class Service {
     // best / worst: only roles with enough games to mean something
     const enough = rows.filter((r) => r.games >= Math.max(3, Math.ceil(mine.length * 0.1))).sort((a, b) => b.wins / b.games - a.wins / a.games);
     const best = enough.length >= 2 ? enough[0]!.role : null;
-    const worst = enough.length >= 2 && enough[enough.length - 1]!.wins / enough[enough.length - 1]!.games < enough[0]!.wins / enough[0]!.games ? enough[enough.length - 1]!.role : null;
+    const worst =
+      enough.length >= 2 && enough[enough.length - 1]!.wins / enough[enough.length - 1]!.games < enough[0]!.wins / enough[0]!.games
+        ? enough[enough.length - 1]!.role
+        : null;
     const version = mine[0]!.m.info.gameVersion || '99.99';
     const queueLabel = q === undefined ? 'ranked' : (QUEUE_LABEL[q] ?? 'ranked').replace(/^Ranked /, '');
     const png = await renderRoles({ player: player.game_name, tag: player.tag_line, queueLabel, sample: mine.length, version, rows, best, worst }, this.assets);
@@ -644,7 +785,9 @@ export class Service {
       embed: {
         color: 0x5865f2,
         image: { url: 'attachment://roles.png' },
-        footer: { text: `Mostly ${roleName(top.role)} (${Math.round((top.games / mine.length) * 100)}%)${fetched >= ROLES_NEW_MAX ? ' · some older games not loaded yet' : ''}` },
+        footer: {
+          text: `Mostly ${roleName(top.role)} (${Math.round((top.games / mine.length) * 100)}%)${fetched >= ROLES_NEW_MAX ? ' · some older games not loaded yet' : ''}`,
+        },
       },
       files: [{ name: 'roles.png', data: png }],
     };
@@ -662,23 +805,28 @@ export class Service {
     const q = await this.resolveQueue(queueId, player);
     const ids = await this.riot.getMatchIds(player.platform, player.puuid, { count: ANALYZE_SAMPLE, queue: q });
     let fetched = 0;
-    const matches = (await Promise.all(ids.map(async (id) => {
-      const cached = this.repo.getCachedMatch(id);
-      if (cached) return cached;
-      const m = await this.riot.getMatch(player.platform, id).catch(() => null);
-      if (m) {
-        this.repo.cacheMatch(m);
-        fetched++;
-      }
-      return m;
-    }))).filter((m): m is MatchDto => !!m);
+    const matches = (
+      await Promise.all(
+        ids.map(async (id) => {
+          const cached = this.repo.getCachedMatch(id);
+          if (cached) return cached;
+          const m = await this.riot.getMatch(player.platform, id).catch(() => null);
+          if (m) {
+            this.repo.cacheMatch(m);
+            fetched++;
+          }
+          return m;
+        }),
+      )
+    ).filter((m): m is MatchDto => !!m);
     if (fetched) this.log(`analyze: fetched ${fetched} matches for ${player.game_name}#${player.tag_line}`);
     const games = matches
       .map((m) => ({ m, me: m.info.participants.find((x) => x.puuid === player.puuid) }))
       .filter((x): x is { m: MatchDto; me: ParticipantDto } => !!x.me && !x.me.gameEndedInEarlySurrender && x.m.info.gameDuration > 300)
       .sort((a, b) => b.m.info.gameStartTimestamp - a.m.info.gameStartTimestamp);
     const name = `${player.game_name}#${player.tag_line}`;
-    if (games.length < 5) throw new UserError(`**${name}** has only ${games.length} recent ${queueName(q)} game${games.length === 1 ? '' : 's'}; play a few more for an analysis.`);
+    if (games.length < 5)
+      throw new UserError(`**${name}** has only ${games.length} recent ${queueName(q)} game${games.length === 1 ? '' : 's'}; play a few more for an analysis.`);
 
     const sd = this.assets ? await this.assets.staticData(games[0]!.m.info.gameVersion).catch(() => null) : null;
     const known = new Set<string>(['Assassin', 'Fighter', 'Mage', 'Marksman', 'Support', 'Tank']);
@@ -697,7 +845,7 @@ export class Service {
         notes = await this.coach.notes({ player: name, queue: queueName(q), analysis, games: games.map((g) => gameLine(g, classOf)) });
         if (notes) this.coachBudget.store(key, notes);
         else notesNote = 'AI notes unavailable right now';
-      } else if (!notes) notesNote = 'AI notes are at today\'s limit';
+      } else if (!notes) notesNote = "AI notes are at today's limit";
       if (notes) notesNote ??= 'notes by Claude, from the stats above';
     }
 
@@ -714,18 +862,26 @@ export class Service {
 
   private async champImpl(player: PlayerRow, championInput: string | undefined, queueId: number | undefined): Promise<Reply> {
     const q = queueId === undefined ? undefined : await this.resolveQueue(queueId, player);
-    const ids = await this.riot.getMatchIds(player.platform, player.puuid, q === undefined ? { count: CHAMP_SAMPLE, type: 'ranked' } : { count: CHAMP_SAMPLE, queue: q });
+    const ids = await this.riot.getMatchIds(
+      player.platform,
+      player.puuid,
+      q === undefined ? { count: CHAMP_SAMPLE, type: 'ranked' } : { count: CHAMP_SAMPLE, queue: q },
+    );
     let fetched = 0;
-    const matches = (await Promise.all(ids.map(async (id) => {
-      const cached = this.repo.getCachedMatch(id);
-      if (cached) return cached;
-      const m = await this.riot.getMatch(player.platform, id).catch(() => null);
-      if (m) {
-        this.repo.cacheMatch(m);
-        fetched++;
-      }
-      return m;
-    }))).filter((m): m is MatchDto => !!m);
+    const matches = (
+      await Promise.all(
+        ids.map(async (id) => {
+          const cached = this.repo.getCachedMatch(id);
+          if (cached) return cached;
+          const m = await this.riot.getMatch(player.platform, id).catch(() => null);
+          if (m) {
+            this.repo.cacheMatch(m);
+            fetched++;
+          }
+          return m;
+        }),
+      )
+    ).filter((m): m is MatchDto => !!m);
     if (fetched) this.log(`champ: fetched ${fetched} matches for ${player.game_name}#${player.tag_line}`);
 
     const mine = matches
@@ -736,7 +892,11 @@ export class Service {
     const sd = this.assets ? await this.assets.staticData('').catch(() => null) : null;
     let championId: number;
     if (championInput?.trim()) {
-      const found = findChampion(championInput, sd, mine.map((x) => ({ id: x.me.championId, name: x.me.championName })));
+      const found = findChampion(
+        championInput,
+        sd,
+        mine.map((x) => ({ id: x.me.championId, name: x.me.championName })),
+      );
       if (!found) throw new UserError(`I don't know a champion called **${championInput}**.`);
       championId = found;
     } else {
@@ -758,24 +918,38 @@ export class Service {
       const pm = this.repo.getPlayerMatch(x.m.metadata.matchId, player.puuid);
       const cs = x.me.totalMinionsKilled + x.me.neutralMinionsKilled;
       return {
-        win: x.me.win, kills: x.me.kills, deaths: x.me.deaths, assists: x.me.assists,
-        cs, csPerMin: cs / mins(x), damage: x.me.totalDamageDealtToChampions, role: x.me.teamPosition,
+        win: x.me.win,
+        kills: x.me.kills,
+        deaths: x.me.deaths,
+        assists: x.me.assists,
+        cs,
+        csPerMin: cs / mins(x),
+        damage: x.me.totalDamageDealtToChampions,
+        role: x.me.teamPosition,
         endedAt: x.m.info.gameEndTimestamp ?? x.m.info.gameStartTimestamp + x.m.info.gameDuration * 1000,
         queue: queueName(x.m.info.queueId),
         lpDelta: pm?.status === 'done' ? pm.lp_delta : null,
       };
     });
-    const k = avg((x) => x.me.kills), d = avg((x) => x.me.deaths), a = avg((x) => x.me.assists);
+    const k = avg((x) => x.me.kills),
+      d = avg((x) => x.me.deaths),
+      a = avg((x) => x.me.assists);
     const lpGames = games.filter((g) => g.lpDelta !== null);
     const roles = new Map<string, number>();
     for (const x of on) if (x.me.teamPosition) roles.set(x.me.teamPosition, (roles.get(x.me.teamPosition) ?? 0) + 1);
     const card: ChampCard = {
-      player: player.game_name, tag: player.tag_line,
-      championId, championKey: info?.id ?? champName.replace(/[^A-Za-z]/g, ''), championName: champName,
+      player: player.game_name,
+      tag: player.tag_line,
+      championId,
+      championKey: info?.id ?? champName.replace(/[^A-Za-z]/g, ''),
+      championName: champName,
       sampleSize: mine.length,
       games,
       totals: {
-        kda: d ? (k + a) / d : k + a, k, d, a,
+        kda: d ? (k + a) / d : k + a,
+        k,
+        d,
+        a,
         csPerMin: avg((x) => (x.me.totalMinionsKilled + x.me.neutralMinionsKilled) / mins(x)),
         dmgPerMin: avg((x) => x.me.totalDamageDealtToChampions / mins(x)),
         kp: kps.length ? kps.reduce((s, v) => s + v, 0) / kps.length : null,
@@ -784,11 +958,19 @@ export class Service {
         lpGames: lpGames.length,
       },
       mainRole: [...roles].sort((x, y) => y[1] - x[1])[0]?.[0] ?? null,
-      multikills: { penta: on.reduce((s, x) => s + x.me.pentaKills, 0), quadra: on.reduce((s, x) => s + x.me.quadraKills, 0), triple: on.reduce((s, x) => s + x.me.tripleKills, 0) },
+      multikills: {
+        penta: on.reduce((s, x) => s + x.me.pentaKills, 0),
+        quadra: on.reduce((s, x) => s + x.me.quadraKills, 0),
+        triple: on.reduce((s, x) => s + x.me.tripleKills, 0),
+      },
     };
     const png = await renderChamp(card, this.assets, sd, this.now());
     return {
-      embed: { color: 0x5865f2, image: { url: 'attachment://champ.png' }, ...(fetched >= 10 ? { footer: { text: `Fetched ${fetched} games from Riot for this; next time it's instant.` } } : {}) },
+      embed: {
+        color: 0x5865f2,
+        image: { url: 'attachment://champ.png' },
+        ...(fetched >= 10 ? { footer: { text: `Fetched ${fetched} games from Riot for this; next time it's instant.` } } : {}),
+      },
       files: [{ name: 'champ.png', data: png }],
       components: [linkButtonRow(profileLinks(player.platform, player.game_name, player.tag_line))],
     };
@@ -921,14 +1103,49 @@ export class Service {
       return c.length ? c.reduce((a, b) => (score(b) > score(a) ? b : a)) : null;
     };
     const lines: string[] = [];
-    const award = (label: string, g: G | null, text: (g: G) => string) => { if (g) lines.push(`${label} ${who(g)} · ${text(g)}`); };
-    award('🗡️ **Most kills**', pick((g) => g.me.kills, (g) => g.me.kills > 0), (g) => `${g.me.kills} kills`);
+    const award = (label: string, g: G | null, text: (g: G) => string) => {
+      if (g) lines.push(`${label} ${who(g)} · ${text(g)}`);
+    };
+    award(
+      '🗡️ **Most kills**',
+      pick(
+        (g) => g.me.kills,
+        (g) => g.me.kills > 0,
+      ),
+      (g) => `${g.me.kills} kills`,
+    );
     award('🎯 **Best KDA**', pick(kda), (g) => `${g.me.kills}/${g.me.deaths}/${g.me.assists}`);
-    award('💀 **Most deaths**', pick((g) => g.me.deaths, (g) => g.me.deaths > 0), (g) => `${g.me.deaths} deaths`);
-    award('💥 **Most damage**', pick((g) => g.me.totalDamageDealtToChampions), (g) => `${g.me.totalDamageDealtToChampions.toLocaleString('en-US')} to champions`);
-    award('🌾 **Best farmer**', pick((g) => cs(g) / mins(g), (g) => g.me.teamPosition !== 'UTILITY'), (g) => `${(cs(g) / mins(g)).toFixed(1)} CS/min`);
-    award('👁️ **Most vision**', pick((g) => g.me.visionScore), (g) => `${g.me.visionScore} vision score`);
-    award('⏱️ **Longest game**', pick((g) => g.m.info.gameDuration), (g) => `${Math.floor(g.m.info.gameDuration / 60)}:${String(g.m.info.gameDuration % 60).padStart(2, '0')}`);
+    award(
+      '💀 **Most deaths**',
+      pick(
+        (g) => g.me.deaths,
+        (g) => g.me.deaths > 0,
+      ),
+      (g) => `${g.me.deaths} deaths`,
+    );
+    award(
+      '💥 **Most damage**',
+      pick((g) => g.me.totalDamageDealtToChampions),
+      (g) => `${g.me.totalDamageDealtToChampions.toLocaleString('en-US')} to champions`,
+    );
+    award(
+      '🌾 **Best farmer**',
+      pick(
+        (g) => cs(g) / mins(g),
+        (g) => g.me.teamPosition !== 'UTILITY',
+      ),
+      (g) => `${(cs(g) / mins(g)).toFixed(1)} CS/min`,
+    );
+    award(
+      '👁️ **Most vision**',
+      pick((g) => g.me.visionScore),
+      (g) => `${g.me.visionScore} vision score`,
+    );
+    award(
+      '⏱️ **Longest game**',
+      pick((g) => g.m.info.gameDuration),
+      (g) => `${Math.floor(g.m.info.gameDuration / 60)}:${String(g.m.info.gameDuration % 60).padStart(2, '0')}`,
+    );
     const pentas = gs.filter((g) => g.me.pentaKills > 0);
     if (pentas.length) lines.push(`🏆 **PENTAKILL** ${pentas.map(who).join(', ')}`);
 
@@ -957,7 +1174,10 @@ export class Service {
     const order = ['RANKED_SOLO_5x5', 'RANKED_FLEX_SR', 'RANKED_PREMADE_5x5'];
     const label: Record<string, string> = { RANKED_SOLO_5x5: 'Solo', RANKED_FLEX_SR: 'Flex', RANKED_PREMADE_5x5: '5s' };
     return this.repo.linkedPlayers(discordUserId).map((p, i) => {
-      const snaps = this.repo.getSnapshots(p.puuid).filter((s) => order.includes(s.queue_type)).sort((a, b) => order.indexOf(a.queue_type) - order.indexOf(b.queue_type));
+      const snaps = this.repo
+        .getSnapshots(p.puuid)
+        .filter((s) => order.includes(s.queue_type))
+        .sort((a, b) => order.indexOf(a.queue_type) - order.indexOf(b.queue_type));
       const s = snaps[0];
       // main is listed first (or the oldest, if none is flagged)
       return { player: p, isMain: i === 0, rank: s ? `${formatRank(s)} ${label[s.queue_type]}` : null };
@@ -1002,11 +1222,20 @@ export class Service {
    */
   findKnown(query: string, ctx: { callerId?: string; guildId?: string | null; region?: string } = {}): PlayerRow {
     const q = cleanRiotText(query).trim();
-    const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\p{L}\p{N}]/gu, '');
     const nq = norm(q);
     let re: RegExp | null = null;
     if (/[\^$*+?()[\]{}|\\.]/.test(q)) {
-      try { re = new RegExp(q, 'i'); } catch { re = null; }
+      try {
+        re = new RegExp(q, 'i');
+      } catch {
+        re = null;
+      }
     }
     if (!nq && !re) throw new UserError('Give a Riot ID (`Name#TAG`) or part of a known name.');
     const platform = ctx.region ? parsePlatform(ctx.region) : null;
@@ -1017,12 +1246,18 @@ export class Service {
     for (const p of this.repo.activePlayers()) {
       if (platform && p.platform !== platform) continue;
       const name = norm(p.game_name);
-      const score = name === nq ? 100
-        : nq && name.startsWith(nq) ? 80
-        : nq && p.game_name.split(/\s+/).some((w) => norm(w).startsWith(nq)) ? 70
-        : nq && name.includes(nq) ? 50
-        : re && re.test(`${p.game_name}#${p.tag_line}`) ? 40
-        : 0;
+      const score =
+        name === nq
+          ? 100
+          : nq && name.startsWith(nq)
+            ? 80
+            : nq && p.game_name.split(/\s+/).some((w) => norm(w).startsWith(nq))
+              ? 70
+              : nq && name.includes(nq)
+                ? 50
+                : re && re.test(`${p.game_name}#${p.tag_line}`)
+                  ? 40
+                  : 0;
       if (!score) continue;
       scored.push({ p, score, bonus: mine.has(p.puuid) ? 3 : here.has(p.puuid) ? 2 : linked.has(p.puuid) ? 1 : 0 });
     }
@@ -1031,12 +1266,21 @@ export class Service {
     if (!best) throw new UserError(`No known account matches **${q}**. Use the full Riot ID, e.g. \`Name#TAG EUNE\`.`);
     const tied = scored.filter((s) => s.score === best.score && s.bonus === best.bonus);
     if (tied.length > 1) {
-      throw new UserError(`**${q}** matches ${tied.length} accounts: ${tied.slice(0, 5).map((s) => `\`${s.p.game_name}#${s.p.tag_line}\``).join(', ')}${tied.length > 5 ? ' …' : ''}. Be more specific.`);
+      throw new UserError(
+        `**${q}** matches ${tied.length} accounts: ${tied
+          .slice(0, 5)
+          .map((s) => `\`${s.p.game_name}#${s.p.tag_line}\``)
+          .join(', ')}${tied.length > 5 ? ' …' : ''}. Be more specific.`,
+      );
     }
     return best.p;
   }
 
-  async lookup(riotIdInput: string, regionInput?: string, ctx: { callerId?: string; guildId?: string | null } = {}): Promise<{ player: PlayerRow; isNew: boolean }> {
+  async lookup(
+    riotIdInput: string,
+    regionInput?: string,
+    ctx: { callerId?: string; guildId?: string | null } = {},
+  ): Promise<{ player: PlayerRow; isNew: boolean }> {
     if (!cleanRiotText(riotIdInput).includes('#')) return { player: this.findKnown(riotIdInput, { ...ctx, region: regionInput }), isNew: false };
     let id;
     try {
@@ -1124,7 +1368,9 @@ export class Service {
     }
     const report = await this.scouting(() => scoutTeam(this.repo, this.riot, target, { log: this.log }));
     if (report.sample < 3) {
-      throw new UserError(`**${target.name}#${target.tag}** has only ${report.sample} Flex/Ranked 5s game${report.sample === 1 ? '' : 's'} on ${PLATFORM_LABEL[plat]}, not enough to plan bans. Wrong region?`);
+      throw new UserError(
+        `**${target.name}#${target.tag}** has only ${report.sample} Flex/Ranked 5s game${report.sample === 1 ? '' : 's'} on ${PLATFORM_LABEL[plat]}, not enough to plan bans. Wrong region?`,
+      );
     }
     const png = await renderBanPlan(report, this.assets);
     const bans = report.priorityBans.map((b) => b.championName).join(', ');
@@ -1134,20 +1380,29 @@ export class Service {
     };
   }
 
-  private apexCache = new Map<string, { at: number; ranking: Map<string, number>; total: number; cutoffs: { GRANDMASTER: number | null; CHALLENGER: number | null } }>();
+  private apexCache = new Map<
+    string,
+    { at: number; ranking: Map<string, number>; total: number; cutoffs: { GRANDMASTER: number | null; CHALLENGER: number | null } }
+  >();
 
   /** Position on the Master+ ladder (all apex players sorted by LP), cached 30 min per platform+queue. */
   private async apexPosition(platform: Platform, queue: string, puuid: string): Promise<{ pos: number; total: number } | null> {
     const key = `${platform}:${queue}`;
     let c = this.apexCache.get(key);
     if (!c || this.now() - c.at > 30 * 60_000) {
-      const lists = await Promise.all((['challenger', 'grandmaster', 'master'] as const).map((t) => this.riot.getApexLeague(platform, t, queue).catch(() => null)));
+      const lists = await Promise.all(
+        (['challenger', 'grandmaster', 'master'] as const).map((t) => this.riot.getApexLeague(platform, t, queue).catch(() => null)),
+      );
       const all = lists.flatMap((l) => l?.entries ?? []).sort((a, b) => b.leaguePoints - a.leaguePoints);
       // tier cutoffs from the whole Master+ ladder and the region's spots (null if a list didn't load)
       const slots = apexSlots(platform, queue);
-      const cutoffs = slots && lists.every(Boolean)
-        ? apexCutoffs(all.map((e) => e.leaguePoints), slots)
-        : { GRANDMASTER: null, CHALLENGER: null };
+      const cutoffs =
+        slots && lists.every(Boolean)
+          ? apexCutoffs(
+              all.map((e) => e.leaguePoints),
+              slots,
+            )
+          : { GRANDMASTER: null, CHALLENGER: null };
       c = { at: this.now(), ranking: new Map(all.map((e, i) => [e.puuid, i + 1])), total: all.length, cutoffs };
       this.apexCache.set(key, c);
     }
@@ -1178,9 +1433,11 @@ export class Service {
       const rank = { tier: e.tier, division: e.rank, lp: e.leaguePoints };
       // "~3 wins to Diamond IV": average LP per win over the last recorded wins in this queue
       const qid = queueType === 'RANKED_FLEX_SR' ? FLEX : queueType === 'RANKED_SOLO_5x5' ? SOLO : await this.resolveQueue(FIVES);
-      const gains = this.repo.lpHistory(player.puuid, qid, 30)
+      const gains = this.repo
+        .lpHistory(player.puuid, qid, 30)
         .filter((r) => r.win && !r.remake && typeof r.lp_delta === 'number' && r.lp_delta > 0 && (r.note === null || r.note === 'exact'))
-        .slice(-15).map((r) => r.lp_delta!);
+        .slice(-15)
+        .map((r) => r.lp_delta!);
       let ladderPos: string | null = null;
       let apexNext: string | null = null;
       if (isApex(e.tier)) {
@@ -1191,14 +1448,15 @@ export class Service {
         const ta = cut ? winsToApex(rank, cut, gains) : null;
         if (ta) {
           const next = ta.next === 'GRANDMASTER' ? 'GM' : 'Challenger';
-          const text = ta.wins === 0
-            ? `past the ${next} cutoff (${ta.cutoff.toLocaleString('en-US')} LP)`
-            : `~${ta.wins} win${ta.wins === 1 ? '' : 's'} to ${next} (${ta.cutoff.toLocaleString('en-US')} LP)`;
+          const text =
+            ta.wins === 0
+              ? `past the ${next} cutoff (${ta.cutoff.toLocaleString('en-US')} LP)`
+              : `~${ta.wins} win${ta.wins === 1 ? '' : 's'} to ${next} (${ta.cutoff.toLocaleString('en-US')} LP)`;
           apexNext = text;
         }
       }
       const tn = winsToNext(rank, gains);
-      const toNext = apexNext ?? (tn ? `~${tn.wins} win${tn.wins === 1 ? "" : "s"} to ${formatTierDiv({ ...tn.next, lp: 0 })}` : null);
+      const toNext = apexNext ?? (tn ? `~${tn.wins} win${tn.wins === 1 ? '' : 's'} to ${formatTierDiv({ ...tn.next, lp: 0 })}` : null);
       return { label, rank, wins: e.wins, losses: e.losses, ladderPos, hotStreak: e.hotStreak, toNext };
     };
     const queues = await Promise.all([card('RANKED_SOLO_5x5', 'Solo/Duo'), card('RANKED_FLEX_SR', 'Flex'), card('RANKED_PREMADE_5x5', 'Ranked 5s')]);
@@ -1206,14 +1464,20 @@ export class Service {
     const latest = this.repo.latestDoneMatches(player.puuid, 1)[0];
     const version = (latest && this.repo.getCachedMatch(latest.match_id)?.info.gameVersion) || '99.99';
     const data: ProfileData = {
-      name: player.game_name, tag: player.tag_line, region: PLATFORM_LABEL[player.platform],
-      level: summoner?.summonerLevel ?? null, iconId: summoner?.profileIconId ?? null,
+      name: player.game_name,
+      tag: player.tag_line,
+      region: PLATFORM_LABEL[player.platform],
+      level: summoner?.summonerLevel ?? null,
+      iconId: summoner?.profileIconId ?? null,
       queues,
-      champs: [...(mastery ?? [])].sort((a, b) => b.championPoints - a.championPoints).slice(0, 5)
+      champs: [...(mastery ?? [])]
+        .sort((a, b) => b.championPoints - a.championPoints)
+        .slice(0, 5)
         .map((m) => ({ championId: m.championId, points: m.championPoints, level: m.championLevel })),
       masteryScore: mastery ? mastery.reduce((n, m) => n + m.championLevel, 0) : null,
       championsPlayed: mastery ? mastery.filter((m) => m.championPoints > 0).length : null,
-      recent, version,
+      recent,
+      version,
     };
     const png = await renderProfile(data, this.assets);
     return {
@@ -1265,7 +1529,10 @@ export class Service {
     } catch (e) {
       if (!isStalePuuidError(e)) throw e;
       const re = await this.tracker.rekey(player);
-      if (!re) throw new UserError(`Couldn't refresh **${player.game_name}#${player.tag_line}** after an API key change (renamed?). Look them up again with their current Riot ID.`);
+      if (!re)
+        throw new UserError(
+          `Couldn't refresh **${player.game_name}#${player.tag_line}** after an API key change (renamed?). Look them up again with their current Riot ID.`,
+        );
       return fn(re);
     }
   }
@@ -1284,26 +1551,31 @@ export class Service {
    */
   async recentAcross(players: PlayerRow[], queueId?: number): Promise<Reply> {
     if (players.length === 1) return this.recent(players[0]!, queueId);
-    const latest = await Promise.all(players.map((pl) =>
-      this.fresh(pl, async (p) => {
-        const q = queueId === undefined ? undefined : await this.resolveQueue(queueId, p);
-        const [id] = await this.riot.getMatchIds(p.platform, p.puuid, q === undefined ? { count: 1, type: 'ranked' } : { count: 1, queue: q });
-        if (!id) return null;
-        const m = this.repo.getCachedMatch(id) ?? (await this.riot.getMatch(p.platform, id));
-        if (!m) return null;
-        this.repo.cacheMatch(m);
-        return { player: p, q, id, end: m.info.gameEndTimestamp ?? m.info.gameStartTimestamp + m.info.gameDuration * 1000 };
-      }).catch((e) => {
-        if (!(e instanceof UserError)) this.log(`recent: ${pl.game_name}#${pl.tag_line} failed: ${(e as Error).message}`);
-        return null;
-      })));
+    const latest = await Promise.all(
+      players.map((pl) =>
+        this.fresh(pl, async (p) => {
+          const q = queueId === undefined ? undefined : await this.resolveQueue(queueId, p);
+          const [id] = await this.riot.getMatchIds(p.platform, p.puuid, q === undefined ? { count: 1, type: 'ranked' } : { count: 1, queue: q });
+          if (!id) return null;
+          const m = this.repo.getCachedMatch(id) ?? (await this.riot.getMatch(p.platform, id));
+          if (!m) return null;
+          this.repo.cacheMatch(m);
+          return { player: p, q, id, end: m.info.gameEndTimestamp ?? m.info.gameStartTimestamp + m.info.gameDuration * 1000 };
+        }).catch((e) => {
+          if (!(e instanceof UserError)) this.log(`recent: ${pl.game_name}#${pl.tag_line} failed: ${(e as Error).message}`);
+          return null;
+        }),
+      ),
+    );
     const best = latest.filter((x) => x !== null).sort((a, b) => b.end - a.end)[0];
     if (!best) throw new UserError(`No ${queueId === undefined ? 'ranked' : queueName(queueId)} games found on any linked account.`);
     return this.recentImpl(best.player, best.q, best.id);
   }
 
   private async recentImpl(player: PlayerRow, queueId: number | undefined, knownId?: string): Promise<Reply> {
-    const [id] = knownId ? [knownId] : await this.riot.getMatchIds(player.platform, player.puuid, queueId === undefined ? { count: 1, type: 'ranked' } : { count: 1, queue: queueId });
+    const [id] = knownId
+      ? [knownId]
+      : await this.riot.getMatchIds(player.platform, player.puuid, queueId === undefined ? { count: 1, type: 'ranked' } : { count: 1, queue: queueId });
     if (!id) throw new UserError(`No ${queueId === undefined ? 'ranked' : queueName(queueId)} games found for **${player.game_name}#${player.tag_line}**.`);
     const match = this.repo.getCachedMatch(id) ?? (await this.riot.getMatch(player.platform, id));
     if (!match) throw new UserError('Could not load that match from Riot, try again in a bit.');
@@ -1319,8 +1591,15 @@ export class Service {
     const remake = me.gameEndedInEarlySurrender;
 
     const r: GameResult = {
-      player, match, queueId: match.info.queueId, win: me.win, remake,
-      lpDelta: null, note: null, rankBefore: null, rankAfter: snap ? { tier: snap.tier, division: snap.division, lp: snap.lp } : null,
+      player,
+      match,
+      queueId: match.info.queueId,
+      win: me.win,
+      remake,
+      lpDelta: null,
+      note: null,
+      rankBefore: null,
+      rankAfter: snap ? { tier: snap.tier, division: snap.division, lp: snap.lp } : null,
     };
     if (pm?.status === 'done') {
       r.lpDelta = pm.lp_delta;
@@ -1382,7 +1661,7 @@ export class Service {
     const sd = this.assets ? await this.assets.staticData(r.match.info.gameVersion).catch(() => null) : null;
     const self = r.match.info.participants.find((p) => p.puuid === r.player.puuid)!;
     const display = championName(sd, self.championId, self.championName);
-    const badge = r.remake ? null : performances(r.match).get(r.player.puuid)?.badge ?? null;
+    const badge = r.remake ? null : (performances(r.match).get(r.player.puuid)?.badge ?? null);
 
     if (this.assets) {
       try {
@@ -1390,8 +1669,11 @@ export class Service {
         // not match history); game log posts only use ranks Zeke already has (bets, /live, $mmr…)
         const q = r.match.info.queueId;
         const qt = q === FLEX ? 'RANKED_FLEX_SR' : isFivesQueue(q) ? 'RANKED_PREMADE_5x5' : 'RANKED_SOLO_5x5';
-        const { ranks } = r.remake ? { ranks: undefined } : await this.ranksFor(r.player.platform, r.match.info.participants.map((p) => p.puuid).filter(Boolean), qt, rankLookups)
-          .catch(() => ({ ranks: undefined }));
+        const { ranks } = r.remake
+          ? { ranks: undefined }
+          : await this.ranksFor(r.player.platform, r.match.info.participants.map((p) => p.puuid).filter(Boolean), qt, rankLookups).catch(() => ({
+              ranks: undefined,
+            }));
         const png = await renderScoreboard(r.match, this.assets, { focus: r.player.puuid, alsoTracked, ranks });
         const embed = buildGameEmbed(r, alsoTracked, { compact: true, championDisplay: display, badge });
         embed.image = { url: 'attachment://scoreboard.png' };
@@ -1419,9 +1701,11 @@ export class Service {
       });
       if (r) return this.renderLiveReply(r.player, r.game);
     }
-    throw new UserError(players.length > 1
-      ? "None of your linked accounts is in a game right now. Try again once you're on the loading screen."
-      : `**${players[0]!.game_name}#${players[0]!.tag_line}** isn't in a game right now. Try again once they're on the loading screen.`);
+    throw new UserError(
+      players.length > 1
+        ? "None of your linked accounts is in a game right now. Try again once you're on the loading screen."
+        : `**${players[0]!.game_name}#${players[0]!.tag_line}** isn't in a game right now. Try again once they're on the loading screen.`,
+    );
   }
 
   /** /live for one account. */
@@ -1462,9 +1746,7 @@ export class Service {
    */
   async liveBuild(platform: Platform, puuid: string, viewerPuuids: string[] = []): Promise<Reply> {
     const known = this.repo.getPlayer(puuid);
-    const g = known
-      ? await this.fresh(known, (p) => this.riot.getActiveGame(p.platform, p.puuid))
-      : await this.riot.getActiveGame(platform, puuid);
+    const g = known ? await this.fresh(known, (p) => this.riot.getActiveGame(p.platform, p.puuid)) : await this.riot.getActiveGame(platform, puuid);
     if (!g) throw new UserError('That game is over (or nobody in it is in a game right now).');
     if (g.mapId !== 11) throw new UserError("Builds are only for Summoner's Rift games.");
     const me = g.participants.find((p) => p.puuid && viewerPuuids.includes(p.puuid)) ?? g.participants.find((p) => p.puuid === (known?.puuid ?? puuid));
@@ -1481,12 +1763,15 @@ export class Service {
     const roleOf = new Map<string, string | null>();
     for (const team of [100, 200]) {
       const ps = g.participants.filter((p) => p.teamId === team);
-      const roles = assignRoles(ps.map((p) => ({ championId: p.championId, spells: [p.spell1Id, p.spell2Id] })), counts);
+      const roles = assignRoles(
+        ps.map((p) => ({ championId: p.championId, spells: [p.spell1Id, p.spell2Id] })),
+        counts,
+      );
       ps.forEach((p, i) => roleOf.set(`${team}:${p.championId}`, roles[i] ?? null));
     }
     const role = roleOf.get(`${me.teamId}:${me.championId}`) ?? null;
     const enemies = g.participants.filter((p) => p.teamId !== me.teamId);
-    const opp = role ? enemies.find((p) => roleOf.get(`${p.teamId}:${p.championId}`) === role) ?? null : null;
+    const opp = role ? (enemies.find((p) => roleOf.get(`${p.teamId}:${p.championId}`) === role) ?? null) : null;
 
     const mine = champ(me.championId);
     const build = role ? await this.opgg.build(mine.name, OPGG_POSITION[role]!, opp?.championId ?? null).catch(() => null) : null;
@@ -1495,7 +1780,12 @@ export class Service {
     const who = me.riotId || (me.puuid ? this.repo.getPlayer(me.puuid)?.game_name : null) || null;
     return {
       embed: buildLiveBuildEmbed({
-        player: who, champion: mine, role, kind, build, profile,
+        player: who,
+        champion: mine,
+        role,
+        kind,
+        build,
+        profile,
         swaps: swaps(kind, profile, role === 'BOTTOM'),
         laneOpponent: opp ? champ(opp.championId) : null,
         itemName: (id) => sd.items?.get(id) ?? `Item ${id}`,
@@ -1513,10 +1803,15 @@ export class Service {
   async liveImage(player: PlayerRow, g: CurrentGameInfo, opts: { parties?: boolean } = {}): Promise<Buffer> {
     if (!this.assets) throw new UserError('Live games need images, which are turned off on this bot.');
     // Ranks for everyone (hidden players and bots have no PUUID to look up).
-    const entries = await Promise.all(g.participants.map((p) =>
-      p.puuid && !p.bot ? this.riot.getLeagueEntries(player.platform, p.puuid).catch(() => [] as LeagueEntryDto[]) : Promise.resolve([] as LeagueEntryDto[])));
+    const entries = await Promise.all(
+      g.participants.map((p) =>
+        p.puuid && !p.bot ? this.riot.getLeagueEntries(player.platform, p.puuid).catch(() => [] as LeagueEntryDto[]) : Promise.resolve([] as LeagueEntryDto[]),
+      ),
+    );
     // keep them: $mmr reads the same ranks later without asking Riot again
-    g.participants.forEach((p, i) => { if (p.puuid && !p.bot) this.cacheEntries(p.puuid, entries[i]!); });
+    g.participants.forEach((p, i) => {
+      if (p.puuid && !p.bot) this.cacheEntries(p.puuid, entries[i]!);
+    });
     const rank = (es: LeagueEntryDto[], q: string) => {
       const e = es.find((x) => x.queueType === q);
       return e ? { tier: e.tier, division: e.rank, lp: e.leaguePoints, wins: e.wins, losses: e.losses } : null;
@@ -1527,7 +1822,9 @@ export class Service {
     const rankLabel = q === FLEX ? 'FLEX' : isFivesQueue(q) ? 'RANKED 5S' : 'SOLO/DUO';
     const parties = opts.parties === false ? [] : await this.liveParties(player.platform, g, player.puuid);
     const players: LivePlayer[] = g.participants.map((p, i) => {
-      const [gameName, tagLine] = p.riotId?.includes('#') ? [p.riotId.slice(0, p.riotId.lastIndexOf('#')), p.riotId.slice(p.riotId.lastIndexOf('#') + 1)] : [p.riotId || null, null];
+      const [gameName, tagLine] = p.riotId?.includes('#')
+        ? [p.riotId.slice(0, p.riotId.lastIndexOf('#')), p.riotId.slice(p.riotId.lastIndexOf('#') + 1)]
+        : [p.riotId || null, null];
       const known = p.puuid ? this.repo.getPlayer(p.puuid) : undefined;
       return {
         puuid: p.puuid || null,
@@ -1545,7 +1842,7 @@ export class Service {
         known: !!known && p.puuid !== player.puuid,
       };
     });
-    const queueLabel = (q && QUEUE_LABEL[q]) || (g.gameMode === 'CLASSIC' ? 'Summoner\'s Rift' : g.gameMode.charAt(0) + g.gameMode.slice(1).toLowerCase());
+    const queueLabel = (q && QUEUE_LABEL[q]) || (g.gameMode === 'CLASSIC' ? "Summoner's Rift" : g.gameMode.charAt(0) + g.gameMode.slice(1).toLowerCase());
     // gameLength is only refreshed now and then; time since gameStartTime is more current.
     const seconds = g.gameStartTime > 0 ? Math.max(0, Math.round((this.now() - g.gameStartTime) / 1000)) : null;
     return renderLive({ queueLabel, rankLabel, seconds, bans: g.bannedChampions, players: this.sortByRole(players) }, this.assets);
@@ -1564,11 +1861,17 @@ export class Service {
     const out: LivePlayer[] = [];
     for (const team of [100, 200]) {
       const ps = players.filter((p) => p.teamId === team);
-      const roles = assignRoles(ps.map((p) => ({ championId: p.championId, spells: p.spells })), counts);
+      const roles = assignRoles(
+        ps.map((p) => ({ championId: p.championId, spells: p.spells })),
+        counts,
+      );
       const order = (r: string | null) => (r ? LIVE_ROLES.indexOf(r as (typeof LIVE_ROLES)[number]) : 9);
-      out.push(...ps.map((p, i) => ({ p, r: roles[i] ?? null, i }))
-        .sort((a, b) => order(a.r) - order(b.r) || a.i - b.i)
-        .map((x) => x.p));
+      out.push(
+        ...ps
+          .map((p, i) => ({ p, r: roles[i] ?? null, i }))
+          .sort((a, b) => order(a.r) - order(b.r) || a.i - b.i)
+          .map((x) => x.p),
+      );
     }
     // anyone not on team 100/200 (shouldn't happen) keeps their place at the end
     out.push(...players.filter((p) => p.teamId !== 100 && p.teamId !== 200));
@@ -1606,15 +1909,17 @@ export class Service {
     const withs: string[] = [];
     const vs: string[] = [];
     // most games first
-    for (const [puuid, s] of [...stats].sort((a, b) => (b[1].withW + b[1].withL + b[1].vsW + b[1].vsL) - (a[1].withW + a[1].withL + a[1].vsW + a[1].vsL))) {
-      const w = s.withW + s.withL, v = s.vsW + s.vsL;
+    for (const [puuid, s] of [...stats].sort((a, b) => b[1].withW + b[1].withL + b[1].vsW + b[1].vsL - (a[1].withW + a[1].withL + a[1].vsW + a[1].vsL))) {
+      const w = s.withW + s.withL,
+        v = s.vsW + s.vsL;
       if (w) withs.push(`**${nameOf(puuid)}** ${fmt(w, s.withW, s.withL)}`);
       if (v) vs.push(`**${nameOf(puuid)}** ${fmt(v, s.vsW, s.vsL)}`);
     }
-    return [
-      withs.length ? `🤝 Played with ${withs.slice(0, 5).join(' · ')}` : '',
-      vs.length ? `⚔️ Played against ${vs.slice(0, 5).join(' · ')}` : '',
-    ].filter(Boolean).join('\n') || null;
+    return (
+      [withs.length ? `🤝 Played with ${withs.slice(0, 5).join(' · ')}` : '', vs.length ? `⚔️ Played against ${vs.slice(0, 5).join(' · ')}` : '']
+        .filter(Boolean)
+        .join('\n') || null
+    );
   }
 
   /**
@@ -1624,15 +1929,20 @@ export class Service {
    */
   private async liveParties(platform: Platform, g: CurrentGameInfo, focusPuuid?: string): Promise<(number | null)[]> {
     const ps = g.participants;
-    const lists = await Promise.all(ps.map((p) =>
-      p.puuid && !p.bot ? this.riot.getMatchIds(platform, p.puuid, { count: 10 }).catch(() => [] as string[]) : Promise.resolve([] as string[])));
+    const lists = await Promise.all(
+      ps.map((p) =>
+        p.puuid && !p.bot ? this.riot.getMatchIds(platform, p.puuid, { count: 10 }).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+      ),
+    );
     // the focus player's last 10 games feed the lobby history: make sure they're cached
     const fi = ps.findIndex((p) => p.puuid === focusPuuid);
     if (fi >= 0) {
-      await Promise.all(lists[fi]!.filter((id) => !this.repo.getCachedMatch(id)).map(async (id) => {
-        const m = await this.riot.getMatch(platform, id).catch(() => null);
-        if (m) this.repo.cacheMatch(m);
-      }));
+      await Promise.all(
+        lists[fi]!.filter((id) => !this.repo.getCachedMatch(id)).map(async (id) => {
+          const m = await this.riot.getMatch(platform, id).catch(() => null);
+          if (m) this.repo.cacheMatch(m);
+        }),
+      );
     }
     const parent = ps.map((_, i) => i);
     const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i]!)));
@@ -1675,9 +1985,16 @@ export class Service {
     const rows = this.repo.lpHistory(player.puuid, queueId, games);
     const pts = pointsFromHistory(rows);
     if (pts.length < 2) {
-      throw new UserError(`Not enough recorded ${QUEUE_LABEL[queueId] ?? ''} games for **${player.game_name}#${player.tag_line}** yet. The graph fills up as games are played while linked/tracked.`);
+      throw new UserError(
+        `Not enough recorded ${QUEUE_LABEL[queueId] ?? ''} games for **${player.game_name}#${player.tag_line}** yet. The graph fills up as games are played while linked/tracked.`,
+      );
     }
-    const png = renderLpGraph(pts, { name: `${player.game_name}#${player.tag_line}`, queueLabel: QUEUE_LABEL[queueId] ?? `Queue ${queueId}`, tz, results: rows.map((r) => !!r.win) });
+    const png = renderLpGraph(pts, {
+      name: `${player.game_name}#${player.tag_line}`,
+      queueLabel: QUEUE_LABEL[queueId] ?? `Queue ${queueId}`,
+      tz,
+      results: rows.map((r) => !!r.win),
+    });
     const net = pts[pts.length - 1]!.abs - pts[0]!.abs;
     return {
       embed: {
@@ -1696,7 +2013,8 @@ export class Service {
   async graphCompare(players: PlayerRow[], queueId: number, days: number, tz = this.defaultTz): Promise<Reply> {
     const uniq = [...new Map(players.map((p) => [p.puuid, p])).values()].slice(0, MAX_COMPARE);
     if (uniq.length < 2) throw new UserError('Give at least two different players to compare.');
-    const to = this.now(), from = to - days * 86_400_000;
+    const to = this.now(),
+      from = to - days * 86_400_000;
     const series = uniq.map((p) => {
       const rows = this.repo.lpHistorySince(p.puuid, queueId, from);
       const wins = rows.filter((r) => r.win).length;
@@ -1720,10 +2038,19 @@ export class Service {
   }
 
   /** Data behind the personal recap image (exposed for tests). Null when there are no games. */
-  recapData(player: PlayerRow, kind: 'daily' | 'weekly', queueId = SOLO, window: DailyWindow = 'today', tz = this.defaultTz): { header: RecapHeader; games: RecapGame[] } | null {
+  recapData(
+    player: PlayerRow,
+    kind: 'daily' | 'weekly',
+    queueId = SOLO,
+    window: DailyWindow = 'today',
+    tz = this.defaultTz,
+  ): { header: RecapHeader; games: RecapGame[] } | null {
     const period = personalWindow(kind, window, this.now(), tz);
     const stats = playerStats(this.repo, player, period, queueId);
-    const rows = this.repo.doneMatchesBetween(player.puuid, period.from, period.to).filter((m) => m.queue_id === queueId).reverse(); // newest first
+    const rows = this.repo
+      .doneMatchesBetween(player.puuid, period.from, period.to)
+      .filter((m) => m.queue_id === queueId)
+      .reverse(); // newest first
     if (!rows.length) return null;
     const MAX_ROWS = 20;
     const games: RecapGame[] = rows.slice(0, MAX_ROWS).map((row) => {
@@ -1733,7 +2060,9 @@ export class Service {
         championId: me?.championId ?? 0,
         championName: me?.championName ?? '?',
         gameVersion: m?.info.gameVersion ?? '0.0',
-        kills: me?.kills ?? 0, deaths: me?.deaths ?? 0, assists: me?.assists ?? 0,
+        kills: me?.kills ?? 0,
+        deaths: me?.deaths ?? 0,
+        assists: me?.assists ?? 0,
         result: row.remake ? 'remake' : row.win ? 'win' : 'loss',
         lpDelta: row.lp_delta,
         lpNote: row.note === 'batched' ? 'batched' : row.note === 'placement' ? 'placement' : undefined,
@@ -1742,9 +2071,14 @@ export class Service {
     const snap = stats.ranks.find((r) => r.queue_type === QUEUE_TYPE_BY_ID[queueId]);
     return {
       header: {
-        name: player.game_name, tag: player.tag_line, title: `${personalTitle(kind, window)} · ${queueName(queueId)}`,
+        name: player.game_name,
+        tag: player.tag_line,
+        title: `${personalTitle(kind, window)} · ${queueName(queueId)}`,
         subtitle: period.label,
-        games: stats.games, wins: stats.wins, losses: stats.losses, lpNet: stats.lpNet,
+        games: stats.games,
+        wins: stats.wins,
+        losses: stats.losses,
+        lpNet: stats.lpNet,
         rank: snap ? { tier: snap.tier, division: snap.division, lp: snap.lp, queue: queueName(queueId) } : null,
         hiddenCount: Math.max(0, rows.length - MAX_ROWS),
         pending: this.repo.pendingMatches(player.puuid).filter((m) => m.queue_id === queueId).length,
@@ -1759,8 +2093,13 @@ export class Service {
     const title = `${personalTitle(kind, window)} · ${queueName(queueId)}`;
     if (!data) {
       const pending = this.repo.pendingMatches(player.puuid).filter((m) => m.queue_id === queueId).length;
-      const desc = `No ${queueName(queueId)} games ${personalSpan(kind, window)}. 💤` + (pending ? `\n_${pending} game${pending === 1 ? '' : 's'} waiting for LP to update_` : '');
-      return { embed: { author: { name: `${player.game_name}#${player.tag_line} · ${PLATFORM_LABEL[player.platform]}` }, title, description: desc, color: 0x5865f2 }, files: [] };
+      const desc =
+        `No ${queueName(queueId)} games ${personalSpan(kind, window)}. 💤` +
+        (pending ? `\n_${pending} game${pending === 1 ? '' : 's'} waiting for LP to update_` : '');
+      return {
+        embed: { author: { name: `${player.game_name}#${player.tag_line} · ${PLATFORM_LABEL[player.platform]}` }, title, description: desc, color: 0x5865f2 },
+        files: [],
+      };
     }
     const lpNet = data.header.lpNet;
     try {
@@ -1770,14 +2109,22 @@ export class Service {
     } catch (e) {
       this.log(`recap render failed, using text: ${(e as Error).message}`);
       const period = personalWindow(kind, window, this.now(), tz);
-      const rows = this.repo.doneMatchesBetween(player.puuid, period.from, period.to).filter((m) => m.queue_id === queueId).reverse();
+      const rows = this.repo
+        .doneMatchesBetween(player.puuid, period.from, period.to)
+        .filter((m) => m.queue_id === queueId)
+        .reverse();
       return {
-        embed: buildPersonalRecapEmbed({ player, periodLabel: title, stats: playerStats(this.repo, player, period, queueId), games: rows.map((row) => ({ row, match: this.repo.getCachedMatch(row.match_id) })), pending: data.header.pending }),
+        embed: buildPersonalRecapEmbed({
+          player,
+          periodLabel: title,
+          stats: playerStats(this.repo, player, period, queueId),
+          games: rows.map((row) => ({ row, match: this.repo.getCachedMatch(row.match_id) })),
+          pending: data.header.pending,
+        }),
         files: [],
       };
     }
   }
-
 
   /** Server leaderboard image: only accounts that played in the period, sorted by LP gained. */
   async leaderboard(guildId: string, kind: 'daily' | 'weekly', queueId = SOLO): Promise<Reply> {
@@ -1817,13 +2164,15 @@ export class Service {
       out.push(await this.leaderboardFor(list, g.timezone, 'daily', q, { title: `Daily recap · ${queueName(q)}`, none: '', who: 'tracked account' }, period));
     }
     if (out.length) out.push(await this.gamesLeaderboard(list, period, 'Games played today'));
-    const awards = await this.recapAwards(list, period, '🏅 Today\'s awards');
+    const awards = await this.recapAwards(list, period, "🏅 Today's awards");
     if (awards) out.push(awards);
     if (!out.length) {
       out.push({
         embed: {
           title: `Daily recap · ${period.label}`,
-          description: list.length ? `No ranked games by the ${list.length} tracked account${list.length === 1 ? '' : 's'} today. 💤` : 'No accounts tracked in this server yet. Use `/track add`.',
+          description: list.length
+            ? `No ranked games by the ${list.length} tracked account${list.length === 1 ? '' : 's'} today. 💤`
+            : 'No accounts tracked in this server yet. Use `/track add`.',
           color: 0x5865f2,
         },
         files: [],
@@ -1842,7 +2191,7 @@ export class Service {
       out.push(await this.leaderboardFor(list, g.timezone, 'weekly', q, { title: `Weekly recap · ${queueName(q)}`, none: '', who: 'tracked account' }, period));
     }
     if (out.length) out.push(await this.gamesLeaderboard(list, period, 'Games played this week'));
-    const awards = await this.recapAwards(list, period, '🏅 This week\'s awards');
+    const awards = await this.recapAwards(list, period, "🏅 This week's awards");
     if (awards) out.push(awards);
     return out;
   }
@@ -1872,12 +2221,25 @@ export class Service {
       }
       const wins = ms.filter((m) => m.win).length;
       const top = [...champs.values()].sort((a, b) => b.n - a.n)[0];
-      rows.push({ name: p.game_name, tag: p.tag_line, games: ms.length, wins, losses: ms.length - wins, byQueue: [...byQueue], champ: top ? { id: top.id, name: top.name, version: top.version } : null });
+      rows.push({
+        name: p.game_name,
+        tag: p.tag_line,
+        games: ms.length,
+        wins,
+        losses: ms.length - wins,
+        byQueue: [...byQueue],
+        champ: top ? { id: top.id, name: top.name, version: top.version } : null,
+      });
     }
     rows.sort((a, b) => b.games - a.games || b.wins - a.wins);
     const shown = rows.slice(0, 20);
     const sd = this.assets ? await this.assets.staticData(shown.find((r) => r.champ)?.champ?.version ?? '99.99').catch(() => null) : null;
-    const png = await renderGamesBoard(shown, { title, subtitle: rows.length > 20 ? `${period.label} · top 20 of ${rows.length}` : period.label, hiddenCount: list.length - rows.length }, this.assets, sd);
+    const png = await renderGamesBoard(
+      shown,
+      { title, subtitle: rows.length > 20 ? `${period.label} · top 20 of ${rows.length}` : period.label, hiddenCount: list.length - rows.length },
+      this.assets,
+      sd,
+    );
     return { embed: { color: 0xf5c542, image: { url: 'attachment://games.png' } }, files: [{ name: 'games.png', data: png }] };
   }
 
@@ -1921,7 +2283,8 @@ export class Service {
    */
   async lottoEntries(guildId: string, period: Period): Promise<{ player: PlayerRow; tickets: number; users: string[] }[]> {
     const queues = new Set(await this.recapQueues());
-    return this.repo.trackedInGuild(guildId)
+    return this.repo
+      .trackedInGuild(guildId)
       .map((p) => ({
         player: p,
         tickets: this.repo.doneMatchesBetween(p.puuid, period.from, period.to).filter((m) => !m.remake && queues.has(m.queue_id)).length,
@@ -1948,7 +2311,14 @@ export class Service {
   /** $lotto: today's tickets, the pot so far, everyone's chance and when it's drawn. */
   async lottoReply(guildId: string): Promise<Reply> {
     if (!this.lottoEnabled(guildId)) {
-      return { embed: { title: '🎟️ Daily lotto', description: 'The daily lotto is **off** in this server. Someone with **Manage Server** can turn it on with `$lotto on`.', color: 0x5865f2 }, files: [] };
+      return {
+        embed: {
+          title: '🎟️ Daily lotto',
+          description: 'The daily lotto is **off** in this server. Someone with **Manage Server** can turn it on with `$lotto on`.',
+          color: 0x5865f2,
+        },
+        files: [],
+      };
     }
     const g = this.guild(guildId);
     const now = this.now();
@@ -1959,16 +2329,15 @@ export class Service {
     const drawAt = previousDay(now + 24 * 3_600_000, g.timezone).to + RECAP_DELAY_MS;
     const mins = Math.max(0, Math.round((drawAt - now) / 60_000));
     const last = this.repo.lastLottoDraw(guildId);
-    const fmt = short;
     const lastLine = last
       ? last.winner_puuid
-        ? `Last draw (${last.day_key}): ${(JSON.parse(last.entries) as { puuid: string; name: string }[]).find((e) => e.puuid === last.winner_puuid)?.name ?? '?'} won ${fmt(last.pot)}`
-        : `Last draw (${last.day_key}): nobody linked to win it, ${fmt(last.pot)} rolled over`
+        ? `Last draw (${last.day_key}): ${(JSON.parse(last.entries) as { puuid: string; name: string }[]).find((e) => e.puuid === last.winner_puuid)?.name ?? '?'} won ${short(last.pot)}`
+        : `Last draw (${last.day_key}): nobody linked to win it, ${short(last.pot)} rolled over`
       : undefined;
     const png = await renderLotto({
       title: `Daily lotto · ${new Intl.DateTimeFormat('en-GB', { timeZone: g.timezone, weekday: 'short', day: 'numeric', month: 'short' }).format(now)}`,
       pot,
-      subtitle: `${games} ticket${games === 1 ? '' : 's'} · ${fmt(LOTTO_PER_GAME)} per game · drawn in ${Math.floor(mins / 60)}h ${mins % 60}m`,
+      subtitle: `${games} ticket${games === 1 ? '' : 's'} · ${short(LOTTO_PER_GAME)} per game · drawn in ${Math.floor(mins / 60)}h ${mins % 60}m`,
       entries: entries.map((e): LottoEntryView => ({ name: e.player.game_name, tickets: e.tickets, linked: e.users.length > 0 })),
       footer: lastLine,
     }).catch((e) => {
@@ -1981,12 +2350,14 @@ export class Service {
         title: '🎟️ Daily lotto',
         color: 0xf5c542,
         description: [
-          `Every ranked game a tracked player finishes today is a ticket for them and adds **${fmt(LOTTO_PER_GAME)}** to the pot.`,
-          `Pot: **${fmt(pot)}** · ${games} ticket${games === 1 ? '' : 's'} · drawn <t:${Math.floor(drawAt / 1000)}:R> with the daily recap${g.recap_channel_id ? ` in <#${g.recap_channel_id}>` : ''}.`,
-          g.recap_channel_id ? '' : '⚠️ No recap channel is set, so there\'s no draw: pick one with `/recap`.',
+          `Every ranked game a tracked player finishes today is a ticket for them and adds **${short(LOTTO_PER_GAME)}** to the pot.`,
+          `Pot: **${short(pot)}** · ${games} ticket${games === 1 ? '' : 's'} · drawn <t:${Math.floor(drawAt / 1000)}:R> with the daily recap${g.recap_channel_id ? ` in <#${g.recap_channel_id}>` : ''}.`,
+          g.recap_channel_id ? '' : "⚠️ No recap channel is set, so there's no draw: pick one with `/recap`.",
           games && !winnable ? 'Nobody with tickets has linked their Discord yet (`/link`): only linked players can win.' : '',
           png ? '' : entries.map((e) => `${e.player.game_name}: ${e.tickets}${e.users.length ? '' : ' (not linked)'}`).join(' · '),
-        ].filter(Boolean).join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
         ...(png ? { image: { url: 'attachment://lotto.png' } } : {}),
         ...(lastLine ? { footer: { text: lastLine } } : {}),
       },
@@ -2012,18 +2383,24 @@ export class Service {
       let x = this.casinoRng() * winnable;
       for (const e of eligible) {
         x -= e.tickets;
-        if (x < 0) { winner = e; break; }
+        if (x < 0) {
+          winner = e;
+          break;
+        }
       }
       winner ??= eligible[eligible.length - 1]!;
     }
     const saved = this.repo.saveLottoDraw({
-      guild_id: guildId, day_key: day.key, pot, total_tickets: games, winner_puuid: winner?.player.puuid ?? null,
+      guild_id: guildId,
+      day_key: day.key,
+      pot,
+      total_tickets: games,
+      winner_puuid: winner?.player.puuid ?? null,
       winner_users: JSON.stringify(winner?.users ?? []),
       entries: JSON.stringify(entries.map((e) => ({ puuid: e.player.puuid, name: e.player.game_name, tickets: e.tickets, linked: e.users.length > 0 }))),
       at: this.now(),
     });
     if (!saved) return null; // already drawn
-    const fmt = short;
     if (winner) {
       const share = Math.floor(pot / winner.users.length);
       for (const u of winner.users) this.repo.walletAdjust(u, share, START_POINTS);
@@ -2035,9 +2412,9 @@ export class Service {
     const png = await renderLotto({
       title: `Daily lotto · ${day.label}`,
       pot,
-      subtitle: `${games} ticket${games === 1 ? '' : 's'} from ${games} game${games === 1 ? '' : 's'} · ${fmt(LOTTO_PER_GAME)} per game`,
+      subtitle: `${games} ticket${games === 1 ? '' : 's'} from ${games} game${games === 1 ? '' : 's'} · ${short(LOTTO_PER_GAME)} per game`,
       entries: entries.map((e): LottoEntryView => ({ name: e.player.game_name, tickets: e.tickets, linked: e.users.length > 0, winner: e === winner })),
-      banner: winner ? `WINNER: ${winner.player.game_name} · +${fmt(pot)}` : 'NOBODY LINKED · THE POT ROLLS OVER',
+      banner: winner ? `WINNER: ${winner.player.game_name} · +${short(pot)}` : 'NOBODY LINKED · THE POT ROLLS OVER',
     }).catch((e) => {
       this.log(`lotto: image failed: ${(e as Error).message}`);
       return null;
@@ -2047,8 +2424,8 @@ export class Service {
         title: `🎟️ Daily lotto · ${day.label}`,
         color: 0xf5c542,
         description: winner
-          ? `${winner.users.map((u) => `<@${u}>`).join(' & ')} win${winner.users.length === 1 ? 's' : ''} **${fmt(pot)}** with **${winner.player.game_name}**: ${winner.tickets} of ${winnable} ticket${winnable === 1 ? '' : 's'} (${Math.round(chance * 100)}%)${winner.users.length > 1 ? `, split ${winner.users.length} ways` : ''}! 🎉`
-          : `Nobody with tickets has a linked Discord (\`/link\`), so the **${fmt(pot)}** rolls over to tomorrow.`,
+          ? `${winner.users.map((u) => `<@${u}>`).join(' & ')} win${winner.users.length === 1 ? 's' : ''} **${short(pot)}** with **${winner.player.game_name}**: ${winner.tickets} of ${winnable} ticket${winnable === 1 ? '' : 's'} (${Math.round(chance * 100)}%)${winner.users.length > 1 ? `, split ${winner.users.length} ways` : ''}! 🎉`
+          : `Nobody with tickets has a linked Discord (\`/link\`), so the **${short(pot)}** rolls over to tomorrow.`,
         ...(png ? { image: { url: 'attachment://lotto.png' } } : {}),
       },
       files: png ? [{ name: 'lotto.png', data: png }] : [],
@@ -2064,7 +2441,14 @@ export class Service {
     });
   }
 
-  private async leaderboardFor(list: PlayerRow[], tz: string, kind: 'daily' | 'weekly', queueId: number, text: { title: string; none: string; who: string }, fixed?: Period): Promise<Reply> {
+  private async leaderboardFor(
+    list: PlayerRow[],
+    tz: string,
+    kind: 'daily' | 'weekly',
+    queueId: number,
+    text: { title: string; none: string; who: string },
+    fixed?: Period,
+  ): Promise<Reply> {
     const period = fixed ?? recapWindow(kind, this.now(), tz);
     const d = digestFor(this.repo, list, 'adhoc', period, queueId);
     const { title } = text;
@@ -2082,12 +2466,24 @@ export class Service {
     const t = d.totals;
     const subtitle = period.label;
     try {
-      const png = await renderLeaderboard(rows, {
-        title,
-        subtitle: played.length > 20 ? `${subtitle} · top 20 of ${played.length}` : subtitle,
-        totals: { games: t.games, wins: t.wins, losses: t.losses, lpNet: played.reduce((n, p) => n + p.lpNet, 0), players: played.length, tracked: d.players.length },
-        hiddenCount: d.players.length - played.length,
-      }, this.assets, sd);
+      const png = await renderLeaderboard(
+        rows,
+        {
+          title,
+          subtitle: played.length > 20 ? `${subtitle} · top 20 of ${played.length}` : subtitle,
+          totals: {
+            games: t.games,
+            wins: t.wins,
+            losses: t.losses,
+            lpNet: played.reduce((n, p) => n + p.lpNet, 0),
+            players: played.length,
+            tracked: d.players.length,
+          },
+          hiddenCount: d.players.length - played.length,
+        },
+        this.assets,
+        sd,
+      );
       return { embed: { color: 0x5865f2, image: { url: 'attachment://leaderboard.png' } }, files: [{ name: 'leaderboard.png', data: png }] };
     } catch (e) {
       this.log(`leaderboard render failed, using text: ${(e as Error).message}`);
@@ -2130,9 +2526,7 @@ export class Service {
 
   /** Sorted leaderboard rows (LP gained, then wins, then games). Exposed for tests. */
   leaderboardRows(played: PlayerDigest[], period: { from: number; to: number }, queueId = SOLO): LeaderboardRow[] {
-    return [...played]
-      .sort((a, b) => b.lpNet - a.lpNet || b.wins - a.wins || b.games - a.games)
-      .map((p) => this.leaderboardRow(p, period, queueId));
+    return [...played].sort((a, b) => b.lpNet - a.lpNet || b.wins - a.wins || b.games - a.games).map((p) => this.leaderboardRow(p, period, queueId));
   }
 
   private leaderboardRow(p: PlayerDigest, period: { from: number; to: number }, queueId: number): LeaderboardRow {
@@ -2167,8 +2561,6 @@ export class Service {
     };
   }
 
-
-
   /** Remove by puuid (used by autocomplete-backed /track remove). */
   removeTracked(guildId: string, puuid: string): PlayerRow {
     const p = this.repo.trackedInGuild(guildId).find((x) => x.puuid === puuid);
@@ -2184,7 +2576,9 @@ export class Service {
 
   removePlayer(guildId: string, riotIdInput: string): PlayerRow {
     const id = parseRiotId(riotIdInput);
-    const p = this.repo.trackedInGuild(guildId).find((x) => x.game_name.toLowerCase() === id.gameName.toLowerCase() && x.tag_line.toLowerCase() === id.tagLine.toLowerCase());
+    const p = this.repo
+      .trackedInGuild(guildId)
+      .find((x) => x.game_name.toLowerCase() === id.gameName.toLowerCase() && x.tag_line.toLowerCase() === id.tagLine.toLowerCase());
     if (!p) throw new UserError(`${formatRiotId(id)} is not tracked in this server`);
     this.repo.untrack(guildId, p.puuid);
     return p;
@@ -2258,10 +2652,16 @@ export class Service {
       }
       const guilds = this.repo.guildsTracking(g.player.puuid);
       // Linked-only players have no guild; still surface them to the sink under a pseudo-guild.
-      if (!guilds.length) guilds.push({ guild_id: 'linked', log_channel_id: null, timezone: this.defaultTz, created_at: 0, recap_channel_id: null, recap_posted_to: 0 });
+      if (!guilds.length)
+        guilds.push({ guild_id: 'linked', log_channel_id: null, timezone: this.defaultTz, created_at: 0, recap_channel_id: null, recap_posted_to: 0 });
       for (const guild of guilds) {
         if (guild.guild_id !== 'linked' && !this.repo.markPosted(guild.guild_id, g.match.metadata.matchId, g.player.puuid)) continue;
-        const others = new Set(this.repo.trackedInGuild(guild.guild_id).map((p) => p.puuid).filter((x) => x !== g.player.puuid));
+        const others = new Set(
+          this.repo
+            .trackedInGuild(guild.guild_id)
+            .map((p) => p.puuid)
+            .filter((x) => x !== g.player.puuid),
+        );
         await this.sink.send(guild, 'game', [buildGameEmbed(g, others)], { label: `${g.match.metadata.matchId}-${g.player.game_name}` });
       }
     }
@@ -2271,7 +2671,12 @@ export class Service {
     await this.bets.update();
     for (const a of adjustments) {
       for (const guild of this.repo.guildsTracking(a.player.puuid)) {
-        await this.sink.send(guild, 'notice', [buildAdjustmentEmbed(a.player.game_name, a.queueType, a.delta, formatRank(a.rankBefore), formatRank(a.rankAfter))], { label: `adj-${a.player.game_name}` });
+        await this.sink.send(
+          guild,
+          'notice',
+          [buildAdjustmentEmbed(a.player.game_name, a.queueType, a.delta, formatRank(a.rankBefore), formatRank(a.rankAfter))],
+          { label: `adj-${a.player.game_name}` },
+        );
       }
     }
   }
@@ -2332,7 +2737,11 @@ export class Service {
         const player = this.repo.getPlayer(r.puuid);
         if (!player) return null;
         const g: GameResult = {
-          player, match, queueId: r.queue_id, win: !!r.win, remake: !!r.remake,
+          player,
+          match,
+          queueId: r.queue_id,
+          win: !!r.win,
+          remake: !!r.remake,
           lpDelta: r.status === 'done' ? r.lp_delta : null,
           note: (r.status === 'pending' ? 'pending' : r.note) as GameResult['note'],
           rankBefore: null,
@@ -2345,7 +2754,10 @@ export class Service {
     const [first, ...rest] = results;
     const reply = await this.gameReply(first!, new Set(rest.map((g) => g.player.puuid)));
     if (rest.length) {
-      const lines = rest.map((g) => `**${g.player.game_name}#${g.player.tag_line}** · ${g.remake ? 'Remake' : g.win ? 'Victory' : 'Defeat'}${g.lpDelta !== null ? ` · ${signed(g.lpDelta)} LP` : g.note === 'pending' ? ' · LP pending' : ''}`);
+      const lines = rest.map(
+        (g) =>
+          `**${g.player.game_name}#${g.player.tag_line}** · ${g.remake ? 'Remake' : g.win ? 'Victory' : 'Defeat'}${g.lpDelta !== null ? ` · ${signed(g.lpDelta)} LP` : g.note === 'pending' ? ' · LP pending' : ''}`,
+      );
       reply.embed.description = `${reply.embed.description ?? ''}\nAlso in this game: ${lines.join(' · ')}`.trim();
     }
     return reply;
@@ -2371,7 +2783,11 @@ export class Service {
         fields: [
           { name: 'Tracked accounts', value: `**${tracked.length}**${tracked.length ? ` · ${active} played in the past 7 days` : ''}`, inline: true },
           { name: 'Timezone', value: g.timezone, inline: true },
-          { name: 'Daily recap', value: `${ch(g.recap_channel_id)}${g.recap_channel_id ? ` · 00:${String(RECAP_DELAY_MS / 60_000).padStart(2, '0')} daily, weekly on Mondays` : ''}`, inline: false },
+          {
+            name: 'Daily recap',
+            value: `${ch(g.recap_channel_id)}${g.recap_channel_id ? ` · 00:${String(RECAP_DELAY_MS / 60_000).padStart(2, '0')} daily, weekly on Mondays` : ''}`,
+            inline: false,
+          },
           { name: 'Game log', value: `${ch(g.log_channel_id)}${g.log_channel_id ? ' · every game of the tracked accounts' : ''}`, inline: false },
           { name: 'Casino', value: g.casino_channel_id ? `<#${g.casino_channel_id}> only` : 'Any channel', inline: false },
         ],

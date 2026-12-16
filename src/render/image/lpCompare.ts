@@ -7,13 +7,26 @@ import { rankAt, TIER_COLOR, type GraphPoint } from './lpGraph.ts';
 
 const W = 1120;
 const H = 620;
-const PL = 150, PR = 150, PB = 56;
+const PL = 150,
+  PR = 150,
+  PB = 56;
 
 /** Distinct, readable on the dark background, none of them win green / loss red. */
 export const SERIES_COLORS = ['#8b97ff', '#f5c542', '#ff7ab6', '#4fd1c5', '#ff9f43', '#c084fc'];
 
-export interface CompareSeries { name: string; pts: GraphPoint[]; wins: number; losses: number }
-export interface CompareOptions { queueLabel: string; tz: string; from: number; to: number; days: number }
+export interface CompareSeries {
+  name: string;
+  pts: GraphPoint[];
+  wins: number;
+  losses: number;
+}
+export interface CompareOptions {
+  queueLabel: string;
+  tz: string;
+  from: number;
+  to: number;
+  days: number;
+}
 
 const title = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
 
@@ -40,9 +53,11 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
     const x = 28 + (i % cols) * (chipW + 12);
     const y = 90 + Math.floor(i / cols) * 46;
     ctx.fillStyle = C.panel;
-    rounded(ctx, x, y, chipW, 38, 8); ctx.fill();
+    rounded(ctx, x, y, chipW, 38, 8);
+    ctx.fill();
     ctx.fillStyle = SERIES_COLORS[i % SERIES_COLORS.length]!;
-    rounded(ctx, x + 10, y + 14, 22, 10, 4); ctx.fill();
+    rounded(ctx, x + 10, y + 14, 22, 10, 4);
+    ctx.fill();
     const net = s.pts.length >= 2 ? s.pts[s.pts.length - 1]!.abs - s.pts[0]!.abs : 0;
     const games = s.wins + s.losses;
     ctx.textAlign = 'right';
@@ -63,11 +78,13 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
   });
 
   const PT = 90 + rows * 46 + 12;
-  const pw = W - PL - PR, ph = H - PT - PB;
+  const pw = W - PL - PR,
+    ph = H - PT - PB;
   const all = series.flatMap((s) => s.pts);
 
   // ---- scales: x = time, y = absolute LP ----
-  let lo = Math.min(...all.map((p) => p.abs)), hi = Math.max(...all.map((p) => p.abs));
+  let lo = Math.min(...all.map((p) => p.abs)),
+    hi = Math.max(...all.map((p) => p.abs));
   const span = Math.max(160, hi - lo);
   const padY = span * 0.1;
   lo = Math.floor((lo - padY) / 10) * 10;
@@ -87,7 +104,8 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
   ctx.fillRect(PL, PT, pw, ph);
   for (let b = Math.floor(lo / 100) * 100; b < hi; b += 100) {
     const r = rankAt(b);
-    const y0 = Y(Math.min(b + 100, hi)), y1 = Y(Math.max(b, lo));
+    const y0 = Y(Math.min(b + 100, hi)),
+      y1 = Y(Math.max(b, lo));
     ctx.globalAlpha = (b / 100) % 2 === 0 ? 0.1 : 0.06;
     ctx.fillStyle = TIER_COLOR[r.tier] ?? '#888';
     ctx.fillRect(PL, y0, pw, y1 - y0);
@@ -100,7 +118,8 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
   ctx.textAlign = 'right';
   for (let b = Math.floor(lo / 100) * 100; b < hi; b += 100) {
     const r = rankAt(b);
-    const yTop = Y(Math.min(b + 100, hi)), yBot = Y(Math.max(b, lo));
+    const yTop = Y(Math.min(b + 100, hi)),
+      yBot = Y(Math.max(b, lo));
     if (yBot - yTop < 16) continue;
     ctx.fillStyle = TIER_COLOR[r.tier] ?? C.sub;
     ctx.font = font(600, 14);
@@ -122,7 +141,10 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
     ctx.setLineDash([5, 6]);
     ctx.lineWidth = 2;
     ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.moveTo(X(last.at), Y(last.abs)); ctx.lineTo(X(t1), Y(last.abs)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(X(last.at), Y(last.abs));
+    ctx.lineTo(X(t1), Y(last.abs));
+    ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     const rad = s.pts.length > 60 ? 2.5 : 4;
@@ -146,15 +168,22 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
     // in the right gutter, with a short leader from the line's end
     const text = formatRank(rankAt(t.last!.abs));
     const w = Math.min(PR - 20, ctx.measureText(text).width + 12);
-    const bx = PL + pw + 12, by = t.y - 10;
+    const bx = PL + pw + 12,
+      by = t.y - 10;
     ctx.strokeStyle = SERIES_COLORS[t.i % SERIES_COLORS.length]!;
-    ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(PL + pw, Y(t.last!.abs)); ctx.lineTo(bx, t.y); ctx.stroke();
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PL + pw, Y(t.last!.abs));
+    ctx.lineTo(bx, t.y);
+    ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.fillStyle = 'rgba(16,17,20,0.88)';
-    rounded(ctx, bx, by, w, 20, 5); ctx.fill();
+    rounded(ctx, bx, by, w, 20, 5);
+    ctx.fill();
     ctx.strokeStyle = SERIES_COLORS[t.i % SERIES_COLORS.length]!;
-    ctx.lineWidth = 1; ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.fillStyle = SERIES_COLORS[t.i % SERIES_COLORS.length]!;
     ctx.fillText(fit(ctx, text, w - 10), bx + 6, by + 14);
   }
@@ -164,9 +193,10 @@ export function renderLpCompare(series: CompareSeries[], o: CompareOptions): Buf
   ctx.font = font(400, 13);
   ctx.textAlign = 'center';
   const short = t1 - t0 < 2 * 86_400_000;
-  const fmt = new Intl.DateTimeFormat('en-GB', short
-    ? { timeZone: o.tz, weekday: 'short', hour: '2-digit', minute: '2-digit' }
-    : { timeZone: o.tz, day: 'numeric', month: 'short' });
+  const fmt = new Intl.DateTimeFormat(
+    'en-GB',
+    short ? { timeZone: o.tz, weekday: 'short', hour: '2-digit', minute: '2-digit' } : { timeZone: o.tz, day: 'numeric', month: 'short' },
+  );
   let lastLabel = '';
   for (let k = 0; k <= 6; k++) {
     const t = t0 + (k / 6) * (t1 - t0);

@@ -29,7 +29,13 @@ test('/duo and /rivals: record together and against, across linked accounts', as
   ];
   for (const [p, theirTeam, winner, mine, theirs] of games) {
     clock.advance(40 * MIN);
-    mock.play({ players: [{ puuid: p, team: 100, champion: mine }, { puuid: fr.puuid, team: theirTeam, champion: theirs }], winner });
+    mock.play({
+      players: [
+        { puuid: p, team: 100, champion: mine },
+        { puuid: fr.puuid, team: theirTeam, champion: theirs },
+      ],
+      winner,
+    });
     await service.tick();
   }
 

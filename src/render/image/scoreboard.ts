@@ -45,21 +45,26 @@ interface Icons {
 async function loadIcons(m: MatchDto, assets: AssetSource, sd: StaticData | null): Promise<Icons> {
   const get = (url: string | null) => (url ? assets.image(url).then(decode) : Promise.resolve(null));
   const icons: Icons = { champ: new Map(), spells: new Map(), runes: new Map(), items: new Map() };
-  await Promise.all(m.info.participants.map(async (p) => {
-    const items = [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5, p.item6];
-    const [champ, s1, s2, keystone, sub, ...its] = await Promise.all([
-      sd ? get(assets.championUrl(sd, p.championId, p.championName)) : null,
-      sd ? get(assets.spellUrl(sd, p.summoner1Id)) : null,
-      sd ? get(assets.spellUrl(sd, p.summoner2Id)) : null,
-      sd && p.perks ? get(assets.perkUrl(sd, p.perks.styles[0]?.selections[0]?.perk ?? 0)) : null,
-      sd && p.perks ? get(assets.perkUrl(sd, p.perks.styles[1]?.style ?? 0)) : null,
-      ...items.map((id) => (sd && id ? get(assets.itemUrl(sd, id)) : Promise.resolve(null))),
-    ]);
-    icons.champ.set(p.puuid, champ ?? null);
-    icons.spells.set(p.puuid, [s1 ?? null, s2 ?? null]);
-    icons.runes.set(p.puuid, [keystone ?? null, sub ?? null]);
-    icons.items.set(p.puuid, its.map((x) => x ?? null));
-  }));
+  await Promise.all(
+    m.info.participants.map(async (p) => {
+      const items = [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5, p.item6];
+      const [champ, s1, s2, keystone, sub, ...its] = await Promise.all([
+        sd ? get(assets.championUrl(sd, p.championId, p.championName)) : null,
+        sd ? get(assets.spellUrl(sd, p.summoner1Id)) : null,
+        sd ? get(assets.spellUrl(sd, p.summoner2Id)) : null,
+        sd && p.perks ? get(assets.perkUrl(sd, p.perks.styles[0]?.selections[0]?.perk ?? 0)) : null,
+        sd && p.perks ? get(assets.perkUrl(sd, p.perks.styles[1]?.style ?? 0)) : null,
+        ...items.map((id) => (sd && id ? get(assets.itemUrl(sd, id)) : Promise.resolve(null))),
+      ]);
+      icons.champ.set(p.puuid, champ ?? null);
+      icons.spells.set(p.puuid, [s1 ?? null, s2 ?? null]);
+      icons.runes.set(p.puuid, [keystone ?? null, sub ?? null]);
+      icons.items.set(
+        p.puuid,
+        its.map((x) => x ?? null),
+      );
+    }),
+  );
   return icons;
 }
 
@@ -67,8 +72,12 @@ function objectivesText(t: TeamDto | undefined): string {
   const o = t?.objectives;
   if (!o) return '';
   const parts = [
-    ['Towers', o.tower?.kills], ['Drakes', o.dragon?.kills], ['Grubs', o.horde?.kills],
-    ['Herald', o.riftHerald?.kills], ['Atakhan', o.atakhan?.kills], ['Baron', o.baron?.kills],
+    ['Towers', o.tower?.kills],
+    ['Drakes', o.dragon?.kills],
+    ['Grubs', o.horde?.kills],
+    ['Herald', o.riftHerald?.kills],
+    ['Atakhan', o.atakhan?.kills],
+    ['Baron', o.baron?.kills],
   ].filter(([, n]) => n !== undefined && (n as number) > 0) as [string, number][];
   return parts.map(([k, n]) => `${k} ${n}`).join('   ');
 }
@@ -104,7 +113,8 @@ export async function renderScoreboard(m: MatchDto, assets: AssetSource, opts: S
   const kills = (team: number) => m.info.participants.filter((p) => p.teamId === team).reduce((n, p) => n + p.kills, 0);
   ctx.textAlign = 'right';
   ctx.font = font(700, 26);
-  const k1 = String(kills(100)), k2 = String(kills(200));
+  const k1 = String(kills(100)),
+    k2 = String(kills(200));
   ctx.fillStyle = C.redAccent;
   ctx.fillText(k2, W - PAD - 4, 42);
   const w2 = ctx.measureText(k2).width;
@@ -119,7 +129,15 @@ export async function renderScoreboard(m: MatchDto, assets: AssetSource, opts: S
   ctx.font = font(600, 12);
   ctx.textAlign = 'center';
   const ly = HEADER_H + 14;
-  for (const [s, cx] of [['KDA', COL.kda + 50], ['DAMAGE', COL.dmg + 64], ['CS', COL.cs + 34], ['GOLD', COL.gold + 30], ['VISION', COL.vision + 22], ['ITEMS', COL.items + 122]] as const) ctx.fillText(s, cx, ly);
+  for (const [s, cx] of [
+    ['KDA', COL.kda + 50],
+    ['DAMAGE', COL.dmg + 64],
+    ['CS', COL.cs + 34],
+    ['GOLD', COL.gold + 30],
+    ['VISION', COL.vision + 22],
+    ['ITEMS', COL.items + 122],
+  ] as const)
+    ctx.fillText(s, cx, ly);
   ctx.textAlign = 'left';
 
   const maxDmg = Math.max(...m.info.participants.map((p) => p.totalDamageDealtToChampions), 1);
@@ -133,8 +151,15 @@ export async function renderScoreboard(m: MatchDto, assets: AssetSource, opts: S
     y += TEAM_H;
     for (const p of team) {
       drawRow(ctx, y, p, {
-        icons, sd, maxDmg, teamKills: team.reduce((n, x) => n + x.kills, 0), minutes: m.info.gameDuration / 60,
-        focus: p.puuid === opts.focus, tracked: !!opts.alsoTracked?.has(p.puuid), perf: perf.get(p.puuid)!, remake,
+        icons,
+        sd,
+        maxDmg,
+        teamKills: team.reduce((n, x) => n + x.kills, 0),
+        minutes: m.info.gameDuration / 60,
+        focus: p.puuid === opts.focus,
+        tracked: !!opts.alsoTracked?.has(p.puuid),
+        perf: perf.get(p.puuid)!,
+        remake,
       });
       y += ROW_H;
     }
@@ -142,7 +167,15 @@ export async function renderScoreboard(m: MatchDto, assets: AssetSource, opts: S
   return canvas.encode('png');
 }
 
-function drawTeamHeader(ctx: SKRSContext2D, y: number, teamId: 100 | 200, t: TeamDto | undefined, team: ParticipantDto[], remake: boolean, avg: ReturnType<typeof teamAverage> = null) {
+function drawTeamHeader(
+  ctx: SKRSContext2D,
+  y: number,
+  teamId: 100 | 200,
+  t: TeamDto | undefined,
+  team: ParticipantDto[],
+  remake: boolean,
+  avg: ReturnType<typeof teamAverage> = null,
+) {
   ctx.fillStyle = teamId === 100 ? C.blue : C.red;
   rounded(ctx, PAD, y, W - 2 * PAD, TEAM_H, 8);
   ctx.fill();
@@ -186,7 +219,6 @@ function drawTeamHeader(ctx: SKRSContext2D, y: number, teamId: 100 | 200, t: Tea
   ctx.textAlign = 'right';
   ctx.fillText(objectivesText(t), W - PAD - 12, y + 26);
   ctx.textAlign = 'left';
-
 }
 
 function drawRow(
@@ -194,8 +226,15 @@ function drawRow(
   y: number,
   p: ParticipantDto,
   o: {
-    icons: Icons; sd: StaticData | null; maxDmg: number; teamKills: number; minutes: number;
-    focus: boolean; tracked: boolean; perf: { score: number; rank: number; badge: 'MVP' | 'ACE' | null }; remake: boolean;
+    icons: Icons;
+    sd: StaticData | null;
+    maxDmg: number;
+    teamKills: number;
+    minutes: number;
+    focus: boolean;
+    tracked: boolean;
+    perf: { score: number; rank: number; badge: 'MVP' | 'ACE' | null };
+    remake: boolean;
   },
 ) {
   const mid = y + ROW_H / 2;
@@ -227,7 +266,9 @@ function drawRow(
   icon(ctx, s2 ?? null, COL.spells, mid + 1, 21, 4);
   const [ks, sub] = o.icons.runes.get(p.puuid) ?? [];
   ctx.fillStyle = '#0d0e10';
-  ctx.beginPath(); ctx.arc(COL.runes + 11, mid - 11, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(COL.runes + 11, mid - 11, 11, 0, Math.PI * 2);
+  ctx.fill();
   icon(ctx, ks ?? null, COL.runes, mid - 22, 22, 11);
   icon(ctx, sub ?? null, COL.runes + 3, mid + 3, 16, 8);
 
@@ -274,9 +315,11 @@ function drawRow(
   ctx.font = font(600, 15);
   ctx.fillText(p.totalDamageDealtToChampions.toLocaleString('en-US'), COL.dmg + bw / 2, mid - 4);
   ctx.fillStyle = '#2b2e35';
-  rounded(ctx, COL.dmg, mid + 6, bw, 8, 4); ctx.fill();
+  rounded(ctx, COL.dmg, mid + 6, bw, 8, 4);
+  ctx.fill();
   ctx.fillStyle = p.teamId === 100 ? C.blueAccent : C.redAccent;
-  rounded(ctx, COL.dmg, mid + 6, Math.max(6, bw * frac), 8, 4); ctx.fill();
+  rounded(ctx, COL.dmg, mid + 6, Math.max(6, bw * frac), 8, 4);
+  ctx.fill();
 
   // CS
   const cs = p.totalMinionsKilled + p.neutralMinionsKilled;

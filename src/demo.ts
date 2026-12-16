@@ -11,7 +11,9 @@ import { TerminalSink } from './sinks/terminalSink.ts';
  */
 let t = Date.UTC(2026, 10, 8, 15, 0, 0); // Sun 8 Nov, 16:00 Ljubljana
 const clock = { now: () => t };
-const advance = (min: number) => { t += min * 60_000; };
+const advance = (min: number) => {
+  t += min * 60_000;
+};
 
 const mock = new MockRiot(clock, mulberry32(7)); // seeded: same demo every run
 const { service, db } = bootstrap({
@@ -29,7 +31,11 @@ const miha = mock.addAccount('Miha Kranjc', 'SLO', 'EUW1', [{ queueType: 'RANKED
 const luka = mock.addAccount('tilted luka', '420', 'EUN1', [{ queueType: 'RANKED_SOLO_5x5', tier: 'SILVER', rank: 'IV', lp: 8, wins: 30, losses: 41 }]);
 
 const G = 'demo-server';
-for (const [region, id] of [['EUW', 'Jan#EUW'], ['EUW', 'Miha Kranjc#SLO'], ['EUNE', 'tilted luka#420']] as const) {
+for (const [region, id] of [
+  ['EUW', 'Jan#EUW'],
+  ['EUW', 'Miha Kranjc#SLO'],
+  ['EUNE', 'tilted luka#420'],
+] as const) {
   const r = await service.addPlayer(G, region, id);
   console.log(`tracking ${r.player.game_name}#${r.player.tag_line} (${r.player.platform})`);
 }
@@ -41,12 +47,24 @@ async function tick(label: string) {
 
 // 1. Jan wins and promotes to Platinum
 advance(35);
-mock.play({ players: [{ puuid: jan.puuid, team: 100, champion: 'Ahri' }], winner: 100, lp: { [jan.puuid]: 23 }, stats: { kills: 11, deaths: 2, assists: 7, tripleKills: 1 } });
+mock.play({
+  players: [{ puuid: jan.puuid, team: 100, champion: 'Ahri' }],
+  winner: 100,
+  lp: { [jan.puuid]: 23 },
+  stats: { kills: 11, deaths: 2, assists: 7, tripleKills: 1 },
+});
 await tick('Jan promo game');
 
 // 2. Jan + Miha duo, lose; league-v4 lags one read for both
 advance(40);
-mock.play({ players: [{ puuid: jan.puuid, team: 200, champion: 'Jinx' }, { puuid: miha.puuid, team: 200, champion: 'Thresh' }], winner: 100, lagReads: 2 });
+mock.play({
+  players: [
+    { puuid: jan.puuid, team: 200, champion: 'Jinx' },
+    { puuid: miha.puuid, team: 200, champion: 'Thresh' },
+  ],
+  winner: 100,
+  lagReads: 2,
+});
 await tick('duo game finished, ladder not updated yet');
 advance(2);
 await tick('ladder caught up');
@@ -56,7 +74,12 @@ advance(10);
 mock.play({ players: [{ puuid: luka.puuid, team: 100 }], winner: 100, remake: true });
 await tick('remake');
 advance(32);
-mock.play({ players: [{ puuid: luka.puuid, team: 100, champion: 'Yasuo' }], winner: 200, lp: { [luka.puuid]: -19 }, stats: { kills: 1, deaths: 12, assists: 3 } });
+mock.play({
+  players: [{ puuid: luka.puuid, team: 100, champion: 'Yasuo' }],
+  winner: 200,
+  lp: { [luka.puuid]: -19 },
+  stats: { kills: 1, deaths: 12, assists: 3 },
+});
 await tick('luka demotes');
 
 // 4. Miha dodges

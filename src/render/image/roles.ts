@@ -3,12 +3,19 @@ import { C, createCanvas, decode, ensureFonts, fit, font, icon, pill, rounded } 
 
 /** /roles card: winrate, KDA and best champions per position over recent ranked games. */
 
-export interface RoleChamp { championId: number; championName: string; wins: number; games: number }
+export interface RoleChamp {
+  championId: number;
+  championName: string;
+  wins: number;
+  games: number;
+}
 export interface RoleRow {
   role: 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
   games: number;
   wins: number;
-  k: number; d: number; a: number; // averages
+  k: number;
+  d: number;
+  a: number; // averages
   csPerMin: number;
   kp: number | null; // 0..1
   champs: RoleChamp[]; // most played first, up to 3
@@ -27,7 +34,11 @@ export interface RolesCard {
 export const ROLE_ORDER: RoleRow['role'][] = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 const LABEL: Record<RoleRow['role'], string> = { TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'Bot', UTILITY: 'Support' };
 
-const W = 1040, PAD = 24, HEAD = 108, ROW = 88, GAP = 10;
+const W = 1040,
+  PAD = 24,
+  HEAD = 108,
+  ROW = 88,
+  GAP = 10;
 
 export async function renderRoles(d: RolesCard, assets: AssetSource | null): Promise<Buffer> {
   ensureFonts();
@@ -59,14 +70,22 @@ export async function renderRoles(d: RolesCard, assets: AssetSource | null): Pro
   const COL = { role: PAD + 18, bar: PAD + 150, wr: PAD + 360, kda: PAD + 470, cs: PAD + 610, champs: PAD + 700 };
   ctx.fillStyle = C.faint;
   ctx.font = font(600, 12);
-  for (const [k, t] of [['bar', 'GAMES'], ['wr', 'WINRATE'], ['kda', 'KDA'], ['cs', 'CS/MIN'], ['champs', 'TOP CHAMPIONS']] as const) ctx.fillText(t, COL[k], HEAD - 8);
+  for (const [k, t] of [
+    ['bar', 'GAMES'],
+    ['wr', 'WINRATE'],
+    ['kda', 'KDA'],
+    ['cs', 'CS/MIN'],
+    ['champs', 'TOP CHAMPIONS'],
+  ] as const)
+    ctx.fillText(t, COL[k], HEAD - 8);
 
   const maxGames = Math.max(1, ...d.rows.map((r) => r.games));
   d.rows.forEach((r, i) => {
     const y = HEAD + i * (ROW + GAP);
     const empty = r.games === 0;
     ctx.fillStyle = r.role === d.best ? 'rgba(63,185,80,0.10)' : r.role === d.worst ? 'rgba(248,81,73,0.09)' : C.panel;
-    rounded(ctx, PAD, y, W - 2 * PAD, ROW, 10); ctx.fill();
+    rounded(ctx, PAD, y, W - 2 * PAD, ROW, 10);
+    ctx.fill();
     ctx.globalAlpha = empty ? 0.45 : 1;
     const mid = y + ROW / 2;
 
@@ -79,14 +98,20 @@ export async function renderRoles(d: RolesCard, assets: AssetSource | null): Pro
     // games: bar + count
     const bw = 170;
     ctx.fillStyle = 'rgba(255,255,255,0.07)';
-    rounded(ctx, COL.bar, mid - 5, bw, 10, 5); ctx.fill();
+    rounded(ctx, COL.bar, mid - 5, bw, 10, 5);
+    ctx.fill();
     if (r.games) {
       ctx.fillStyle = '#8b97ff';
-      rounded(ctx, COL.bar, mid - 5, Math.max(10, (r.games / maxGames) * bw), 10, 5); ctx.fill();
+      rounded(ctx, COL.bar, mid - 5, Math.max(10, (r.games / maxGames) * bw), 10, 5);
+      ctx.fill();
     }
     ctx.fillStyle = C.sub;
     ctx.font = font(600, 14);
-    ctx.fillText(empty ? 'no games' : `${r.games} game${r.games === 1 ? '' : 's'} · ${Math.round((r.games / Math.max(1, d.sample)) * 100)}%`, COL.bar, mid + 26);
+    ctx.fillText(
+      empty ? 'no games' : `${r.games} game${r.games === 1 ? '' : 's'} · ${Math.round((r.games / Math.max(1, d.sample)) * 100)}%`,
+      COL.bar,
+      mid + 26,
+    );
 
     if (!empty) {
       const wr = r.wins / r.games;

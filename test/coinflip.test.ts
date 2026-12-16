@@ -32,7 +32,10 @@ test('coinflip solo: call it right for 2×, wrong loses the bet; flip again butt
   assert.equal(casino.balance('u1'), 1100);
   assert.equal(win.files[0]!.name, 'coin.png');
   const again = (win.components![0] as any).components;
-  assert.deepEqual(again.map((b: any) => b.custom_id), ['cas:cfh:u1:100', 'cas:cft:u1:100']);
+  assert.deepEqual(
+    again.map((b: any) => b.custom_id),
+    ['cas:cfh:u1:100', 'cas:cft:u1:100'],
+  );
   const lose = await casino.coinflipSolo('g1', 'c1', 'u1', '100', 'tails');
   assert.match(lose.embed.description!, /Lost −100/);
   assert.equal(casino.balance('u1'), 1000);
@@ -52,7 +55,7 @@ test('coinflip duel: only the challenged player accepts; the winner takes both s
   const done = await casino.coinflipAccept(id, 'u2');
   assert.match(done.embed.description!, /it's \*\*tails\*\*!/);
   assert.match(done.embed.description!, /🏆 <@u2> wins \*\*400\*\* · <@u1> −200/);
-  assert.equal(done.content, '', 'the result doesn\'t ping again');
+  assert.equal(done.content, '', "the result doesn't ping again");
   assert.equal(casino.balance('u2'), 1200);
   assert.equal(casino.balance('u1'), 800);
   // clicking it again changes nothing

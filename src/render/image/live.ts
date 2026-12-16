@@ -67,7 +67,13 @@ interface Icons {
 }
 
 async function loadIcons(d: LiveData, assets: AssetSource, sd: StaticData | null): Promise<Icons> {
-  const get = (url: string | null) => (url ? assets.image(url).then(decode).catch(() => null) : Promise.resolve(null));
+  const get = (url: string | null) =>
+    url
+      ? assets
+          .image(url)
+          .then(decode)
+          .catch(() => null)
+      : Promise.resolve(null);
   const icons: Icons = { champ: new Map(), spell: new Map(), perk: new Map(), emblem: new Map() };
   const champs = new Set([...d.players.map((p) => p.championId), ...d.bans.map((b) => b.championId)].filter((c) => c > 0));
   const spells = new Set(d.players.flatMap((p) => p.spells));
@@ -127,7 +133,15 @@ export async function renderLive(d: LiveData, assets: AssetSource): Promise<Buff
   teams.forEach((team, i) => {
     if (i) y += GAP;
     const teamId = team[0]!.teamId as 100 | 200;
-    drawTeamHeader(ctx, y, teamId, d.bans.filter((b) => b.teamId === teamId), icons, sd, teamAverage(team));
+    drawTeamHeader(
+      ctx,
+      y,
+      teamId,
+      d.bans.filter((b) => b.teamId === teamId),
+      icons,
+      sd,
+      teamAverage(team),
+    );
     y += TEAM_H;
     for (const p of team) {
       drawRow(ctx, y, p, icons, sd);
@@ -142,15 +156,29 @@ export async function renderLive(d: LiveData, assets: AssetSource): Promise<Buff
  * Unranked and hidden players are left out; null when nobody is ranked.
  */
 export function teamAverage(team: LivePlayer[]): { rank: Rank; ranked: number } | null {
-  const vals = team.map((p) => {
-    if (!p.rank) return null;
-    try { return absoluteLp(p.rank); } catch { return null; }
-  }).filter((v): v is number => v !== null);
+  const vals = team
+    .map((p) => {
+      if (!p.rank) return null;
+      try {
+        return absoluteLp(p.rank);
+      } catch {
+        return null;
+      }
+    })
+    .filter((v): v is number => v !== null);
   if (!vals.length) return null;
   return { rank: rankAt(Math.round(vals.reduce((s, v) => s + v, 0) / vals.length)) as Rank, ranked: vals.length };
 }
 
-function drawTeamHeader(ctx: SKRSContext2D, y: number, teamId: 100 | 200, bans: { championId: number }[], icons: Icons, sd: StaticData | null, avg: ReturnType<typeof teamAverage>) {
+function drawTeamHeader(
+  ctx: SKRSContext2D,
+  y: number,
+  teamId: 100 | 200,
+  bans: { championId: number }[],
+  icons: Icons,
+  sd: StaticData | null,
+  avg: ReturnType<typeof teamAverage>,
+) {
   ctx.fillStyle = teamId === 100 ? C.blue : C.red;
   rounded(ctx, PAD, y, W - 2 * PAD, TEAM_H, 8);
   ctx.fill();

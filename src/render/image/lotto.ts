@@ -7,18 +7,25 @@ import { short } from '../../core/num.ts';
  * Discord account are grey (they can't be paid, so they can't win).
  */
 
-export interface LottoEntryView { name: string; tickets: number; linked: boolean; winner?: boolean }
+export interface LottoEntryView {
+  name: string;
+  tickets: number;
+  linked: boolean;
+  winner?: boolean;
+}
 export interface LottoView {
-  title: string;          // "DAILY LOTTO · Sun 6 Dec"
+  title: string; // "DAILY LOTTO · Sun 6 Dec"
   pot: number;
-  subtitle: string;       // "12 tickets · draws at 00:10 (in 3h 12m)"
+  subtitle: string; // "12 tickets · draws at 00:10 (in 3h 12m)"
   entries: LottoEntryView[];
-  banner?: string;        // after the draw: "WINNER: Kitten · +53,328"
-  footer?: string;        // e.g. last winner
+  banner?: string; // after the draw: "WINNER: Kitten · +53,328"
+  footer?: string; // e.g. last winner
 }
 
-const W = 640, PAD = 24, ROW = 40, MAX_ROWS = 12;
-const fmt = short;
+const W = 640,
+  PAD = 24,
+  ROW = 40,
+  MAX_ROWS = 12;
 
 function ticket(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, color: string) {
   // a ticket: a rounded rectangle with a notch bitten out of each side
@@ -65,8 +72,8 @@ export async function renderLotto(v: LottoView): Promise<Buffer> {
   ctx.fillText(v.title.toUpperCase(), PAD + 80, PAD + 18);
   ctx.fillStyle = C.gold;
   ctx.font = font(700, 44);
-  ctx.fillText(fmt(v.pot), PAD + 78, PAD + 62);
-  const potW = ctx.measureText(fmt(v.pot)).width;
+  ctx.fillText(short(v.pot), PAD + 78, PAD + 62);
+  const potW = ctx.measureText(short(v.pot)).width;
   ctx.fillStyle = C.sub;
   ctx.font = font(600, 16);
   ctx.fillText('points in the pot', PAD + 86 + potW, PAD + 60);
@@ -97,7 +104,9 @@ export async function renderLotto(v: LottoView): Promise<Buffer> {
     ctx.fillText('No tickets yet: every game played today is a ticket.', PAD, y + 26);
     y += ROW;
   }
-  const nameW = 170, barX = PAD + nameW + 12, barW = W - PAD - barX - 140;
+  const nameW = 170,
+    barX = PAD + nameW + 12,
+    barW = W - PAD - barX - 140;
   for (const e of rows) {
     const share = e.linked && winnable ? e.tickets / winnable : 0;
     const color = e.winner ? C.gold : e.linked ? '#b28dff' : '#4a4d55';

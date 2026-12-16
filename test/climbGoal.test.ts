@@ -20,5 +20,8 @@ test('$pts in the climb server shows PoianecTheBeast#EUW progress to Diamond IV'
 test('$pts in other servers has no climb field', () => {
   const { service } = setup();
   const r = service.bets.pointsReply('g1', 'u1');
-  assert.equal((r.embed.fields ?? []).some((x) => x.name.includes('PoianecTheBeast')), false);
+  assert.equal(
+    (r.embed.fields ?? []).some((x) => x.name.includes('PoianecTheBeast')),
+    false,
+  );
 });

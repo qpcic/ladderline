@@ -15,13 +15,17 @@ function fakeMsg(content: string, authorId: string, channelId: string) {
   return {
     replies,
     msg: {
-      content, channelId, guildId: 'g1',
+      content,
+      channelId,
+      guildId: 'g1',
       author: { id: authorId, bot: false },
       member: null,
       mentions: { users: { find: () => undefined } },
       channel: { sendTyping: async () => {} },
       attachments: { find: () => undefined },
-      reply: async (r: (typeof replies)[number]) => { replies.push(r); },
+      reply: async (r: (typeof replies)[number]) => {
+        replies.push(r);
+      },
     },
   };
 }
@@ -36,9 +40,21 @@ async function world() {
   await service.addPlayer('g1', 'EUW', 'Purge Me#EUW');
   await service.addPlayer('g2', 'EUW', 'Purge Me#EUW');
   clock.advance(35 * MIN);
-  mock.play({ players: [{ puuid: a.puuid, team: 100 }, { puuid: b.puuid, team: 200 }], winner: 100, lp: { [a.puuid]: 20, [b.puuid]: -15 } });
+  mock.play({
+    players: [
+      { puuid: a.puuid, team: 100 },
+      { puuid: b.puuid, team: 200 },
+    ],
+    winner: 100,
+    lp: { [a.puuid]: 20, [b.puuid]: -15 },
+  });
   await service.tick();
-  const handler = createPrefixHandler(service, '$', () => 'bot', () => {});
+  const handler = createPrefixHandler(
+    service,
+    '$',
+    () => 'bot',
+    () => {},
+  );
   const run = async (text: string, author = 'owner', channel = 'console') => {
     const f = fakeMsg(text, author, channel);
     await handler(f.msg as never);

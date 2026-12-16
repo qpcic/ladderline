@@ -40,8 +40,16 @@ const ROW_H = 68;
 const FOOT_H = 36;
 
 const TIER_COLOR: Record<string, string> = {
-  IRON: '#8a8282', BRONZE: '#b77b56', SILVER: '#b4bfcb', GOLD: '#e6bd5a', PLATINUM: '#4fc1bc', EMERALD: '#3ccb84',
-  DIAMOND: '#7f9eff', MASTER: '#c879e8', GRANDMASTER: '#f0645c', CHALLENGER: '#f8d98a',
+  IRON: '#8a8282',
+  BRONZE: '#b77b56',
+  SILVER: '#b4bfcb',
+  GOLD: '#e6bd5a',
+  PLATINUM: '#4fc1bc',
+  EMERALD: '#3ccb84',
+  DIAMOND: '#7f9eff',
+  MASTER: '#c879e8',
+  GRANDMASTER: '#f0645c',
+  CHALLENGER: '#f8d98a',
 };
 
 const COL = { champ: PAD + 22, name: PAD + 84, kda: 400, result: 545, lp: W - PAD - 22 };
@@ -49,8 +57,9 @@ const COL = { champ: PAD + 22, name: PAD + 84, kda: 400, result: 545, lp: W - PA
 export async function renderRecap(h: RecapHeader, games: RecapGame[], assets: AssetSource | null): Promise<Buffer> {
   ensureFonts();
   const sd: StaticData | null = assets && games[0] ? await assets.staticData(games[0].gameVersion).catch(() => null) : null;
-  const icons: (Image | null)[] = await Promise.all(games.map(async (g) =>
-    assets && sd ? decode(await assets.image(assets.championUrl(sd, g.championId, g.championName))) : null));
+  const icons: (Image | null)[] = await Promise.all(
+    games.map(async (g) => (assets && sd ? decode(await assets.image(assets.championUrl(sd, g.championId, g.championName))) : null)),
+  );
 
   const footer = h.hiddenCount > 0 || h.pending > 0;
   const H = HEAD_H + games.length * ROW_H + (footer ? FOOT_H : 12);
@@ -171,7 +180,7 @@ function drawGame(ctx: SKRSContext2D, y: number, g: RecapGame, img: Image | null
   } else {
     ctx.font = font(600, 15);
     ctx.fillStyle = C.sub;
-    ctx.fillText(g.result === 'remake' ? '±0 LP' : g.lpNote ?? '? LP', COL.lp, mid + 6);
+    ctx.fillText(g.result === 'remake' ? '±0 LP' : (g.lpNote ?? '? LP'), COL.lp, mid + 6);
   }
   ctx.textAlign = 'left';
 }

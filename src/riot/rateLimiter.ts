@@ -35,8 +35,7 @@ export class SlidingWindowLimiter {
   ) {}
 
   setWindows(w: Window[]): void {
-    const same = w.length === this.windows.length &&
-      w.every((x, i) => x.count === this.windows[i]?.count && x.windowMs === this.windows[i]?.windowMs);
+    const same = w.length === this.windows.length && w.every((x, i) => x.count === this.windows[i]?.count && x.windowMs === this.windows[i]?.windowMs);
     if (!same) this.windows = w;
   }
 

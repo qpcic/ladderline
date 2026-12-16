@@ -9,21 +9,31 @@ import { setup } from './helpers.ts';
 const MIN = 60_000;
 
 test('assignRoles resolves conflicts for the best total', () => {
-  const r = assignRoles(new Map([
-    ['a', { MIDDLE: 10, TOP: 8 }],
-    ['b', { MIDDLE: 12 }],
-    ['c', { JUNGLE: 9 }],
-    ['d', { BOTTOM: 7 }],
-    ['e', { UTILITY: 6, BOTTOM: 1 }],
-  ]));
+  const r = assignRoles(
+    new Map([
+      ['a', { MIDDLE: 10, TOP: 8 }],
+      ['b', { MIDDLE: 12 }],
+      ['c', { JUNGLE: 9 }],
+      ['d', { BOTTOM: 7 }],
+      ['e', { UTILITY: 6, BOTTOM: 1 }],
+    ]),
+  );
   assert.deepEqual(Object.fromEntries(r), { a: 'TOP', b: 'MIDDLE', c: 'JUNGLE', d: 'BOTTOM', e: 'UTILITY' });
 });
 
 test('topBans: top 3 winrate among 10 most played, min 5 games per champion', () => {
   const c = (n: string, games: number, wins: number) => ({ championId: 1, championName: n, games, wins, version: '1.1' });
   const bans = topBans([c('A', 10, 5), c('B', 6, 5), c('C', 5, 4), c('Fluke', 3, 3), c('E', 8, 2), c('One', 1, 1)]);
-  assert.deepEqual(bans.map((b) => b.championName), ['B', 'C', 'A'], '3W 0L and 1-game picks are ignored');
-  assert.deepEqual(topBans([c('A', 9, 5), c('B', 4, 4), c('C', 2, 2)]).map((b) => b.championName), ['A'], 'fewer than 3 if not enough qualify');
+  assert.deepEqual(
+    bans.map((b) => b.championName),
+    ['B', 'C', 'A'],
+    '3W 0L and 1-game picks are ignored',
+  );
+  assert.deepEqual(
+    topBans([c('A', 9, 5), c('B', 4, 4), c('C', 2, 2)]).map((b) => b.championName),
+    ['A'],
+    'fewer than 3 if not enough qualify',
+  );
   assert.deepEqual(topBans([c('A', 4, 4), c('B', 3, 1)]), [], 'none if nobody has 5 games');
 });
 
@@ -67,9 +77,16 @@ test('scoutTeam: finds the five-stack, roles, picks and bans from one name', asy
   assert.equal(repo.getKv('ranked5s_queue_id'), String(MOCK_FIVES_QUEUE), 'and cached');
   assert.equal(r.sample, 42);
   assert.deepEqual(r.queues, { flex: 30, fives: 12, solo: 0 });
-  assert.deepEqual(r.members.map((m) => [m.role, m.name]), [
-    ['TOP', 'Enemy Top'], ['JUNGLE', 'Enemy Jg'], ['MIDDLE', 'Enemy Mid'], ['BOTTOM', 'Enemy Adc'], ['UTILITY', 'Enemy Sup'],
-  ]);
+  assert.deepEqual(
+    r.members.map((m) => [m.role, m.name]),
+    [
+      ['TOP', 'Enemy Top'],
+      ['JUNGLE', 'Enemy Jg'],
+      ['MIDDLE', 'Enemy Mid'],
+      ['BOTTOM', 'Enemy Adc'],
+      ['UTILITY', 'Enemy Sup'],
+    ],
+  );
   assert.ok(!r.members.some((m) => m.puuid === randy.puuid), 'occasional filler is not on the team');
   const midR = r.members.find((m) => m.role === 'MIDDLE')!;
   assert.equal(midR.bans[0]!.championName, 'Syndra');
@@ -95,7 +112,8 @@ test('Ranked 5s carries 90% weight: 5s picks beat flex-only stomps, 5s teammates
   const { banScore, FIVES_WEIGHT } = await import('../src/core/scout.ts');
   assert.equal(FIVES_WEIGHT, 0.9);
   // 46 games: 12 in 5s (weight 3.45 each), 34 flex (0.135 each)
-  const w5 = (0.9 * 46) / 12, wf = (0.1 * 46) / 34;
+  const w5 = (0.9 * 46) / 12,
+    wf = (0.1 * 46) / 34;
   const flexStomp = { games: 10, wins: 9, wGames: 10 * wf, wWins: 9 * wf };
   const fivesMain = { games: 6, wins: 4, wGames: 6 * w5, wWins: 4 * w5 };
   assert.ok(banScore(fivesMain) > banScore(flexStomp));
@@ -109,7 +127,12 @@ test('Ranked 5s carries 90% weight: 5s picks beat flex-only stomps, 5s teammates
   for (let g = 0; g < 40; g++) {
     clock.advance(45 * MIN);
     const fives = g % 4 === 0; // 10 x 5s, 30 x flex
-    const players = ids.map((a, i) => ({ puuid: a.puuid, team: 100 as const, role: roles[i], champion: i === 2 ? (fives ? 'Ahri' : 'Zed') : ['Garen', 'Vi', '', 'Jinx', 'Lulu'][i] }));
+    const players = ids.map((a, i) => ({
+      puuid: a.puuid,
+      team: 100 as const,
+      role: roles[i],
+      champion: i === 2 ? (fives ? 'Ahri' : 'Zed') : ['Garen', 'Vi', '', 'Jinx', 'Lulu'][i],
+    }));
     if (!fives) players[4] = { puuid: flexPal.puuid, team: 100, role: 'UTILITY', champion: 'Braum' }; // flex: different support
     const win = fives ? g % 20 !== 0 : true; // 5s: 8W 2L, flex: everything won
     mock.play({ players, winner: win ? 100 : 200, queueId: fives ? MOCK_FIVES_QUEUE : 440 });
@@ -142,18 +165,54 @@ test('scout several players: each from their own games, roles fitted, "together"
     const duo = solo.slice(3).map((m) => ({ puuid: m.a.puuid, team: 100 as const, role: m.role, champion: m.pool[g % 2]! }));
     mock.play({ players: g < 6 ? duo : [duo[g % 2]!], winner: 100, queueId: g % 4 ? 420 : 440 });
   }
-  const r = await runCommand(service, { callerId: 'u1', guildId: null, canManageGuild: false, style: '/', name: 'scout', riotIds: solo.map((m) => `${m.a.gameName}#${m.a.tagLine}`), region: 'EUNE' });
+  const r = await runCommand(service, {
+    callerId: 'u1',
+    guildId: null,
+    canManageGuild: false,
+    style: '/',
+    name: 'scout',
+    riotIds: solo.map((m) => `${m.a.gameName}#${m.a.tagLine}`),
+    region: 'EUNE',
+  });
   assert.equal(r.files[0]!.name, 'scout.png');
   if (process.env.WRITE_PREVIEWS) (await import('node:fs')).writeFileSync('/tmp/scout-multi.png', r.files[0]!.data);
 
   const { scoutPlayers } = await import('../src/core/scout.ts');
-  const rep = await scoutPlayers((service as unknown as { repo: never }).repo, ctx.riot, solo.map((m) => ({ puuid: m.a.puuid, name: m.a.gameName, tag: m.a.tagLine, platform: 'EUN1' as const })));
+  const rep = await scoutPlayers(
+    (service as unknown as { repo: never }).repo,
+    ctx.riot,
+    solo.map((m) => ({ puuid: m.a.puuid, name: m.a.gameName, tag: m.a.tagLine, platform: 'EUN1' as const })),
+  );
   assert.equal(rep.mode, 'individual');
-  assert.deepEqual(rep.members.map((m) => [m.name, m.role]), [['Solo Top', 'TOP'], ['Solo Jg', 'JUNGLE'], ['Solo Mid', 'MIDDLE'], ['Duo Adc', 'BOTTOM'], ['Duo Sup', 'UTILITY']]);
+  assert.deepEqual(
+    rep.members.map((m) => [m.name, m.role]),
+    [
+      ['Solo Top', 'TOP'],
+      ['Solo Jg', 'JUNGLE'],
+      ['Solo Mid', 'MIDDLE'],
+      ['Duo Adc', 'BOTTOM'],
+      ['Duo Sup', 'UTILITY'],
+    ],
+  );
   assert.equal(rep.together, 6, 'only the bot lane duo games');
-  assert.deepEqual(rep.members.map((m) => m.games), [12, 12, 12, 9, 9], 'each from their own games');
+  assert.deepEqual(
+    rep.members.map((m) => m.games),
+    [12, 12, 12, 9, 9],
+    'each from their own games',
+  );
 
-  await assert.rejects(runCommand(service, { callerId: 'u1', guildId: null, canManageGuild: false, style: '/', name: 'scout', riotIds: ['Solo Top#EUNE', 'Nobody#XYZ'], region: 'EUNE' }), /not found: \*\*Nobody#XYZ/);
+  await assert.rejects(
+    runCommand(service, {
+      callerId: 'u1',
+      guildId: null,
+      canManageGuild: false,
+      style: '/',
+      name: 'scout',
+      riotIds: ['Solo Top#EUNE', 'Nobody#XYZ'],
+      region: 'EUNE',
+    }),
+    /not found: \*\*Nobody#XYZ/,
+  );
 });
 
 test('$scout with several comma-separated players and one region', () => {
@@ -175,22 +234,45 @@ test('$scout with several comma-separated players and one region', () => {
 test('scout 2 of a five-stack: the given two are kept, the other three roles filled with their teammates', async () => {
   const { service, team, randy, riot } = premade();
   const given = [team[0]!, team[1]!]; // top + jungle
-  const r = await runCommand(service, { callerId: 'u1', guildId: null, canManageGuild: false, style: '/', name: 'scout', riotIds: given.map((m) => `${m.a.gameName}#${m.a.tagLine}`), region: 'EUNE' });
+  const r = await runCommand(service, {
+    callerId: 'u1',
+    guildId: null,
+    canManageGuild: false,
+    style: '/',
+    name: 'scout',
+    riotIds: given.map((m) => `${m.a.gameName}#${m.a.tagLine}`),
+    region: 'EUNE',
+  });
   assert.equal(r.files[0]!.name, 'scout.png');
   if (process.env.WRITE_PREVIEWS) (await import('node:fs')).writeFileSync('/tmp/scout-fill.png', r.files[0]!.data);
 
   const { scoutPlayers } = await import('../src/core/scout.ts');
-  const rep = await scoutPlayers((service as unknown as { repo: never }).repo, riot, given.map((m) => ({ puuid: m.a.puuid, name: m.a.gameName, tag: m.a.tagLine, platform: 'EUN1' as const })));
+  const rep = await scoutPlayers(
+    (service as unknown as { repo: never }).repo,
+    riot,
+    given.map((m) => ({ puuid: m.a.puuid, name: m.a.gameName, tag: m.a.tagLine, platform: 'EUN1' as const })),
+  );
   assert.equal(rep.filled, 3);
-  assert.deepEqual(rep.members.map((m) => [m.name, m.role, m.isTarget]), [
-    ['Enemy Top', 'TOP', true], ['Enemy Jg', 'JUNGLE', true], ['Enemy Mid', 'MIDDLE', false], ['Enemy Adc', 'BOTTOM', false], ['Enemy Sup', 'UTILITY', false],
-  ]);
+  assert.deepEqual(
+    rep.members.map((m) => [m.name, m.role, m.isTarget]),
+    [
+      ['Enemy Top', 'TOP', true],
+      ['Enemy Jg', 'JUNGLE', true],
+      ['Enemy Mid', 'MIDDLE', false],
+      ['Enemy Adc', 'BOTTOM', false],
+      ['Enemy Sup', 'UTILITY', false],
+    ],
+  );
   assert.ok(!rep.members.some((m) => m.puuid === randy.puuid), 'occasional filler not picked over the regular support');
 });
 
 test('pasted Riot IDs: invisible marks and "Name #TAG" spacing are cleaned, unicode names work', () => {
   const ctx = { callerId: '1', guildId: 'g', canManageGuild: false };
-  const p = parsePrefix('$scout \u2066\u2066Bc Petanek\u2069 #\u2066EUNE1\u2069\u2069, \u2066\u2066hrac lolka 2\u2069 #\u2066EUNE\u2069\u2069, \u2066\u2066BrokenHeartNami\u2069 #\u2066Nami\u2069\u2069, \u2066\u2066smazak nitram\u2069 #\u2066eunak\u2069\u2069 EUNE', '$', ctx)!;
+  const p = parsePrefix(
+    '$scout \u2066\u2066Bc Petanek\u2069 #\u2066EUNE1\u2069\u2069, \u2066\u2066hrac lolka 2\u2069 #\u2066EUNE\u2069\u2069, \u2066\u2066BrokenHeartNami\u2069 #\u2066Nami\u2069\u2069, \u2066\u2066smazak nitram\u2069 #\u2066eunak\u2069\u2069 EUNE',
+    '$',
+    ctx,
+  )!;
   assert.deepEqual(p.riotIds, ['Bc Petanek#EUNE1', 'hrac lolka 2#EUNE', 'BrokenHeartNami#Nami', 'smazak nitram#eunak']);
   assert.equal(p.region, 'EUNE');
   // "eune" at the start is part of the name; the region is only ever the last word
@@ -217,16 +299,44 @@ test('scout sample: 30 games, Ranked 5s first, then the newest Flex / Solo games
 test('OTP badge: one champion in 60%+ of 8+ games, and it goes to the front of the bans', async () => {
   const { markOtps } = await import('../src/core/scout.ts');
   const champ = (name: string, games: number) => ({ championId: 1, championName: name, games, wins: games, wGames: games, wWins: games, version: '1' });
-  const member = (name: string, games: number, pool: ReturnType<typeof champ>[]) => ({ puuid: name, name, tag: 'X', role: null, roleShare: 0, games, wins: 0, mostPlayed: pool, bans: [], isTarget: false });
+  const member = (name: string, games: number, pool: ReturnType<typeof champ>[]) => ({
+    puuid: name,
+    name,
+    tag: 'X',
+    role: null,
+    roleShare: 0,
+    games,
+    wins: 0,
+    mostPlayed: pool,
+    bans: [],
+    isTarget: false,
+  });
   const r = markOtps({
     target: { puuid: 'a', name: 'A', tag: 'X', platform: 'EUN1' },
-    members: [member('Otp', 20, [champ('Yasuo', 15), champ('Yone', 5)]), member('Flexible', 20, [champ('Ahri', 6), champ('Lux', 6)]), member('Few', 5, [champ('Zed', 5)])],
+    members: [
+      member('Otp', 20, [champ('Yasuo', 15), champ('Yone', 5)]),
+      member('Flexible', 20, [champ('Ahri', 6), champ('Lux', 6)]),
+      member('Few', 5, [champ('Zed', 5)]),
+    ],
     priorityBans: [{ ...champ('Ahri', 6), owner: 'Flexible' }],
-    sample: 20, queues: { flex: 20, fives: 0 }, weights: { fives: 1, flex: 1 }, fivesQueueId: null, premadeShare: 0,
+    sample: 20,
+    queues: { flex: 20, fives: 0 },
+    weights: { fives: 1, flex: 1 },
+    fivesQueueId: null,
+    premadeShare: 0,
   });
-  assert.deepEqual(r.members.map((m) => m.otp?.championName ?? null), ['Yasuo', null, null]);
+  assert.deepEqual(
+    r.members.map((m) => m.otp?.championName ?? null),
+    ['Yasuo', null, null],
+  );
   assert.equal(r.members[0]!.otp!.share, 0.75);
-  assert.deepEqual(r.priorityBans.map((b) => [b.championName, !!b.otp]), [['Yasuo', true], ['Ahri', false]]);
+  assert.deepEqual(
+    r.priorityBans.map((b) => [b.championName, !!b.otp]),
+    [
+      ['Yasuo', true],
+      ['Ahri', false],
+    ],
+  );
 });
 
 test('scout budget: two cold 5-player scouts back to back stay under 100 requests; polling waits', async () => {
@@ -235,15 +345,24 @@ test('scout budget: two cold 5-player scouts back to back stay under 100 request
   const mk = (p: string) => ['Top', 'Jg', 'Mid', 'Adc', 'Sup'].map((r) => mock.addAccount(`${p} ${r}`, 'EUNE', 'EUN1'));
   const teams = [mk('Blue'), mk('Red')];
   for (let g = 0; g < 35; g++) {
-    for (const t of teams) for (const a of t) {
-      clock.advance(40 * MIN);
-      mock.play({ players: [{ puuid: a.puuid, team: 100, champion: g % 2 ? 'Ahri' : 'Zed' }], winner: g % 3 ? 100 : 200, queueId: 420 });
-    }
+    for (const t of teams)
+      for (const a of t) {
+        clock.advance(40 * MIN);
+        mock.play({ players: [{ puuid: a.puuid, team: 100, champion: g % 2 ? 'Ahri' : 'Zed' }], winner: g % 3 ? 100 : 200, queueId: 420 });
+      }
   }
   await service.linkUser('u1', 'EUNE', 'Blue Top#EUNE'); // a tracked account so polling has work to do
   const before = riot.requestCount;
   for (const t of teams) {
-    await runCommand(service, { callerId: 'u1', guildId: null, canManageGuild: false, style: '/', name: 'scout', riotIds: t.map((a) => `${a.gameName}#${a.tagLine}`), region: 'EUNE' });
+    await runCommand(service, {
+      callerId: 'u1',
+      guildId: null,
+      canManageGuild: false,
+      style: '/',
+      name: 'scout',
+      riotIds: t.map((a) => `${a.gameName}#${a.tagLine}`),
+      region: 'EUNE',
+    });
     const used = riot.requestCount - before;
     assert.ok(used <= (t === teams[0] ? 50 : 100), `${used} requests after ${t === teams[0] ? 'one scout' : 'two scouts'}`);
   }

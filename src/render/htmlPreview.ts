@@ -10,7 +10,10 @@ function md(s: string): string {
     .map((p, i) =>
       i % 2 === 1
         ? `<pre>${esc(p.replace(/\n$/, ''))}</pre>`
-        : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>'),
+        : esc(p)
+            .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            .replace(/\n/g, '<br>'),
     )
     .join('');
 }
@@ -18,8 +21,13 @@ function md(s: string): string {
 const hex = (n?: number) => `#${(n ?? 0x4f545c).toString(16).padStart(6, '0')}`;
 
 function embedHtml(e: Embed): string {
-  const fields = (e.fields ?? []).map((f) => `<div class="f ${f.inline ? 'inl' : ''}"><div class="fn">${md(f.name)}</div><div class="fv">${md(f.value)}</div></div>`).join('');
-  const foot = [e.footer?.text, e.timestamp ? new Date(e.timestamp).toLocaleString('en-GB') : ''].filter((x): x is string => !!x).map(esc).join(' • ');
+  const fields = (e.fields ?? [])
+    .map((f) => `<div class="f ${f.inline ? 'inl' : ''}"><div class="fn">${md(f.name)}</div><div class="fv">${md(f.value)}</div></div>`)
+    .join('');
+  const foot = [e.footer?.text, e.timestamp ? new Date(e.timestamp).toLocaleString('en-GB') : '']
+    .filter((x): x is string => !!x)
+    .map(esc)
+    .join(' • ');
   return `<div class="embed" style="border-left-color:${hex(e.color)}">
     <div class="body">
       ${e.author ? `<div class="author">${esc(e.author.name)}</div>` : ''}
@@ -32,11 +40,18 @@ function embedHtml(e: Embed): string {
   </div>`;
 }
 
-export interface PreviewMessage { at: number; channel: string; embeds: Embed[] }
+export interface PreviewMessage {
+  at: number;
+  channel: string;
+  embeds: Embed[];
+}
 
 export function renderPreviewPage(messages: PreviewMessage[]): string {
   const body = messages
-    .map((m) => `<div class="msg"><div class="avatar">Z</div><div class="content"><div class="hdr"><span class="name">Zeke</span><span class="bot">APP</span><span class="time">#${esc(m.channel)} · ${new Date(m.at).toLocaleString('en-GB')}</span></div>${m.embeds.map(embedHtml).join('')}</div></div>`)
+    .map(
+      (m) =>
+        `<div class="msg"><div class="avatar">Z</div><div class="content"><div class="hdr"><span class="name">Zeke</span><span class="bot">APP</span><span class="time">#${esc(m.channel)} · ${new Date(m.at).toLocaleString('en-GB')}</span></div>${m.embeds.map(embedHtml).join('')}</div></div>`,
+    )
     .join('');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Zeke preview</title><style>
   body{background:#313338;color:#dbdee1;font:16px/1.375 "gg sans","Noto Sans",Helvetica,Arial,sans-serif;margin:0;padding:16px}

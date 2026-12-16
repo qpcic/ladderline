@@ -7,11 +7,22 @@ import { C, createCanvas, ensureFonts, font, rounded } from './canvas.ts';
 
 const W = 1120;
 const H = 580;
-const PL = 150, PR = 48, PT = 96, PB = 92;
+const PL = 150,
+  PR = 48,
+  PT = 96,
+  PB = 92;
 
 export const TIER_COLOR: Record<string, string> = {
-  IRON: '#7a7272', BRONZE: '#a8714f', SILVER: '#a9b4c0', GOLD: '#e0b552', PLATINUM: '#4fb6b2', EMERALD: '#34c27a',
-  DIAMOND: '#7898ff', MASTER: '#c06be0', GRANDMASTER: '#ec5a52', CHALLENGER: '#f6d27a',
+  IRON: '#7a7272',
+  BRONZE: '#a8714f',
+  SILVER: '#a9b4c0',
+  GOLD: '#e0b552',
+  PLATINUM: '#4fb6b2',
+  EMERALD: '#34c27a',
+  DIAMOND: '#7898ff',
+  MASTER: '#c06be0',
+  GRANDMASTER: '#ec5a52',
+  CHALLENGER: '#f6d27a',
 };
 const DIVS = ['IV', 'III', 'II', 'I'];
 const title = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
@@ -22,7 +33,12 @@ export function rankAt(abs: number): { tier: string; division: string; lp: numbe
   return { tier: TIERS[Math.floor(a / 400)]!, division: DIVS[Math.floor((a % 400) / 100)]!, lp: a % 100 };
 }
 
-export interface GraphPoint { abs: number; win: boolean | null; at: number; label?: string }
+export interface GraphPoint {
+  abs: number;
+  win: boolean | null;
+  at: number;
+  label?: string;
+}
 
 /** Turn stored games into plot points; prepends the pre-first-game LP when known. */
 export function pointsFromHistory(rows: PlayerMatchRow[]): GraphPoint[] {
@@ -75,7 +91,8 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   ctx.fillText(`${wins}W ${losses}L · ${wr}% WR`, W - 28, 70);
   ctx.textAlign = 'left';
 
-  const pw = W - PL - PR, ph = H - PT - PB;
+  const pw = W - PL - PR,
+    ph = H - PT - PB;
   if (pts.length < 2) {
     ctx.fillStyle = C.sub;
     ctx.font = font(600, 20);
@@ -85,7 +102,8 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   }
 
   // ---- scales ----
-  let lo = Math.min(...pts.map((p) => p.abs)), hi = Math.max(...pts.map((p) => p.abs));
+  let lo = Math.min(...pts.map((p) => p.abs)),
+    hi = Math.max(...pts.map((p) => p.abs));
   const span = Math.max(160, hi - lo);
   const padY = span * 0.12;
   lo = Math.floor((lo - padY) / 10) * 10;
@@ -101,7 +119,8 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   ctx.fillRect(PL, PT, pw, ph);
   for (let b = Math.floor(lo / 100) * 100; b < hi; b += 100) {
     const r = rankAt(b);
-    const y0 = Y(Math.min(b + 100, hi)), y1 = Y(Math.max(b, lo));
+    const y0 = Y(Math.min(b + 100, hi)),
+      y1 = Y(Math.max(b, lo));
     ctx.globalAlpha = (b / 100) % 2 === 0 ? 0.1 : 0.06;
     ctx.fillStyle = TIER_COLOR[r.tier] ?? '#888';
     ctx.fillRect(PL, y0, pw, y1 - y0);
@@ -117,7 +136,8 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   ctx.textAlign = 'right';
   for (let b = Math.floor(lo / 100) * 100; b < hi; b += 100) {
     const r = rankAt(b);
-    const yTop = Y(Math.min(b + 100, hi)), yBot = Y(Math.max(b, lo));
+    const yTop = Y(Math.min(b + 100, hi)),
+      yBot = Y(Math.max(b, lo));
     if (yBot - yTop < 16) continue;
     ctx.fillStyle = TIER_COLOR[r.tier] ?? C.sub;
     ctx.font = font(600, 14);
@@ -132,7 +152,10 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   ctx.setLineDash([6, 6]);
   ctx.strokeStyle = 'rgba(245,197,66,0.5)';
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(PL, Y(peak.abs)); ctx.lineTo(PL + pw, Y(peak.abs)); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(PL, Y(peak.abs));
+  ctx.lineTo(PL + pw, Y(peak.abs));
+  ctx.stroke();
   ctx.setLineDash([]);
 
   // ---- area + line ----
@@ -172,8 +195,11 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
     const bx = Math.min(Math.max(x - w / 2, PL + 4), PL + pw - w - 4);
     const by = below ? Math.min(PT + ph - 26, y + 12) : Math.max(PT + 4, y - 32);
     ctx.fillStyle = 'rgba(16,17,20,0.9)';
-    rounded(ctx, bx, by, w, 22, 6); ctx.fill();
-    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
+    rounded(ctx, bx, by, w, 22, 6);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.fillStyle = color;
     ctx.fillText(text, bx + 7, by + 15);
   };
@@ -212,7 +238,8 @@ export function renderLpGraph(pts: GraphPoint[], o: GraphOptions): Buffer {
   ctx.textAlign = 'left';
   for (const w of o.results) {
     ctx.fillStyle = w ? C.win : C.loss;
-    rounded(ctx, sx, sy, cell, Math.max(cell, 10), 3); ctx.fill();
+    rounded(ctx, sx, sy, cell, Math.max(cell, 10), 3);
+    ctx.fill();
     sx += cell + 3;
   }
   return canvas.toBuffer('image/png');

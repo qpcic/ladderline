@@ -8,7 +8,10 @@ import { C, createCanvas, decode, ensureFonts, fit, font, rounded, type Image } 
  * something won.
  */
 
-const CELL = 108, GAP = 10, PAD = 18, BANNER = 44;
+const CELL = 108,
+  GAP = 10,
+  PAD = 18,
+  BANNER = 44;
 const W = PAD * 2 + REELS * CELL + (REELS - 1) * GAP;
 const LINE_COLORS = ['#f5c542', '#4c8dff', '#ff5c6c', '#3fb950', '#b28dff', '#ff9f43', '#4dd0e1', '#f06292', '#aed581', '#90a4ae'];
 
@@ -18,11 +21,14 @@ function itemIcon(sym: { id: number; icon?: string }, assets: AssetSource | null
   if (!assets || (!sym.id && !sym.icon)) return Promise.resolve(null);
   const key = sym.icon ?? String(sym.id);
   if (!icons.has(key)) {
-    icons.set(key, (async () => {
-      if (sym.icon) return decode(await assets.image(sym.icon)).catch(() => null);
-      const sd = await assets.staticData('').catch(() => null);
-      return sd ? decode(await assets.image(assets.itemUrl(sd, sym.id))).catch(() => null) : null;
-    })());
+    icons.set(
+      key,
+      (async () => {
+        if (sym.icon) return decode(await assets.image(sym.icon)).catch(() => null);
+        const sd = await assets.staticData('').catch(() => null);
+        return sd ? decode(await assets.image(assets.itemUrl(sd, sym.id))).catch(() => null) : null;
+      })(),
+    );
   }
   return icons.get(key)!;
 }
@@ -33,8 +39,11 @@ export async function renderSlots(
   assets: AssetSource | null,
   /** Gambler's Blade: squares locked to Wildcards (boosted spins), or the Blade itself to frame */
   extra: {
-    locked?: [number, number][]; blade?: boolean; /** Reaper's Toll: the row that wasn't picked, greyed out */ dimRow?: number;
-    /** Reality Fracture landed (frame it); squares a fracture spin made rarer */ fracture?: boolean; upgraded?: [number, number][];
+    locked?: [number, number][];
+    blade?: boolean;
+    /** Reaper's Toll: the row that wasn't picked, greyed out */ dimRow?: number;
+    /** Reality Fracture landed (frame it); squares a fracture spin made rarer */ fracture?: boolean;
+    upgraded?: [number, number][];
   } = {},
 ): Promise<Buffer> {
   ensureFonts();
@@ -56,7 +65,9 @@ export async function renderSlots(
     const color = banner.mood === 'jackpot' ? C.gold : banner.mood === 'free' ? C.purple : banner.mood === 'win' ? C.win : C.sub;
     if (banner.mood === 'jackpot' || banner.mood === 'free') {
       const g = ctx.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, '#00000000'); g.addColorStop(0.5, `${color}44`); g.addColorStop(1, '#00000000');
+      g.addColorStop(0, '#00000000');
+      g.addColorStop(0.5, `${color}44`);
+      g.addColorStop(1, '#00000000');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, PAD + BANNER - 6);
     }
@@ -78,7 +89,9 @@ export async function renderSlots(
   for (const reel of spin.twilight) {
     const { x, y } = at(reel, 0);
     const g = ctx.createLinearGradient(x, y, x, y + ROWS * CELL + (ROWS - 1) * GAP);
-    g.addColorStop(0, '#ff9f4377'); g.addColorStop(0.5, '#b28dff77'); g.addColorStop(1, '#4c8dff77');
+    g.addColorStop(0, '#ff9f4377');
+    g.addColorStop(0.5, '#b28dff77');
+    g.addColorStop(1, '#4c8dff77');
     rounded(ctx, x - 6, y - 6, CELL + 12, ROWS * CELL + (ROWS - 1) * GAP + 12, 16);
     ctx.fillStyle = g;
     ctx.fill();
@@ -92,7 +105,8 @@ export async function renderSlots(
       ctx.fillStyle = C.panel;
       ctx.fill();
       const img = imgs.get(k);
-      const inset = 12, size = CELL - inset * 2;
+      const inset = 12,
+        size = CELL - inset * 2;
       if (img) {
         ctx.save();
         rounded(ctx, x + inset, y + inset, size, size, 8);
@@ -106,7 +120,8 @@ export async function renderSlots(
         ctx.fillText(fit(ctx, SYM[k].short, CELL - 10), x + CELL / 2, y + CELL / 2 + 5);
         ctx.textAlign = 'left';
       }
-      const hit = won.has(id), sc = scatter.has(id);
+      const hit = won.has(id),
+        sc = scatter.has(id);
       const locked = extra.locked?.some(([r, w]) => r === reel && w === row) ?? false;
       const struck = spin.struck?.some(([r, w]) => r === reel && w === row) ?? false;
       const illusion = spin.mirage?.cells.some(([r, w]) => r === reel && w === row) ?? false; // Mirage Blade copies
@@ -133,7 +148,23 @@ export async function renderSlots(
       }
       rounded(ctx, x, y, CELL, CELL, 12);
       ctx.lineWidth = hit || sc || blade || locked || struck || anvil || illusion || upgraded ? 4 : 2;
-      ctx.strokeStyle = blade ? C.purple : sc ? C.purple : hit ? C.gold : struck ? '#4dd0e1' : illusion ? '#ff79c6' : upgraded ? '#00e5a8' : locked ? '#c0c6d0' : anvil ? '#ff9f43' : '#2c2e35';
+      ctx.strokeStyle = blade
+        ? C.purple
+        : sc
+          ? C.purple
+          : hit
+            ? C.gold
+            : struck
+              ? '#4dd0e1'
+              : illusion
+                ? '#ff79c6'
+                : upgraded
+                  ? '#00e5a8'
+                  : locked
+                    ? '#c0c6d0'
+                    : anvil
+                      ? '#ff9f43'
+                      : '#2c2e35';
       ctx.stroke();
     }
   }

@@ -9,7 +9,9 @@ import { COLORS } from '../render/embed.ts';
 
 const dur = (ms: number) => {
   const s = Math.floor(ms / 1000);
-  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  const d = Math.floor(s / 86400),
+    h = Math.floor((s % 86400) / 3600),
+    m = Math.floor((s % 3600) / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`;
 };
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1)} MB`;
@@ -40,7 +42,9 @@ export function healthEmbed(service: Service, client: Client, o: { dbPath: strin
   const bad = lateWarn || (t && !t.ok) || api.rateLimited > 0 || (api.total > 20 && errorsApi / api.total > 0.05);
   const sha = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7);
 
-  const limitLines = limits.slice(0, 3).map((l) => `\`${l.host}\` ${l.used}/${l.count} per ${l.windowMs >= 60_000 ? `${l.windowMs / 60_000}m` : `${l.windowMs / 1000}s`}`);
+  const limitLines = limits
+    .slice(0, 3)
+    .map((l) => `\`${l.host}\` ${l.used}/${l.count} per ${l.windowMs >= 60_000 ? `${l.windowMs / 60_000}m` : `${l.windowMs / 1000}s`}`);
   const topMethods = api.methods.slice(0, 5).map(([m, x]) => `\`${m}\` ${n(x.n)}${x.errors ? ` · ${x.errors} err` : ''}`);
   const errors = health.recentErrors(4).map((e) => `${ts(e.at)} ${e.msg.replace(/`/g, "'")}`);
 
@@ -54,7 +58,9 @@ export function healthEmbed(service: Service, client: Client, o: { dbPath: strin
           `Up **${dur(now - health.startedAt)}** · since ${ts(health.startedAt, 'f')}`,
           `Memory ${mb(mem.rss)} (heap ${mb(mem.heapUsed)}) · Node ${process.version}`,
           sha ? `Version \`${sha}\`` : null,
-        ].filter(Boolean).join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
         inline: false,
       },
       {
@@ -76,10 +82,10 @@ export function healthEmbed(service: Service, client: Client, o: { dbPath: strin
         name: 'Riot API · last hour',
         value: api.total
           ? [
-            `**${n(api.total)}** requests · ${pct(api.ok, api.total)} ok · ${n(api.notFound)} not found`,
-            `429: **${api.rateLimited}** · 5xx: ${api.server} · network: ${api.network}${api.otherClient ? ` · other 4xx: ${api.otherClient}` : ''}`,
-            `Latency p50 ${api.p50} ms · p95 ${api.p95} ms`,
-          ].join('\n')
+              `**${n(api.total)}** requests · ${pct(api.ok, api.total)} ok · ${n(api.notFound)} not found`,
+              `429: **${api.rateLimited}** · 5xx: ${api.server} · network: ${api.network}${api.otherClient ? ` · other 4xx: ${api.otherClient}` : ''}`,
+              `Latency p50 ${api.p50} ms · p95 ${api.p95} ms`,
+            ].join('\n')
           : 'No requests in the last hour',
         inline: false,
       },
@@ -117,15 +123,13 @@ export function statsEmbed(service: Service, client: Client, period: StatsPeriod
   const u = service.usage(since);
   const t = u.totals;
   const s = service.stats();
-  const guildName = (id: string | null) => (id ? client.guilds.cache.get(id)?.name ?? `server ${id}` : 'DMs / user installs');
+  const guildName = (id: string | null) => (id ? (client.guilds.cache.get(id)?.name ?? `server ${id}`) : 'DMs / user installs');
   const max = u.byName[0]?.n ?? 0;
-  const styles: Record<string, string> = { '/': 'slash', '$': 'prefix', panel: 'buttons' };
+  const styles: Record<string, string> = { '/': 'slash', $: 'prefix', panel: 'buttons' };
 
   const days = u.byDay.slice(-14);
   const dayMax = Math.max(1, ...days.map((d) => d.n));
-  const spark = days.length > 1
-    ? days.map((d) => `\`${d.day.slice(5)}\` ${bar(d.n, dayMax, 12)} ${d.n}`).join('\n')
-    : null;
+  const spark = days.length > 1 ? days.map((d) => `\`${d.day.slice(5)}\` ${bar(d.n, dayMax, 12)} ${d.n}`).join('\n') : null;
 
   return {
     title: `📊 Usage · ${PERIOD_LABEL[period]}`,
@@ -136,16 +140,30 @@ export function statsEmbed(service: Service, client: Client, period: StatsPeriod
         u.byStyle.map((x) => `${styles[x.style] ?? x.style} ${pct(x.n, t.n)}`).join(' · ')
       : 'No commands in this period.',
     fields: [
-      ...(u.byName.length ? [{
-        name: 'Top commands',
-        value: u.byName.slice(0, 10).map((x) => `\`${x.name.padEnd(12).slice(0, 12)}\` ${bar(x.n, max)} ${n(x.n)}${x.errors ? ` · ${x.errors} err` : ''}`).join('\n'),
-        inline: false,
-      }] : []),
-      ...(u.byGuild.length ? [{
-        name: 'Top servers',
-        value: u.byGuild.slice(0, 5).map((x) => `${guildName(x.guild_id)} · ${n(x.n)} (${x.users} user${x.users === 1 ? '' : 's'})`).join('\n'),
-        inline: true,
-      }] : []),
+      ...(u.byName.length
+        ? [
+            {
+              name: 'Top commands',
+              value: u.byName
+                .slice(0, 10)
+                .map((x) => `\`${x.name.padEnd(12).slice(0, 12)}\` ${bar(x.n, max)} ${n(x.n)}${x.errors ? ` · ${x.errors} err` : ''}`)
+                .join('\n'),
+              inline: false,
+            },
+          ]
+        : []),
+      ...(u.byGuild.length
+        ? [
+            {
+              name: 'Top servers',
+              value: u.byGuild
+                .slice(0, 5)
+                .map((x) => `${guildName(x.guild_id)} · ${n(x.n)} (${x.users} user${x.users === 1 ? '' : 's'})`)
+                .join('\n'),
+              inline: true,
+            },
+          ]
+        : []),
       ...(u.byUser.length ? [{ name: 'Top users', value: u.byUser.map((x) => `<@${x.user_id}> · ${n(x.n)}`).join('\n'), inline: true }] : []),
       {
         name: 'Growth',

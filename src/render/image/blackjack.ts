@@ -6,15 +6,20 @@ import { C, createCanvas, ensureFonts, font, rounded, type SKRSContext2D } from 
  * is played, an optional result banner and the Dark Seal stacks as a row of pips.
  */
 
-const W = 640, CARD_W = 84, CARD_H = 118, GAP = 14, PAD = 22;
-const RED = '#d64545', INK = '#1f2328';
+const W = 640,
+  CARD_W = 84,
+  CARD_H = 118,
+  GAP = 14,
+  PAD = 22;
+const RED = '#d64545',
+  INK = '#1f2328';
 
 export interface BlackjackView {
-  dealer: string[];       // "A0", "T2"… (rank + suit index ♠♥♦♣)
+  dealer: string[]; // "A0", "T2"… (rank + suit index ♠♥♦♣)
   player: string[];
-  hideHole: boolean;      // dealer's second card face down (hand still being played)
-  dealerLabel: string;    // e.g. "DEALER · 17" or "DEALER"
-  playerLabel: string;    // e.g. "YOU · 20 SOFT"
+  hideHole: boolean; // dealer's second card face down (hand still being played)
+  dealerLabel: string; // e.g. "DEALER · 17" or "DEALER"
+  playerLabel: string; // e.g. "YOU · 20 SOFT"
   /** After a split: both hands (instead of `player`), the one being played marked */
   hands?: { cards: string[]; label: string; active: boolean }[];
   banner: { text: string; mood: 'win' | 'push' | 'lose' | 'blackjack' } | null;
@@ -27,7 +32,11 @@ function suit(ctx: SKRSContext2D, s: number, cx: number, cy: number, size: numbe
   ctx.beginPath();
   if (s === 2) {
     // diamond
-    ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.72, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r * 0.72, cy); ctx.closePath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r * 0.72, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r * 0.72, cy);
+    ctx.closePath();
     ctx.fill();
     return;
   }
@@ -48,7 +57,11 @@ function suit(ctx: SKRSContext2D, s: number, cx: number, cy: number, size: numbe
   } else {
     // club: three leaves
     const lr = r * 0.42;
-    for (const [dx, dy] of [[0, -0.42], [-0.45, 0.12], [0.45, 0.12]] as const) {
+    for (const [dx, dy] of [
+      [0, -0.42],
+      [-0.45, 0.12],
+      [0.45, 0.12],
+    ] as const) {
       ctx.beginPath();
       ctx.arc(cx + dx * r, cy + dy * r, lr, 0, Math.PI * 2);
       ctx.fill();
@@ -56,7 +69,10 @@ function suit(ctx: SKRSContext2D, s: number, cx: number, cy: number, size: numbe
   }
   // stem (spade and club)
   ctx.beginPath();
-  ctx.moveTo(cx, cy + r * 0.2); ctx.lineTo(cx + r * 0.35, cy + r); ctx.lineTo(cx - r * 0.35, cy + r); ctx.closePath();
+  ctx.moveTo(cx, cy + r * 0.2);
+  ctx.lineTo(cx + r * 0.35, cy + r);
+  ctx.lineTo(cx - r * 0.35, cy + r);
+  ctx.closePath();
   ctx.fill();
 }
 
@@ -77,8 +93,14 @@ function card(ctx: SKRSContext2D, c: string | null, x: number, y: number) {
     ctx.strokeStyle = 'rgba(255,255,255,0.18)';
     ctx.lineWidth = 2;
     for (let i = -CARD_H; i < CARD_W + CARD_H; i += 12) {
-      ctx.beginPath(); ctx.moveTo(x + i, y); ctx.lineTo(x + i + CARD_H, y + CARD_H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + i, y + CARD_H); ctx.lineTo(x + i + CARD_H, y); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + i, y);
+      ctx.lineTo(x + i + CARD_H, y + CARD_H);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + i, y + CARD_H);
+      ctx.lineTo(x + i + CARD_H, y);
+      ctx.stroke();
     }
     ctx.restore();
     rounded(ctx, x + 6, y + 6, CARD_W - 12, CARD_H - 12, 6);
@@ -139,7 +161,9 @@ export async function renderBlackjack(v: BlackjackView): Promise<Buffer> {
     if (active) {
       // a drawn arrow (the font may not have ▶)
       ctx.beginPath();
-      ctx.moveTo(x, ly - 13); ctx.lineTo(x + 11, ly - 6.5); ctx.lineTo(x, ly);
+      ctx.moveTo(x, ly - 13);
+      ctx.lineTo(x + 11, ly - 6.5);
+      ctx.lineTo(x, ly);
       ctx.closePath();
       ctx.fill();
       x += 18;
@@ -148,7 +172,11 @@ export async function renderBlackjack(v: BlackjackView): Promise<Buffer> {
   };
   label(v.dealerLabel, y + 18);
   y += 26;
-  row(ctx, v.dealer.map((c, i) => (v.hideHole && i === 1 ? null : c)), y);
+  row(
+    ctx,
+    v.dealer.map((c, i) => (v.hideHole && i === 1 ? null : c)),
+    y,
+  );
   y += CARD_H;
   for (const h of hands) {
     y += 26;

@@ -6,7 +6,8 @@ import { colorOf, WHEEL } from '../../core/roulette.ts';
  * with the ball in it, and its number is big in the middle in its colour. Glow in the result's colour.
  */
 
-const W = 420, H = 320;
+const W = 420,
+  H = 320;
 const FILL = { red: '#c62f3a', black: '#1d1f24', green: '#1f8a4c' } as const;
 
 export async function renderRoulette(n: number, mood: 'win' | 'lose' | 'neutral', caption: string): Promise<Buffer> {
@@ -15,7 +16,10 @@ export async function renderRoulette(n: number, mood: 'win' | 'lose' | 'neutral'
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#16171a';
   ctx.fillRect(0, 0, W, H);
-  const cx = W / 2, cy = 142, R = 122, inner = 78;
+  const cx = W / 2,
+    cy = 142,
+    R = 122,
+    inner = 78;
   const glow = ctx.createRadialGradient(cx, cy, 30, cx, cy, 200);
   glow.addColorStop(0, mood === 'win' ? '#3fb95055' : mood === 'lose' ? '#f8514944' : '#f5c54233');
   glow.addColorStop(1, '#00000000');
@@ -36,7 +40,8 @@ export async function renderRoulette(n: number, mood: 'win' | 'lose' | 'neutral'
   const at = WHEEL.indexOf(n as (typeof WHEEL)[number]);
   const start = -Math.PI / 2 - at * step - step / 2;
   WHEEL.forEach((num, i) => {
-    const a0 = start + i * step, a1 = a0 + step;
+    const a0 = start + i * step,
+      a1 = a0 + step;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a0) * inner, cy + Math.sin(a0) * inner);
     ctx.arc(cx, cy, R, a0, a1);

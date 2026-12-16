@@ -25,7 +25,11 @@ test('/ladder: tracked accounts + all linked accounts of server members, by curr
   await service.linkUser('m3', 'EUW', 'No Rank#EUW');
   await service.linkUser('x9', 'EUW', 'Outsider#EUW'); // linked, but not in this server
 
-  const members = [{ id: 'm1', name: 'Jan' }, { id: 'm2', name: 'Capi' }, { id: 'm3', name: 'New' }];
+  const members = [
+    { id: 'm1', name: 'Jan' },
+    { id: 'm2', name: 'Capi' },
+    { id: 'm3', name: 'New' },
+  ];
   const r = await runCommand(service, { ...base, name: 'ladder', members });
   assert.equal(r.files[0]!.name, 'ladder.png');
   if (process.env.WRITE_PREVIEWS) writeFileSync('/tmp/ladder.png', r.files[0]!.data);
@@ -65,7 +69,11 @@ test('/champ: first run fetches the last 50 ranked games, later runs only new on
 });
 
 test('champion matching and $champ parsing', () => {
-  const seen = [{ id: 1, name: 'MissFortune' }, { id: 2, name: 'LeeSin' }, { id: 3, name: 'Ahri' }];
+  const seen = [
+    { id: 1, name: 'MissFortune' },
+    { id: 2, name: 'LeeSin' },
+    { id: 3, name: 'Ahri' },
+  ];
   assert.equal(findChampion('mf', null, seen), 1);
   assert.equal(findChampion('lee sin', null, seen), 2);
   assert.equal(findChampion('ahr', null, seen), 3);

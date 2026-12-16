@@ -17,7 +17,8 @@ test('renames: picked up from new games for free; older games cannot undo them; 
   const newer = mock.play({ players: [{ puuid: a.puuid, team: 100 }], winner: 200 });
   for (const m of [newer]) {
     const p = m.info.participants.find((x) => x.puuid === a.puuid)!;
-    p.riotIdGameName = 'New Name'; p.riotIdTagline = 'NEW';
+    p.riotIdGameName = 'New Name';
+    p.riotIdTagline = 'NEW';
   }
   await service.tick();
   assert.equal(`${repo.getPlayer(a.puuid)!.game_name}#${repo.getPlayer(a.puuid)!.tag_line}`, 'New Name#NEW');

@@ -10,7 +10,19 @@ export async function onBuildComponent(service: Service, i: ButtonInteraction, l
   if (!id) return;
   const started = Date.now();
   const audit = (ok: boolean, error?: string) =>
-    cmdLog?.({ text: '[live] build', name: 'build', style: 'button', userId: i.user.id, userName: i.user.username, guildId: i.guildId, guildName: i.guild?.name, channelId: i.channelId, ok, error, ms: Date.now() - started });
+    cmdLog?.({
+      text: '[live] build',
+      name: 'build',
+      style: 'button',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId: i.guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok,
+      error,
+      ms: Date.now() - started,
+    });
   try {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
     const mine = service.linkedAccounts(i.user.id).map((p) => p.puuid);

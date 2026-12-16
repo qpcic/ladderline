@@ -81,7 +81,9 @@ export class DDragon implements AssetSource {
     if (path) {
       try {
         return JSON.parse(await readFile(path, 'utf8')) as T;
-      } catch { /* not cached */ }
+      } catch {
+        /* not cached */
+      }
     }
     try {
       const res = await this.fetchFn(url, { signal: AbortSignal.timeout(8000) });
@@ -116,7 +118,9 @@ export class DDragon implements AssetSource {
     if (!p) {
       p = this.loadStatic(gameVersion);
       this.data.set(key, p);
-      p.then((r) => { if (!r) this.data.delete(key); }); // retry later if it failed
+      p.then((r) => {
+        if (!r) this.data.delete(key);
+      }); // retry later if it failed
     }
     return p;
   }
@@ -168,7 +172,9 @@ export class DDragon implements AssetSource {
           await mkdir(dirname(file), { recursive: true });
           await writeFile(file, buf);
         }
-      } catch { /* offline */ }
+      } catch {
+        /* offline */
+      }
     }
     if (this.mem.size > 2000) this.mem.clear();
     if (buf) this.mem.set(url, buf); // don't pin failures: a 404/offline result is retried next time
@@ -208,11 +214,12 @@ export class DDragon implements AssetSource {
         return null;
       })();
       this.emblems.set(t, p);
-      p.then((r) => { if (!r) this.emblems.delete(t); }); // retry later (maybe offline)
+      p.then((r) => {
+        if (!r) this.emblems.delete(t);
+      }); // retry later (maybe offline)
     }
     return p;
   }
-
 }
 
 /** Display name for a champion ("MonkeyKing" -> "Wukong"), falling back to the raw name. */

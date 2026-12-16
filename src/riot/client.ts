@@ -84,7 +84,11 @@ export class RiotClient {
    */
   async request<T>(host: string, method: string, path: string, query?: Record<string, string | number | undefined>): Promise<T | null> {
     const qs = query
-      ? '?' + Object.entries(query).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')
+      ? '?' +
+        Object.entries(query)
+          .filter(([, v]) => v !== undefined)
+          .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
+          .join('&')
       : '';
     const url = `${this.baseUrl(host)}${path}${qs === '?' ? '' : qs}`;
     const app = this.appLimiter(host);
@@ -144,8 +148,7 @@ export class RiotClient {
 
   /** Application rate-limit use per routing host (busiest window first). */
   limiterUsage(): { host: string; used: number; count: number; windowMs: number }[] {
-    return [...this.appLimiters].flatMap(([host, l]) => l.usage().map((u) => ({ host, ...u })))
-      .sort((a, b) => b.used / b.count - a.used / a.count);
+    return [...this.appLimiters].flatMap(([host, l]) => l.usage().map((u) => ({ host, ...u }))).sort((a, b) => b.used / b.count - a.used / a.count);
   }
 
   // ---- endpoints ----
@@ -186,11 +189,24 @@ export class RiotClient {
 
   /** All champion masteries, highest points first. */
   async getAllMastery(platform: Platform, puuid: string): Promise<ChampionMasteryDto[]> {
-    return (await this.request<ChampionMasteryDto[]>(platform.toLowerCase(), 'champion-mastery-v4.all', `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}`)) ?? [];
+    return (
+      (await this.request<ChampionMasteryDto[]>(
+        platform.toLowerCase(),
+        'champion-mastery-v4.all',
+        `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}`,
+      )) ?? []
+    );
   }
 
   async getTopMastery(platform: Platform, puuid: string, count = 5): Promise<ChampionMasteryDto[]> {
-    return (await this.request<ChampionMasteryDto[]>(platform.toLowerCase(), 'champion-mastery-v4.top', `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top`, { count })) ?? [];
+    return (
+      (await this.request<ChampionMasteryDto[]>(
+        platform.toLowerCase(),
+        'champion-mastery-v4.top',
+        `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top`,
+        { count },
+      )) ?? []
+    );
   }
 
   /** Apex ladders: tier = challenger | grandmaster | master. */

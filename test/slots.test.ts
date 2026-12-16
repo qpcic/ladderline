@@ -17,8 +17,11 @@ test("slots: Demon King's Crown is the rarest item and the top prize", () => {
   const specials = ['DK', 'GB', 'AN'];
   for (const x of SYMBOLS.filter((y) => !specials.includes(y.key) && y.weight > 0)) assert.ok(x.weight > crown.weight, `${x.key} is rarer than the Crown`);
   // Gambler's Blade is the rarest symbol apart from the Stat Anvil, which is rarer still
-  assert.ok(SYMBOLS.every((x) => x.weight === 0 || x.key === 'AN' || x.weight >= SYM.GB.weight), "Gambler's Blade is the rarest symbol");
-  assert.ok(SYM.AN.weight > 0 && SYM.AN.weight < SYM.GB.weight, 'Stat Anvil is rarer than Gambler\'s Blade');
+  assert.ok(
+    SYMBOLS.every((x) => x.weight === 0 || x.key === 'AN' || x.weight >= SYM.GB.weight),
+    "Gambler's Blade is the rarest symbol",
+  );
+  assert.ok(SYM.AN.weight > 0 && SYM.AN.weight < SYM.GB.weight, "Stat Anvil is rarer than Gambler's Blade");
   for (const x of paying.filter((y) => y.key !== 'DK')) assert.ok(x.pays![2] < crown.pays![2], `${x.key} pays more than the Crown`);
   assert.equal(paying.length, 18, "Gambler's Blade is special, it has no line pays");
 });
@@ -45,7 +48,7 @@ test('slots: line wins, wilds, recipe, scatters', () => {
   assert.equal(two.count, 2);
   assert.equal(two.pay, 14.8, 'Infinity Edge ×2: 37% of 40');
   assert.equal(s.scatters, 3);
-  assert.equal(s.scatterPay, 0, '3 Mejai\'s give free spins, not the pair prize');
+  assert.equal(s.scatterPay, 0, "3 Mejai's give free spins, not the pair prize");
   // a pair of Mejai's anywhere pays 2 line bets
   s = evaluate(g('ZH IE LS SC PX', 'CL ZH IE LS PX', 'ZH SC LS PX CL'));
   assert.equal(s.scatterPay, 2);
@@ -76,7 +79,9 @@ test('slots: free spins and payback over many spins (seeded)', () => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  let paid = 0, back = 0, fs = 0;
+  let paid = 0,
+    back = 0,
+    fs = 0;
   const N = 60_000;
   for (let i = 0; i < N; i++) {
     const r = play(rng);
@@ -93,7 +98,10 @@ test("slots: Gambler's Blade lands at most once, pays nothing; boosted spins loc
   const pool = SYMBOLS.filter((x) => x.key !== 'W' && x.key !== 'TE');
   const total = pool.reduce((a, x) => a + x.weight, 0);
   let acc = 0;
-  for (const x of pool) { if (x.key === 'GB') break; acc += x.weight; }
+  for (const x of pool) {
+    if (x.key === 'GB') break;
+    acc += x.weight;
+  }
   const gbVal = (acc + SYM.GB.weight / 2) / total; // the middle of the Blade's slice
   // every draw lands on the Blade: only the first stays, the rest are drawn again without it
   const onlyBlade = drawGrid(() => gbVal);
@@ -130,7 +138,10 @@ test('slots: Fulmination strikes 3 paying squares into Guardian Angels, at most 
   const pool = SYMBOLS.filter((x) => x.key !== 'W' && x.key !== 'TE');
   const total = pool.reduce((a, x) => a + x.weight, 0);
   let acc = 0;
-  for (const x of pool) { if (x.key === 'FU') break; acc += x.weight; }
+  for (const x of pool) {
+    if (x.key === 'FU') break;
+    acc += x.weight;
+  }
   const only = drawGrid(() => (acc + SYM.FU.weight / 2) / total);
   assert.equal(only.flat().filter((x) => x === 'FU').length, 1);
 });

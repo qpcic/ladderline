@@ -25,7 +25,18 @@ export interface ChampCard {
   championName: string;
   sampleSize: number; // ranked games looked at
   games: ChampGame[]; // newest first
-  totals: { kda: number; k: number; d: number; a: number; csPerMin: number; dmgPerMin: number; kp: number | null; visionPerMin: number; lp: number | null; lpGames: number };
+  totals: {
+    kda: number;
+    k: number;
+    d: number;
+    a: number;
+    csPerMin: number;
+    dmgPerMin: number;
+    kp: number | null;
+    visionPerMin: number;
+    lp: number | null;
+    lpGames: number;
+  };
   mainRole: string | null;
   multikills: { penta: number; quadra: number; triple: number };
 }
@@ -47,7 +58,11 @@ export async function renderChamp(c: ChampCard, assets: AssetSource | null, sd: 
   ensureFonts();
   const champImg = assets && sd ? await decode(await assets.image(assets.championUrl(sd, c.championId, c.championKey))).catch(() => null) : null;
   const list = c.games.slice(0, 8);
-  const HEAD_H = 120, TILES_H = 104, STRIP_H = 44, ROW_H = 46, FOOT_H = 36;
+  const HEAD_H = 120,
+    TILES_H = 104,
+    STRIP_H = 44,
+    ROW_H = 46,
+    FOOT_H = 36;
   const H = HEAD_H + TILES_H + STRIP_H + 26 + list.length * ROW_H + FOOT_H;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
@@ -72,7 +87,8 @@ export async function renderChamp(c: ChampCard, assets: AssetSource | null, sd: 
   ctx.font = font(400, 16);
   ctx.fillText(
     fit(ctx, `${c.player}#${c.tag} · ${c.games.length} of the last ${c.sampleSize} ranked games${c.mainRole ? ` · mostly ${roleLabel(c.mainRole)}` : ''}`, 600),
-    PAD + 96, 82,
+    PAD + 96,
+    82,
   );
   ctx.textAlign = 'right';
   ctx.font = font(700, 32);
@@ -91,7 +107,11 @@ export async function renderChamp(c: ChampCard, assets: AssetSource | null, sd: 
     ['DAMAGE / MIN', Math.round(t.dmgPerMin).toLocaleString('en-US'), 'to champions'],
     ['KILL PART.', t.kp === null ? '—' : `${Math.round(t.kp * 100)}%`, 'of team kills'],
     ['VISION / MIN', t.visionPerMin.toFixed(2), 'vision score'],
-    ['LP', t.lp === null ? '—' : `${t.lp > 0 ? '+' : ''}${t.lp}`, t.lp === null ? 'not tracked yet' : `over ${t.lpGames} tracked game${t.lpGames === 1 ? '' : 's'}`],
+    [
+      'LP',
+      t.lp === null ? '—' : `${t.lp > 0 ? '+' : ''}${t.lp}`,
+      t.lp === null ? 'not tracked yet' : `over ${t.lpGames} tracked game${t.lpGames === 1 ? '' : 's'}`,
+    ],
   ];
   const tw = (W - 2 * PAD - 5 * 12) / 6;
   tiles.forEach(([label, value, sub], i) => {
@@ -122,7 +142,13 @@ export async function renderChamp(c: ChampCard, assets: AssetSource | null, sd: 
     rounded(ctx, PAD + 90 + i * 20, y + 8, 16, 18, 3);
     ctx.fill();
   });
-  const multi = [c.multikills.penta && `${c.multikills.penta} penta`, c.multikills.quadra && `${c.multikills.quadra} quadra`, c.multikills.triple && `${c.multikills.triple} triple`].filter(Boolean).join(' · ');
+  const multi = [
+    c.multikills.penta && `${c.multikills.penta} penta`,
+    c.multikills.quadra && `${c.multikills.quadra} quadra`,
+    c.multikills.triple && `${c.multikills.triple} triple`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   if (multi) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#f5c542';

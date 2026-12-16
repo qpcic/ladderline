@@ -15,18 +15,48 @@ const RANKED_QUEUES = new Set([420, 440, MOCK_FIVES_QUEUE]);
 /** Deterministic PRNG so generated matches are reproducible. */
 export function mulberry32(seed: number): () => number {
   return () => {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-const CHAMPS = ['Ahri', 'LeeSin', 'Jinx', 'Thresh', 'Darius', 'Lux', 'Yasuo', 'Kaisa', 'Nautilus', 'Viego', 'Orianna', 'Ezreal', 'Leona', 'Garen', 'Sylas', 'Vi', 'Caitlyn', 'Lulu', 'Aatrox', 'Syndra'];
+const CHAMPS = [
+  'Ahri',
+  'LeeSin',
+  'Jinx',
+  'Thresh',
+  'Darius',
+  'Lux',
+  'Yasuo',
+  'Kaisa',
+  'Nautilus',
+  'Viego',
+  'Orianna',
+  'Ezreal',
+  'Leona',
+  'Garen',
+  'Sylas',
+  'Vi',
+  'Caitlyn',
+  'Lulu',
+  'Aatrox',
+  'Syndra',
+];
 const NAMES = ['Kebab Enjoyer', 'xXSlayerXx', 'MidOrFeed', 'Baron Steal', 'tilted again', 'NoFlashNoProb', 'Ward Bot', 'Jungle Diff', 'gg ff 15', 'Pentaless'];
 const POSITIONS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 const SPELLS: Record<string, [number, number]> = { TOP: [4, 12], JUNGLE: [4, 11], MIDDLE: [4, 14], BOTTOM: [4, 7], UTILITY: [4, 3] };
-const KEYSTONES: [number, number][] = [[8000, 8010], [8000, 8005], [8100, 8112], [8100, 8128], [8200, 8229], [8200, 8214], [8400, 8437]];
+const KEYSTONES: [number, number][] = [
+  [8000, 8010],
+  [8000, 8005],
+  [8100, 8112],
+  [8100, 8128],
+  [8200, 8229],
+  [8200, 8214],
+  [8400, 8437],
+];
 const SECONDARY = [8000, 8100, 8200, 8300, 8400];
 const ITEMS = [3031, 3089, 3157, 6672, 3006, 3020, 3047, 3071, 3053, 3864, 3165, 6653, 3135, 3036, 3065, 3075, 2003, 0];
 
@@ -38,8 +68,16 @@ function rankFromAbs(abs: number): { tier: string; rank: string; leaguePoints: n
   return { tier: TIERS[t]!, rank: ['IV', 'III', 'II', 'I'][d]!, leaguePoints: clamped % 100 };
 }
 
-interface Account { puuid: string; gameName: string; tagLine: string; platform: Platform }
-interface PendingLeague { readsLeft: number; apply: () => void }
+interface Account {
+  puuid: string;
+  gameName: string;
+  tagLine: string;
+  platform: Platform;
+}
+interface PendingLeague {
+  readsLeft: number;
+  apply: () => void;
+}
 
 export interface PlayOpts {
   /** tracked puuid -> which team (100/200) */
@@ -79,15 +117,35 @@ export class MockRiot {
   calls: string[] = [];
   private seq = 7_100_000_000;
 
-  constructor(public clock: { now: () => number }, private rng: () => number = Math.random) {}
+  constructor(
+    public clock: { now: () => number },
+    private rng: () => number = Math.random,
+  ) {}
 
-  addAccount(gameName: string, tagLine: string, platform: Platform, ranks: { queueType: string; tier: string; rank: string; lp: number; wins: number; losses: number }[] = []): Account {
+  addAccount(
+    gameName: string,
+    tagLine: string,
+    platform: Platform,
+    ranks: { queueType: string; tier: string; rank: string; lp: number; wins: number; losses: number }[] = [],
+  ): Account {
     const a = { puuid: randomUUID().replace(/-/g, '') + randomUUID().replace(/-/g, ''), gameName, tagLine, platform };
     this.accounts.set(a.puuid, a);
-    this.league.set(a.puuid, ranks.map((r) => ({
-      puuid: a.puuid, queueType: r.queueType, tier: r.tier, rank: r.rank, leaguePoints: r.lp, wins: r.wins, losses: r.losses,
-      hotStreak: false, veteran: false, freshBlood: false, inactive: false,
-    })));
+    this.league.set(
+      a.puuid,
+      ranks.map((r) => ({
+        puuid: a.puuid,
+        queueType: r.queueType,
+        tier: r.tier,
+        rank: r.rank,
+        leaguePoints: r.lp,
+        wins: r.wins,
+        losses: r.losses,
+        hotStreak: false,
+        veteran: false,
+        freshBlood: false,
+        inactive: false,
+      })),
+    );
     this.matchIds.set(a.puuid, []);
     return a;
   }
@@ -114,7 +172,7 @@ export class MockRiot {
           teamId: team,
           spell1Id: 4,
           spell2Id: i === 1 ? 11 : 14,
-          puuid: hidden ? null : acc?.puuid ?? `filler${filler}`,
+          puuid: hidden ? null : (acc?.puuid ?? `filler${filler}`),
           riotId: hidden ? '' : acc ? `${acc.gameName}#${acc.tagLine}` : `Random ${filler}#EUW`,
           bot: false,
           perks: { perkIds: [8112, 8126, 8138, 8135, 8233, 8237, 5008, 5008, 5011], perkStyle: 8100, perkSubStyle: 8200 },
@@ -123,9 +181,18 @@ export class MockRiot {
       }
     }
     const g: CurrentGameInfo = {
-      gameId: 7_000_000 + this.liveSeq++, gameType: 'MATCHED', gameMode: 'CLASSIC', mapId: 11,
-      gameStartTime: o.startedAt ?? 0, gameLength: 0, gameQueueConfigId: o.queueId ?? 420, platformId: 'EUW1',
-      bannedChampions: [{ championId: 157, teamId: 100, pickTurn: 1 }, { championId: 238, teamId: 200, pickTurn: 6 }],
+      gameId: 7_000_000 + this.liveSeq++,
+      gameType: 'MATCHED',
+      gameMode: 'CLASSIC',
+      mapId: 11,
+      gameStartTime: o.startedAt ?? 0,
+      gameLength: 0,
+      gameQueueConfigId: o.queueId ?? 420,
+      platformId: 'EUW1',
+      bannedChampions: [
+        { championId: 157, teamId: 100, pickTurn: 1 },
+        { championId: 238, teamId: 200, pickTurn: 6 },
+      ],
       participants: parts,
     };
     for (const p of o.players) this.live.set(p.puuid, g);
@@ -139,7 +206,7 @@ export class MockRiot {
 
   play(o: PlayOpts): MatchDto {
     const queueId = o.queueId ?? 420;
-    const dur = o.remake ? 200 : o.durationSec ?? 1500 + Math.floor(this.rng() * 900);
+    const dur = o.remake ? 200 : (o.durationSec ?? 1500 + Math.floor(this.rng() * 900));
     const end = this.clock.now();
     const start = end - dur * 1000;
     const platform = this.accounts.get(o.players[0]!.puuid)!.platform;
@@ -157,7 +224,7 @@ export class MockRiot {
     for (const team of [100, 200] as const) {
       // place players with an explicit role in that role's slot
       const listed = o.players.filter((p) => p.team === team);
-      const tracked: (typeof listed[number] | undefined)[] = new Array(5).fill(undefined);
+      const tracked: ((typeof listed)[number] | undefined)[] = new Array(5).fill(undefined);
       for (const p of listed.filter((x) => x.role)) tracked[POSITIONS.indexOf(p.role!)] = p;
       for (const p of listed.filter((x) => !x.role)) tracked[tracked.findIndex((x) => !x)] = p;
       for (let i = 0; i < 5; i++) {
@@ -188,41 +255,78 @@ export class MockRiot {
           goldEarned: r(8000, 16000),
           totalDamageDealtToChampions: support ? r(6000, 14000) : r(14000, 38000),
           visionScore: support ? r(50, 90) : r(12, 40),
-          item0: ITEMS[r(0, 16)]!, item1: ITEMS[r(0, 16)]!, item2: ITEMS[r(0, 16)]!, item3: ITEMS[r(0, 17)]!, item4: ITEMS[r(0, 17)]!, item5: ITEMS[r(0, 17)]!,
+          item0: ITEMS[r(0, 16)]!,
+          item1: ITEMS[r(0, 16)]!,
+          item2: ITEMS[r(0, 16)]!,
+          item3: ITEMS[r(0, 17)]!,
+          item4: ITEMS[r(0, 17)]!,
+          item5: ITEMS[r(0, 17)]!,
           item6: support ? 3364 : 3340,
-          summoner1Id: SPELLS[pos]![0], summoner2Id: SPELLS[pos]![1],
+          summoner1Id: SPELLS[pos]![0],
+          summoner2Id: SPELLS[pos]![1],
           perks: (() => {
             const [style, keystone] = KEYSTONES[r(0, KEYSTONES.length - 1)]!;
             const sub = SECONDARY.filter((x) => x !== style)[r(0, 3)]!;
-            return { styles: [{ description: 'primaryStyle', style, selections: [{ perk: keystone }] }, { description: 'subStyle', style: sub, selections: [] }] };
+            return {
+              styles: [
+                { description: 'primaryStyle', style, selections: [{ perk: keystone }] },
+                { description: 'subStyle', style: sub, selections: [] },
+              ],
+            };
           })(),
           wardsPlaced: r(5, 40),
           gameEndedInEarlySurrender: !!o.remake,
           gameEndedInSurrender: !o.remake && dur < 1700,
-          pentaKills: 0, quadraKills: 0, tripleKills: 0, doubleKills: r(0, 2),
+          pentaKills: 0,
+          quadraKills: 0,
+          tripleKills: 0,
+          doubleKills: r(0, 2),
           ...(acc ? o.stats : {}),
         });
       }
     }
-    if (o.remake) for (const p of participants) Object.assign(p, { kills: 0, deaths: 0, assists: 0, totalMinionsKilled: 10, neutralMinionsKilled: 0, totalDamageDealtToChampions: 300, goldEarned: 1400, visionScore: 1 });
+    if (o.remake)
+      for (const p of participants)
+        Object.assign(p, {
+          kills: 0,
+          deaths: 0,
+          assists: 0,
+          totalMinionsKilled: 10,
+          neutralMinionsKilled: 0,
+          totalDamageDealtToChampions: 300,
+          goldEarned: 1400,
+          visionScore: 1,
+        });
 
     const m: MatchDto = {
       metadata: { matchId, participants: participants.map((p) => p.puuid) },
       info: {
-        gameCreation: start - 30_000, gameStartTimestamp: start, gameEndTimestamp: end, gameDuration: dur,
-        gameMode: 'CLASSIC', gameVersion: '15.22.723.4211', queueId, platformId: platform, endOfGameResult: 'GameComplete',
+        gameCreation: start - 30_000,
+        gameStartTimestamp: start,
+        gameEndTimestamp: end,
+        gameDuration: dur,
+        gameMode: 'CLASSIC',
+        gameVersion: '15.22.723.4211',
+        queueId,
+        platformId: platform,
+        endOfGameResult: 'GameComplete',
         participants,
         teams: [100, 200].map((t) => {
           const won = !o.remake && t === o.winner;
           const ft = o.firstTower ?? o.winner;
           const n = (a: number, b: number) => (o.remake ? 0 : a + Math.floor(this.rng() * (b - a + 1)));
           return {
-            teamId: t as 100 | 200, win: won,
+            teamId: t as 100 | 200,
+            win: won,
             objectives: {
               tower: { kills: won ? n(7, 11) : n(1, 6), first: !o.remake && t === ft },
               dragon: { kills: o.dragons?.[t as 100 | 200] ?? (won ? n(2, 4) : n(0, 2)) },
-              baron: { kills: won ? n(0, 2) : n(0, 1) }, riftHerald: { kills: n(0, 1) }, horde: { kills: n(0, 6) },
-              atakhan: { kills: won ? n(0, 1) : 0 }, inhibitor: { kills: won ? n(1, 3) : n(0, 1) }, champion: { kills: 0 },
+              baron: { kills: won ? n(0, 2) : n(0, 1) },
+              riftHerald: { kills: n(0, 1) },
+              horde: { kills: n(0, 6) },
+              atakhan: { kills: won ? n(0, 1) : 0 },
+              inhibitor: { kills: won ? n(1, 3) : n(0, 1) },
+              champion: { kills: 0 },
             },
           };
         }),
@@ -273,7 +377,12 @@ export class MockRiot {
     const json = (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), {
         status,
-        headers: { 'content-type': 'application/json', 'x-app-rate-limit': '20:1,100:120', 'x-app-rate-limit-count': '1:1,1:120', 'x-method-rate-limit': '2000:10' },
+        headers: {
+          'content-type': 'application/json',
+          'x-app-rate-limit': '20:1,100:120',
+          'x-app-rate-limit-count': '1:1,1:120',
+          'x-method-rate-limit': '2000:10',
+        },
       });
     const notFound = () => json({ status: { message: 'Data not found', status_code: 404 } }, 404);
     // PUUIDs from "another API key" (tests prefix them with OLDKEY) can't be decrypted
@@ -303,20 +412,33 @@ export class MockRiot {
     if ((m = path.match(/^\/lol\/champion-mastery\/v4\/champion-masteries\/by-puuid\/(\w+)$/))) {
       if (!this.accounts.has(m[1]!)) return notFound();
       const extra = Array.from({ length: 60 }, (_, i) => [200 + i, 30_000 - i * 400, Math.max(1, 6 - Math.floor(i / 10))]);
-      return json([[112, 812_344, 42], [103, 401_112, 28], [134, 220_970, 19], [61, 98_012, 11], [127, 41_500, 7], ...extra]
-        .map(([championId, championPoints, championLevel]) => ({ puuid: m![1], championId, championPoints, championLevel })));
+      return json(
+        [[112, 812_344, 42], [103, 401_112, 28], [134, 220_970, 19], [61, 98_012, 11], [127, 41_500, 7], ...extra].map(
+          ([championId, championPoints, championLevel]) => ({ puuid: m![1], championId, championPoints, championLevel }),
+        ),
+      );
     }
     if ((m = path.match(/^\/lol\/champion-mastery\/v4\/champion-masteries\/by-puuid\/(\w+)\/top$/))) {
       if (!this.accounts.has(m[1]!)) return notFound();
-      return json([[112, 812_344, 42], [103, 401_112, 28], [134, 220_970, 19], [61, 98_012, 11], [127, 41_500, 7]]
-        .map(([championId, championPoints, championLevel]) => ({ puuid: m![1], championId, championPoints, championLevel })));
+      return json(
+        [
+          [112, 812_344, 42],
+          [103, 401_112, 28],
+          [134, 220_970, 19],
+          [61, 98_012, 11],
+          [127, 41_500, 7],
+        ].map(([championId, championPoints, championLevel]) => ({ puuid: m![1], championId, championPoints, championLevel })),
+      );
     }
     if ((m = path.match(/^\/lol\/league\/v4\/(challenger|grandmaster|master)leagues\/by-queue\/(\w+)$/))) {
       const tier = m[1]!.toUpperCase();
-      const entries = [...this.league.values()].flat().filter((e) => e.queueType === m![2] && e.tier === tier)
+      const entries = [...this.league.values()]
+        .flat()
+        .filter((e) => e.queueType === m![2] && e.tier === tier)
         .map((e) => ({ puuid: e.puuid, leaguePoints: e.leaguePoints, wins: e.wins, losses: e.losses, rank: 'I' }));
       // pad with fake apex players so positions look realistic
-      const fake = tier === 'MASTER' ? Array.from({ length: 40 }, (_, i) => ({ puuid: `fake${i}`, leaguePoints: 1000 - i * 20, wins: 100, losses: 90, rank: 'I' })) : [];
+      const fake =
+        tier === 'MASTER' ? Array.from({ length: 40 }, (_, i) => ({ puuid: `fake${i}`, leaguePoints: 1000 - i * 20, wins: 100, losses: 90, rank: 'I' })) : [];
       return json({ tier, queue: m[2], entries: [...entries, ...fake] });
     }
     if ((m = path.match(/^\/lol\/match\/v5\/matches\/by-puuid\/(\w+)\/ids$/))) {

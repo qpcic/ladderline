@@ -13,7 +13,10 @@ function gridRng(...rows: string[]) {
     for (let row = 0; row < 3; row++) {
       let acc = 0;
       for (const x of pool) {
-        if (x.key === cells[row]![reel]) { vals.push((acc + x.weight / 2) / total); break; }
+        if (x.key === cells[row]![reel]) {
+          vals.push((acc + x.weight / 2) / total);
+          break;
+        }
         acc += x.weight;
       }
     }
@@ -54,7 +57,10 @@ test('$casino: lobby, blackjack (stand, double, natural, bust, idle), slots', as
   assert.equal(parsePrefix('$bj', '$', ctx)!.name, 'casino');
   const lobby = await runCommand(service, { ...ctx, style: '$', name: 'casino' });
   assert.match(lobby.embed.description!, /You have \*\*1,000\*\* points/);
-  assert.deepEqual((lobby.components![0] as any).components.map((b: any) => b.custom_id), ['cas:bj', 'cas:sl', 'cas:bal', 'cas:stats']);
+  assert.deepEqual(
+    (lobby.components![0] as any).components.map((b: any) => b.custom_id),
+    ['cas:bj', 'cas:sl', 'cas:bal', 'cas:stats'],
+  );
   assert.match(lobby.embed.fields![2]!.value, /^🌈Demon King's Crown \*\*2500\*\* · 🌈Golden Spatula/, 'the Crown is the top prize');
   assert.match(lobby.embed.fields![1]!.name, /jackpot pot 10.0K/);
 
@@ -182,7 +188,7 @@ test('$casino stats: totals, house, biggest wins, jackpots and pot progress', as
   assert.match(r.embed.fields!.find((f) => f.name === '📉 Down the most')!.value, /<@u3> \*\*−50\*\*/);
 });
 
-test('$casino: the server\'s biggest slots win is the panel picture; $admin casino clear wipes it all', async () => {
+test("$casino: the server's biggest slots win is the panel picture; $admin casino clear wipes it all", async () => {
   const { service } = setup();
   const casino = service.casino;
   let lobby = await casino.lobby('u1', '$', 'g1');
@@ -249,7 +255,10 @@ test('blackjack split: two hands played in turn, paid on their own, Dark Seal pe
   service.casinoRng = deck('8', '8', 'T', '7', '3', 'T', 'T');
   const h = await casino.bjStart('g1', 'c1', 'u1', '100');
   const buttons = (h.reply.components![0] as any).components;
-  assert.deepEqual(buttons.map((b: any) => b.label), ['Hit', 'Stand', 'Double · 100', 'Split · 100']);
+  assert.deepEqual(
+    buttons.map((b: any) => b.label),
+    ['Hit', 'Stand', 'Double · 100', 'Split · 100'],
+  );
   assert.equal(buttons[3].disabled, false);
   let r = await casino.bjAction(h.id, 'u1', 'p');
   assert.equal(casino.balance('u1'), 800, 'the split costs another 100');

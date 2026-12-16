@@ -18,10 +18,14 @@ export class CaptureSink implements Sink {
   }
 }
 
-
 export function setup(startMs = Date.UTC(2026, 10, 10, 12, 0, 0)) {
   let t = startMs;
-  const clock = { now: () => t, advance: (ms: number) => { t += ms; } };
+  const clock = {
+    now: () => t,
+    advance: (ms: number) => {
+      t += ms;
+    },
+  };
   const mock = new MockRiot(clock, mulberry32(42));
   const sink = new CaptureSink();
   const app = bootstrap({
@@ -53,4 +57,3 @@ export function fakePoster() {
   };
   return { poster, msgs };
 }
-

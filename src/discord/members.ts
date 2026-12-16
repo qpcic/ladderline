@@ -24,11 +24,13 @@ export async function membersOf(guild: Guild, userIds: string[], now = Date.now(
   }
   // A few at a time: discord.js queues these against the REST rate limit.
   for (let i = 0; i < todo.length; i += 5) {
-    await Promise.all(todo.slice(i, i + 5).map(async (id) => {
-      const m = await guild.members.fetch({ user: id, cache: true }).catch(() => null);
-      cache.set(`${guild.id}:${id}`, { at: now, name: m?.displayName ?? null });
-      if (m) out.push({ id, name: m.displayName });
-    }));
+    await Promise.all(
+      todo.slice(i, i + 5).map(async (id) => {
+        const m = await guild.members.fetch({ user: id, cache: true }).catch(() => null);
+        cache.set(`${guild.id}:${id}`, { at: now, name: m?.displayName ?? null });
+        if (m) out.push({ id, name: m.displayName });
+      }),
+    );
   }
   return out;
 }

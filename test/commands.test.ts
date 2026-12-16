@@ -11,7 +11,42 @@ const ranks = (tier: string, rank: string, lp: number) => [{ queueType: 'RANKED_
 
 test('command definitions are valid and scoped right', () => {
   const names = commands.map((c) => c.name).sort();
-  assert.deepEqual(names, ['analyze', 'bethistory', 'betinfo', 'bets', 'casino', 'champ', 'coinflip', 'daily', 'duo', 'graph', 'help', 'ladder', 'leaderboard', 'link', 'live', 'log', 'lotto', 'mmr', 'mode', 'pay', 'peak', 'points', 'profile', 'recap', 'recent', 'rivals', 'roles', 'roulette', 'scout', 'server', 'track', 'unlink', 'weekly', 'zeke']);
+  assert.deepEqual(names, [
+    'analyze',
+    'bethistory',
+    'betinfo',
+    'bets',
+    'casino',
+    'champ',
+    'coinflip',
+    'daily',
+    'duo',
+    'graph',
+    'help',
+    'ladder',
+    'leaderboard',
+    'link',
+    'live',
+    'log',
+    'lotto',
+    'mmr',
+    'mode',
+    'pay',
+    'peak',
+    'points',
+    'profile',
+    'recap',
+    'recent',
+    'rivals',
+    'roles',
+    'roulette',
+    'scout',
+    'server',
+    'track',
+    'unlink',
+    'weekly',
+    'zeke',
+  ]);
   const byName = Object.fromEntries(commands.map((c) => [c.name, c]));
   assert.deepEqual(byName.link!.integration_types, [0, 1]);
   assert.deepEqual(byName.recent!.contexts, [0, 1, 2]);
@@ -34,7 +69,10 @@ test('/link: several accounts per user, first is main, removing the main promote
   assert.equal(again.added, false);
   await service.linkUser('u1', 'EUNE', 'Third#EUNE');
 
-  assert.deepEqual(service.linkedAccounts('u1').map((p) => p.game_name), ['Main Acc', 'Smurf', 'Third']);
+  assert.deepEqual(
+    service.linkedAccounts('u1').map((p) => p.game_name),
+    ['Main Acc', 'Smurf', 'Third'],
+  );
   assert.equal(repo.linkedPlayer('u1')!.game_name, 'Main Acc', 'main is used for mentions / stats');
 
   // removing the main promotes the oldest alt
@@ -43,7 +81,13 @@ test('/link: several accounts per user, first is main, removing the main promote
   assert.equal(repo.linkedPlayer('u1')!.game_name, 'Smurf');
   // set main explicitly
   service.setMainAccount('u1', 'Third#EUNE');
-  assert.deepEqual(service.linkedAccounts('u1').map((p) => [p.game_name, p.is_main]), [['Third', 1], ['Smurf', 0]]);
+  assert.deepEqual(
+    service.linkedAccounts('u1').map((p) => [p.game_name, p.is_main]),
+    [
+      ['Third', 1],
+      ['Smurf', 0],
+    ],
+  );
   // removing an alt keeps the main
   assert.equal(service.unlinkUser('u1', 'Smurf#EUW').newMain, null);
   assert.throws(() => service.unlinkUser('u1', 'Nobody#X'), /isn't one of your linked accounts/);
@@ -84,14 +128,23 @@ test('link panel: accounts listed main first with add / remove / set-main button
 
   const empty = await runCommand(service, { ...base, name: 'link' });
   assert.match(empty.embed.description!, /No accounts linked yet/);
-  const btns = (r: typeof empty) => ((r.components![0] as { components: { label: string; custom_id: string; disabled?: boolean }[] }).components);
-  assert.deepEqual(btns(empty).map((b) => [b.label, !!b.disabled]), [['Add account', false], ['Remove account', true]]);
+  const btns = (r: typeof empty) => (r.components![0] as { components: { label: string; custom_id: string; disabled?: boolean }[] }).components;
+  assert.deepEqual(
+    btns(empty).map((b) => [b.label, !!b.disabled]),
+    [
+      ['Add account', false],
+      ['Remove account', true],
+    ],
+  );
 
   await runCommand(service, { ...base, name: 'link', region: 'EUW', riotId: 'Panel Main#EUW' });
   const two = await runCommand(service, { ...base, name: 'link', riotId: 'Panel Alt#EUW', region: 'EUW' });
   assert.match(two.embed.description!, /Linked \*\*Panel Alt#EUW\*\* as an alt/);
   assert.match(two.embed.description!, /⭐ \*\*Panel Main#EUW\*\*.*main[\s\S]*▫️ \*\*Panel Alt#EUW\*\*/);
-  assert.deepEqual(btns(two).map((b) => b.custom_id), ['link:add:123', 'link:remove:123', 'link:main:123']);
+  assert.deepEqual(
+    btns(two).map((b) => b.custom_id),
+    ['link:add:123', 'link:remove:123', 'link:main:123'],
+  );
   assert.deepEqual(validateEmbed(two.embed), []);
 
   // /unlink with several accounts and none named opens the remove picker
@@ -160,7 +213,11 @@ test('/daily and /weekly personal recaps render as images', async () => {
   assert.match(none.embed.description!, /No Solo\/Duo games today/);
   assert.match((await service.personalRecap(player, 'daily', 420, '24h')).embed.description!, /No Solo\/Duo games in the past 24 hours/);
 
-  for (const [win, lp, champ] of [[true, 21, 'Ahri'], [false, -17, 'Jinx'], [true, 19, 'Lux']] as const) {
+  for (const [win, lp, champ] of [
+    [true, 21, 'Ahri'],
+    [false, -17, 'Jinx'],
+    [true, 19, 'Lux'],
+  ] as const) {
     clock.advance(35 * MIN);
     mock.play({ players: [{ puuid: a.puuid, team: 100, champion: champ }], winner: win ? 100 : 200, lp: { [a.puuid]: lp } });
     await service.tick();
@@ -168,7 +225,15 @@ test('/daily and /weekly personal recaps render as images', async () => {
   const d = service.recapData(player, 'daily')!;
   assert.deepEqual([d.header.title, d.header.games, d.header.wins, d.header.losses, d.header.lpNet], ['Today · Solo/Duo', 3, 2, 1, 23]);
   assert.equal(service.recapData(player, 'daily', 420, '24h')!.header.title, 'Past 24h · Solo/Duo');
-  assert.deepEqual(d.games.map((g) => [g.championName, g.result, g.lpDelta]), [['Lux', 'win', 19], ['Jinx', 'loss', -17], ['Ahri', 'win', 21]], 'newest first');
+  assert.deepEqual(
+    d.games.map((g) => [g.championName, g.result, g.lpDelta]),
+    [
+      ['Lux', 'win', 19],
+      ['Jinx', 'loss', -17],
+      ['Ahri', 'win', 21],
+    ],
+    'newest first',
+  );
   assert.deepEqual(d.header.rank, { tier: 'GOLD', division: 'II', lp: 73, queue: 'Solo/Duo' });
 
   const img = await service.personalRecap(player, 'daily');
@@ -202,7 +267,14 @@ test('/leaderboard: image of accounts that played, zero-game accounts hidden', a
   assert.match((await service.leaderboard('nobody', 'weekly')).embed.description!, /No accounts tracked/);
 
   clock.advance(30 * MIN);
-  mock.play({ players: [{ puuid: hi.puuid, team: 100 }, { puuid: lo.puuid, team: 200 }], winner: 100, lp: { [hi.puuid]: 22, [lo.puuid]: -17 } });
+  mock.play({
+    players: [
+      { puuid: hi.puuid, team: 100 },
+      { puuid: lo.puuid, team: 200 },
+    ],
+    winner: 100,
+    lp: { [hi.puuid]: 22, [lo.puuid]: -17 },
+  });
   await service.tick();
 
   const r = await service.leaderboard('g1', 'daily');
@@ -214,8 +286,17 @@ test('/leaderboard: image of accounts that played, zero-game accounts hidden', a
   const { today } = await import('../src/core/time.ts');
   const period = today(clock.now(), 'Europe/Ljubljana');
   const d = computeDigest((service as any).repo, 'g1', 'adhoc', period);
-  const rows = service.leaderboardRows(d.players.filter((p) => p.games > 0), period);
-  assert.deepEqual(rows.map((x) => [x.name, x.lpNet, x.wins, x.losses]), [['Climber', 22, 1, 0], ['Faller', -17, 0, 1]]);
+  const rows = service.leaderboardRows(
+    d.players.filter((p) => p.games > 0),
+    period,
+  );
+  assert.deepEqual(
+    rows.map((x) => [x.name, x.lpNet, x.wins, x.losses]),
+    [
+      ['Climber', 22, 1, 0],
+      ['Faller', -17, 0, 1],
+    ],
+  );
   assert.equal(rows[0]!.spark.length, 2, 'start LP + after the game');
   assert.equal(rows[0]!.spark[1]! - rows[0]!.spark[0]!, 22);
   assert.deepEqual(rows[0]!.rank, { tier: 'GOLD', division: 'I', lp: 32 });
@@ -226,7 +307,11 @@ test('/graph: needs 2+ points, then renders a PNG over recorded games', async ()
   const a = mock.addAccount('Grapher', 'EUW', 'EUW1', ranks('GOLD', 'I', 80));
   const { player } = await service.linkUser('u1', 'EUW', 'Grapher#EUW');
   await assert.rejects(service.graph(player, 420, 50), /Not enough recorded/);
-  for (const [w, lp] of [[true, 22], [true, 20], [false, -18]] as const) {
+  for (const [w, lp] of [
+    [true, 22],
+    [true, 20],
+    [false, -18],
+  ] as const) {
     clock.advance(40 * MIN);
     mock.play({ players: [{ puuid: a.puuid, team: 100 }], winner: w ? 100 : 200, lp: { [a.puuid]: lp } });
     await service.tick();
@@ -283,7 +368,10 @@ test('polling: spectator gates the match list (in game → no list call, game ov
   assert.ok(mock.calls.some((c) => c.includes('/spectator/')));
 
   mock.startLive({ players: [{ puuid: a.puuid, team: 100, championId: 103 }] });
-  for (let i = 0; i < 10; i++) { clock.advance(2 * MIN); await service.tick(); }
+  for (let i = 0; i < 10; i++) {
+    clock.advance(2 * MIN);
+    await service.tick();
+  }
   assert.equal(ids(), 0, 'in game for 20 min: no match list calls');
 
   mock.endLive(a.puuid);
@@ -306,7 +394,12 @@ test('solo and flex are tracked separately in daily/weekly and leaderboard', asy
   ]);
   const { player } = await service.linkUser('u1', 'EUW', 'Both Queues#EUW');
   await service.addPlayer('g1', 'EUW', 'Both Queues#EUW');
-  for (const [q, win, lp] of [[420, true, 20], [440, false, -15], [440, false, -16], [420, true, 22]] as const) {
+  for (const [q, win, lp] of [
+    [420, true, 20],
+    [440, false, -15],
+    [440, false, -16],
+    [420, true, 22],
+  ] as const) {
     clock.advance(35 * MIN);
     mock.play({ players: [{ puuid: a.puuid, team: 100 }], winner: win ? 100 : 200, queueId: q, lp: { [a.puuid]: lp } });
     await service.tick();
@@ -314,7 +407,10 @@ test('solo and flex are tracked separately in daily/weekly and leaderboard', asy
   const solo = service.recapData(player, 'daily')!;
   assert.deepEqual([solo.header.games, solo.header.wins, solo.header.lpNet, solo.header.rank!.tier], [2, 2, 42, 'GOLD']);
   const flex = service.recapData(player, 'daily', 440)!;
-  assert.deepEqual([flex.header.games, flex.header.losses, flex.header.lpNet, flex.header.rank!.tier, flex.header.title], [2, 2, -31, 'SILVER', 'Today · Flex']);
+  assert.deepEqual(
+    [flex.header.games, flex.header.losses, flex.header.lpNet, flex.header.rank!.tier, flex.header.title],
+    [2, 2, -31, 'SILVER', 'Today · Flex'],
+  );
 
   const { computeDigest } = await import('../src/core/digest.ts');
   const { today } = await import('../src/core/time.ts');
@@ -331,7 +427,10 @@ test('/profile: rank cards, exact ladder position for Master+, mastery champs', 
   const { player } = await service.linkUser('u1', 'EUNE', 'Apex Guy#EUNE');
   const r = await service.profile(player);
   assert.equal(r.files[0]!.name, 'profile.png');
-  assert.deepEqual((r.components![0] as { components: { label: string }[] }).components.map((b) => b.label), ['U.GG', 'OP.GG', 'DPM.LOL', 'DeepLoL']);
+  assert.deepEqual(
+    (r.components![0] as { components: { label: string }[] }).components.map((b) => b.label),
+    ['U.GG', 'OP.GG', 'DPM.LOL', 'DeepLoL'],
+  );
   assert.equal(r.files[0]!.data.subarray(1, 4).toString(), 'PNG');
   // 984 LP sits behind fake0 (1000) -> #2
   const pos = await (service as any).apexPosition('EUN1', 'RANKED_SOLO_5x5', player.puuid);
@@ -340,19 +439,32 @@ test('/profile: rank cards, exact ladder position for Master+, mastery champs', 
 
 test('profile queue cards sort by tier, division, LP; unranked last', async () => {
   const { sortQueues } = await import('../src/render/image/profile.ts');
-  const q = (label: string, rank: { tier: string; division: string; lp: number } | null) => ({ label, rank, wins: 1, losses: 1, ladderPos: null, hotStreak: false });
+  const q = (label: string, rank: { tier: string; division: string; lp: number } | null) => ({
+    label,
+    rank,
+    wins: 1,
+    losses: 1,
+    ladderPos: null,
+    hotStreak: false,
+  });
   const out = sortQueues([
     q('Solo/Duo', { tier: 'MASTER', division: 'I', lp: 1100 }),
     q('Flex', null),
     q('Ranked 5s', { tier: 'CHALLENGER', division: 'I', lp: 589 }),
   ]);
-  assert.deepEqual(out.map((x) => x.label), ['Ranked 5s', 'Solo/Duo', 'Flex']);
+  assert.deepEqual(
+    out.map((x) => x.label),
+    ['Ranked 5s', 'Solo/Duo', 'Flex'],
+  );
   const out2 = sortQueues([
     q('Solo/Duo', { tier: 'GOLD', division: 'II', lp: 90 }),
     q('Flex', { tier: 'GOLD', division: 'I', lp: 10 }),
     q('Ranked 5s', { tier: 'GOLD', division: 'I', lp: 40 }),
   ]);
-  assert.deepEqual(out2.map((x) => x.label), ['Ranked 5s', 'Flex', 'Solo/Duo']);
+  assert.deepEqual(
+    out2.map((x) => x.label),
+    ['Ranked 5s', 'Flex', 'Solo/Duo'],
+  );
 });
 
 test('/graph LP race: several players on one chart; $graph @a @b, kitten, mapet, vs @a', async () => {

@@ -17,13 +17,29 @@ export function missingRecapPerms(ch: GuildBasedChannel, botId: string): string[
   return need.filter(([p]) => !perms?.has(p)).map(([, n]) => n);
 }
 
-export async function onRecapComponent(service: Service, i: ButtonInteraction | ChannelSelectMenuInteraction, log: (m: string) => void, cmdLog?: CommandLogger): Promise<void> {
+export async function onRecapComponent(
+  service: Service,
+  i: ButtonInteraction | ChannelSelectMenuInteraction,
+  log: (m: string) => void,
+  cmdLog?: CommandLogger,
+): Promise<void> {
   if (i.customId.startsWith(GLOG_PREFIX)) return onLogComponent(service, i, log, cmdLog);
   const id = parseRecapId(i.customId);
   if (!id) return;
   const started = Date.now();
   const audit = (what: string) =>
-    cmdLog?.({ text: `[recap panel] ${what}`, name: 'recap-panel', style: 'panel', userId: i.user.id, userName: i.user.username, guildId: i.guildId, guildName: i.guild?.name, channelId: i.channelId, ok: true, ms: Date.now() - started });
+    cmdLog?.({
+      text: `[recap panel] ${what}`,
+      name: 'recap-panel',
+      style: 'panel',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId: i.guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok: true,
+      ms: Date.now() - started,
+    });
   try {
     if (i.guildId !== id.guildId || !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
       await i.reply({ content: 'You need the **Manage Server** permission to change the daily recap.', flags: MessageFlags.Ephemeral });
@@ -33,7 +49,9 @@ export async function onRecapComponent(service: Service, i: ButtonInteraction | 
       const ch = i.guild?.channels.cache.get(i.values[0]!) ?? (await i.guild?.channels.fetch(i.values[0]!).catch(() => null));
       const missing = ch ? missingRecapPerms(ch, i.client.user.id) : ['View Channel'];
       if (missing.length) {
-        await i.update(payload(recapPanel(service, id.guildId, { status: `I can't post in <#${i.values[0]}>: missing **${missing.join(', ')}**.`, ok: false })));
+        await i.update(
+          payload(recapPanel(service, id.guildId, { status: `I can't post in <#${i.values[0]}>: missing **${missing.join(', ')}**.`, ok: false })),
+        );
         return;
       }
       service.setRecapChannel(id.guildId, i.values[0]!);
@@ -82,12 +100,28 @@ export function uniqueAttachmentNames(replies: import('../core/service.ts').Repl
 }
 
 /** /log panel: channel picker and Turn off for the server's game log. */
-async function onLogComponent(service: Service, i: ButtonInteraction | ChannelSelectMenuInteraction, log: (m: string) => void, cmdLog?: CommandLogger): Promise<void> {
+async function onLogComponent(
+  service: Service,
+  i: ButtonInteraction | ChannelSelectMenuInteraction,
+  log: (m: string) => void,
+  cmdLog?: CommandLogger,
+): Promise<void> {
   const id = parseGlogId(i.customId);
   if (!id) return;
   const started = Date.now();
   const audit = (what: string) =>
-    cmdLog?.({ text: `[log panel] ${what}`, name: 'log-panel', style: 'panel', userId: i.user.id, userName: i.user.username, guildId: i.guildId, guildName: i.guild?.name, channelId: i.channelId, ok: true, ms: Date.now() - started });
+    cmdLog?.({
+      text: `[log panel] ${what}`,
+      name: 'log-panel',
+      style: 'panel',
+      userId: i.user.id,
+      userName: i.user.username,
+      guildId: i.guildId,
+      guildName: i.guild?.name,
+      channelId: i.channelId,
+      ok: true,
+      ms: Date.now() - started,
+    });
   try {
     if (i.guildId !== id.guildId || !i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
       await i.reply({ content: 'You need the **Manage Server** permission to change the game log.', flags: MessageFlags.Ephemeral });

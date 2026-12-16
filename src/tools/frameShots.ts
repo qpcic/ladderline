@@ -40,7 +40,13 @@ export function parseCommand(cmd: string): { name: string; options: [string, str
   if (!cmd.startsWith('/')) return { name: cmd, options: [] };
   const parts = cmd.split(/\s+(?=[\w-]+:)/);
   const name = parts.shift()!;
-  return { name, options: parts.map((p) => { const i = p.indexOf(':'); return [p.slice(0, i), p.slice(i + 1).trim()] as [string, string]; }) };
+  return {
+    name,
+    options: parts.map((p) => {
+      const i = p.indexOf(':');
+      return [p.slice(0, i), p.slice(i + 1).trim()] as [string, string];
+    }),
+  };
 }
 
 export async function frame(e: ShotEntry): Promise<Buffer> {
@@ -49,15 +55,20 @@ export async function frame(e: ShotEntry): Promise<Buffer> {
   const cmd = e.command && !e.auto ? parseCommand(e.command) : null;
   return renderShot({
     command: cmd ? { user, userColor: USER_COLORS[user] ?? '#f0b232', name: cmd.name, options: cmd.options } : undefined,
-    messages: [{
-      reply: {
-        embed: { color: parseInt((e.color ?? '#5865f2').slice(1), 16), ...(e.text ? { description: e.text } : {}), image: { url: 'attachment://shot.png' } },
-        files: [{ name: 'shot.png', data }],
+    messages: [
+      {
+        reply: {
+          embed: { color: parseInt((e.color ?? '#5865f2').slice(1), 16), ...(e.text ? { description: e.text } : {}), image: { url: 'attachment://shot.png' } },
+          files: [{ name: 'shot.png', data }],
+        },
+        ephemeral: e.ephemeral,
+        auto: e.auto,
       },
-      ephemeral: e.ephemeral,
-      auto: e.auto,
-    }],
-    users: {}, channels: {}, now: Date.now(), tz: 'Europe/Ljubljana',
+    ],
+    users: {},
+    channels: {},
+    now: Date.now(),
+    tz: 'Europe/Ljubljana',
   });
 }
 
@@ -67,7 +78,10 @@ async function main() {
   const entries: ShotEntry[] = image ? [{ image, command }] : JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const missing: string[] = [];
   for (const e of entries) {
-    if (!existsSync(join(IN, e.image))) { missing.push(e.image); continue; }
+    if (!existsSync(join(IN, e.image))) {
+      missing.push(e.image);
+      continue;
+    }
     writeFileSync(join(OUT, e.image), await frame(e));
     console.log(`framed ${e.image}${e.command ? `  (${e.command})` : ''}`);
   }

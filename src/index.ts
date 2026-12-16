@@ -35,19 +35,22 @@ const client = new Client({
 });
 // Game logs (GAME_LOG_CHANNEL_ID and every /log channel): posted when a game is spotted,
 // edited in place once its LP is in.
-service.setLogPoster({
-  async send(channelId, reply) {
-    const ch = await client.channels.fetch(channelId);
-    if (!ch?.isSendable()) throw new Error(`channel ${channelId} not found or not sendable`);
-    return (await ch.send({ ...payload(reply), allowedMentions: { parse: [] } })).id;
+service.setLogPoster(
+  {
+    async send(channelId, reply) {
+      const ch = await client.channels.fetch(channelId);
+      if (!ch?.isSendable()) throw new Error(`channel ${channelId} not found or not sendable`);
+      return (await ch.send({ ...payload(reply), allowedMentions: { parse: [] } })).id;
+    },
+    async edit(channelId, messageId, reply) {
+      const ch = await client.channels.fetch(channelId);
+      if (!ch?.isTextBased()) throw new Error(`channel ${channelId} not found`);
+      // a new image replaces the old one; no new image (bet updates) keeps it
+      await ch.messages.edit(messageId, { ...editPayload(reply), allowedMentions: { parse: [] } });
+    },
   },
-  async edit(channelId, messageId, reply) {
-    const ch = await client.channels.fetch(channelId);
-    if (!ch?.isTextBased()) throw new Error(`channel ${channelId} not found`);
-    // a new image replaces the old one; no new image (bet updates) keeps it
-    await ch.messages.edit(messageId, { ...editPayload(reply), allowedMentions: { parse: [] } });
-  },
-}, config.gameLogChannelId);
+  config.gameLogChannelId,
+);
 
 // Daily recap: per-server channel picked with /recap, posted ~10 min after local midnight.
 service.setRecapPoster(async (channelId, replies) => {
@@ -58,9 +61,14 @@ service.setRecapPoster(async (channelId, replies) => {
 
 // Every command is logged to stdout and, if CONSOLE_CHANNEL_ID is set, to that channel.
 const cmdLog = createCommandLogger(client, config.consoleChannelId, log, (e) =>
-  repo.recordCommand({ at: Date.now(), name: e.name ?? 'unknown', style: e.style ?? '?', userId: e.userId, guildId: e.guildId, ok: e.ok, ms: e.ms }));
+  repo.recordCommand({ at: Date.now(), name: e.name ?? 'unknown', style: e.style ?? '?', userId: e.userId, guildId: e.guildId, ok: e.ok, ms: e.ms }),
+);
 client.on(Events.InteractionCreate, createInteractionHandler(service, log, cmdLog));
-if (prefixOn) client.on(Events.MessageCreate, createPrefixHandler(service, config.prefix, () => client.user?.id, log, cmdLog));
+if (prefixOn)
+  client.on(
+    Events.MessageCreate,
+    createPrefixHandler(service, config.prefix, () => client.user?.id, log, cmdLog),
+  );
 client.once(Events.ClientReady, async (c) => {
   log(`Discord: logged in as ${c.user.tag} · ${c.guilds.cache.size} server(s)${prefixOn ? ` · prefix "${config.prefix}"` : ''}`);
   void announceUpdate(client, repo, config.updatesChannelId, log);
@@ -116,8 +124,11 @@ async function lpLoop() {
 
 // Riot ID changes: games pick them up as they come in; once a day account-v1 checks the rest.
 const renamer = setInterval(() => {
-  service.refreshNamesIfDue()
-    .then((n) => { if (n) log(`name refresh: ${n} renamed`); })
+  service
+    .refreshNamesIfDue()
+    .then((n) => {
+      if (n) log(`name refresh: ${n} renamed`);
+    })
     .catch((e) => log(`name refresh failed: ${(e as Error).message}`));
 }, 3600_000);
 
@@ -135,7 +146,9 @@ async function shutdown() {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
-log(`Zeke · polling every ${config.pollIntervalSec}s${config.gameLogChannelId ? ` · game log → #${config.gameLogChannelId}` : ''} · queues ${config.trackedQueues.join(',')} · ${repo.activePlayers().length} players`);
+log(
+  `Zeke · polling every ${config.pollIntervalSec}s${config.gameLogChannelId ? ` · game log → #${config.gameLogChannelId}` : ''} · queues ${config.trackedQueues.join(',')} · ${repo.activePlayers().length} players`,
+);
 // Persistence check: if these numbers drop to 0 after a redeploy, the volume isn't mounted at the DB's folder.
 {
   const n = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;
@@ -145,7 +158,9 @@ try {
   await client.login(token);
 } catch (e) {
   if (/disallowed intents/i.test((e as Error).message)) {
-    log('Discord rejected the Message Content intent. Enable it in Developer Portal -> Bot -> Privileged Gateway Intents, or set PREFIX= (empty) in .env to disable $ commands.');
+    log(
+      'Discord rejected the Message Content intent. Enable it in Developer Portal -> Bot -> Privileged Gateway Intents, or set PREFIX= (empty) in .env to disable $ commands.',
+    );
     process.exit(1);
   }
   throw e;

@@ -32,8 +32,9 @@ const COL = { pos: PAD + 34, champ: PAD + 66, name: PAD + 122, bar: 470, barW: 3
 
 export async function renderGamesBoard(rows: GamesRow[], o: GamesBoardOptions, assets: AssetSource | null, sd: StaticData | null): Promise<Buffer> {
   ensureFonts();
-  const champIcons: (Image | null)[] = await Promise.all(rows.map(async (r) =>
-    assets && sd && r.champ ? decode(await assets.image(assets.championUrl(sd, r.champ.id, r.champ.name))).catch(() => null) : null));
+  const champIcons: (Image | null)[] = await Promise.all(
+    rows.map(async (r) => (assets && sd && r.champ ? decode(await assets.image(assets.championUrl(sd, r.champ.id, r.champ.name))).catch(() => null) : null)),
+  );
 
   const H = HEAD_H + rows.length * ROW_H + FOOT_H;
   const canvas = createCanvas(W, H);
@@ -134,8 +135,12 @@ export async function renderGamesBoard(rows: GamesRow[], o: GamesBoardOptions, a
   ctx.fillStyle = C.faint;
   ctx.font = font(400, 13);
   ctx.fillText(
-    [o.hiddenCount ? `${o.hiddenCount} tracked account${o.hiddenCount === 1 ? '' : 's'} without games hidden` : '', 'Ranked Solo/Duo, Flex and 5s · remakes not counted']
-      .filter(Boolean).join('  ·  '),
+    [
+      o.hiddenCount ? `${o.hiddenCount} tracked account${o.hiddenCount === 1 ? '' : 's'} without games hidden` : '',
+      'Ranked Solo/Duo, Flex and 5s · remakes not counted',
+    ]
+      .filter(Boolean)
+      .join('  ·  '),
     PAD + 8,
     H - 14,
   );

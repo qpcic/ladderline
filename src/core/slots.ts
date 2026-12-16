@@ -10,10 +10,10 @@
  * - Scatter: 3 / 4 / 5+ Mejai's anywhere → 10 / 15 / 25 free spins, every win ×2; 3+ Mejai's
  *   during free spins add FREE_RETRIGGER more (a fixed number, so rounds can't snowball).
  * - Gambler's Blade (Arena prismatic, the rarest symbol, one per grid): that spin pays nothing,
- *   then the next 5 spins are free at that bet with the middle row of reels 3–5 locked to Guardian
- *   Angels.
- * - Lightning Rod (Arena prismatic, one per grid): lightning turns 3 random squares into Guardian
- *   Angels for that spin.
+ *   then the next 5 spins are free at that bet with the middle row of reels 3–5 locked to
+ *   Wildcards.
+ * - Lightning Rod (Arena prismatic, one per grid): lightning turns 3 random squares into
+ *   Wildcards for that spin.
  * - Stat Anvil (one per grid, any reel): does nothing on the spin it lands on, then a 3×3 block of
  *   anvils around it (ANVIL_BLOCK reels × all 3 rows, the reels clamped to the grid) stays locked as wilds for the player's next
  *   ANVIL_SPINS spins, at the bet it landed on (paid or Gambler's Blade
@@ -23,25 +23,56 @@
  * - Jackpot: 5+ Mejai's on the paid spin (not free spins) wins the shared pot (every spin in every
  *   server adds 10% of its bet).
  *
- * 19 items, from components (Long Sword, Dagger…) through legendaries (Black Cleaver … Rabadon's) to
- * Arena prismatics; Demon King's Crown is the rarest item and the top prize (5 on a line: 2,500× the
- * bet).
- * Gambler's Blade lands about one spin in 115 (rarer than the Crown, at most one a grid); its 5
- * boosted spins are worth ~19× the bet. Fulmination lands about one spin in ~45 (~5× the bet).
- * All in (2026-12-07): ~90% back on average, after TWO_PAY 0.37 → 0.308. Before that: ~98% back on average (Blade ~17%); the rare items and specials were made ~30–37% rarer
- * to get there. Since 2026-12-06 the Stat Anvil (3 locked wilds) lands about one spin in 740 and
- * locks for 5 spins, and the Wildcard weight went 5.34 → 4.5 to pay for it: ~98% back on
- * average (simulated, 4 × 2M spins: 97.3 / 98.5 / 98.1 / 98.5; without the cut it was ~156% at one
- * in 115 and 10 spins). Some win on ~60% of spins (mostly small), Twilight's Edge one in ~56, free spins
- * one in ~145, the jackpot one in ~25,000 (simulated, 3M spins).
+ * - More specials (Reality Fracture, Mirage Blade, Puppeteer, Dual Wield, Reaper's Toll): see their
+ *   entries and helpers below.
+ *
+ * Items run from components (Long Sword, Dagger…) through legendaries to Arena prismatics; Demon
+ * King's Crown is the rarest item and the top prize (5 on a line: 2,500× the bet).
+ * Return: ~90% back on average (simulated); the tuning history (weights, TWO_PAY) is in git log.
  */
 
 export type SymKey =
-  | 'LS' | 'AT' | 'PX' | 'CL' | 'DG' | 'SP' | 'BF' | 'NR'
-  | 'ZH' | 'IE' | 'RB' | 'BC' | 'DD'
-  | 'DH' | 'HH' | 'OB' | 'GB' | 'GS' | 'DK'
-  | 'W' | 'SC' | 'TE' | 'FU' | 'AN' | 'SA' | 'MB' | 'PU' | 'RT' | 'RF' | 'HD' | 'XX';
-export interface SlotSymbol { key: SymKey; id: number; name: string; short: string; weight: number; pays?: [number, number, number]; prismatic?: boolean; /** icon URL when it isn't a Data Dragon item */ icon?: string }
+  | 'LS'
+  | 'AT'
+  | 'PX'
+  | 'CL'
+  | 'DG'
+  | 'SP'
+  | 'BF'
+  | 'NR'
+  | 'ZH'
+  | 'IE'
+  | 'RB'
+  | 'BC'
+  | 'DD'
+  | 'DH'
+  | 'HH'
+  | 'OB'
+  | 'GB'
+  | 'GS'
+  | 'DK'
+  | 'W'
+  | 'SC'
+  | 'TE'
+  | 'FU'
+  | 'AN'
+  | 'SA'
+  | 'MB'
+  | 'PU'
+  | 'RT'
+  | 'RF'
+  | 'HD'
+  | 'XX';
+export interface SlotSymbol {
+  key: SymKey;
+  id: number;
+  name: string;
+  short: string;
+  weight: number;
+  pays?: [number, number, number];
+  prismatic?: boolean;
+  /** icon URL when it isn't a Data Dragon item */ icon?: string;
+}
 
 /** Components → legendaries → Arena prismatics. Pays are for 3 / 4 / 5 on a line, × the line bet. */
 export const SYMBOLS: SlotSymbol[] = [
@@ -69,8 +100,7 @@ export const SYMBOLS: SlotSymbol[] = [
   { key: 'GB', id: 447101, name: "Gambler's Blade", short: "Gambler's Blade", weight: 0.0619, prismatic: true },
   { key: 'GS', id: 4403, name: 'The Golden Spatula', short: 'Golden Spatula', weight: 0.3146, pays: [400, 2000, 10000], prismatic: true },
   { key: 'DK', id: 443056, name: "Demon King's Crown", short: "Demon King's Crown", weight: 0.1704, pays: [1000, 5000, 25000], prismatic: true },
-  // the wild: shown as Arena's random "Legendary Fighter Item" (220001), a mystery item that fits a
-  // wildcard better than Wildcard did (2026-12-06; same odds and behaviour)
+  // the wild: shown as Arena's random "Legendary Fighter Item" (220001)
   { key: 'W', id: 220001, name: 'Wildcard', short: 'Wildcard', weight: 4.5 },
   { key: 'SC', id: 3041, name: "Mejai's Soulstealer", short: "Mejai's", weight: 2.99 },
   // special: at most one per grid; lightning strikes FULMINATION_STRIKES random squares into Wildcards
@@ -120,11 +150,21 @@ export function weightOf(s: SlotSymbol, event = false): number {
   return s.weight * (EVENT_BOOST[s.key] ?? 1);
 }
 
-export const REELS = 5, ROWS = 3, LINE_COUNT = 10;
+export const REELS = 5,
+  ROWS = 3,
+  LINE_COUNT = 10;
 /** Paylines: the row on each reel (0 top, 1 middle, 2 bottom). */
 export const LINES: number[][] = [
-  [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
-  [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 1, 1, 0],
+  [1, 1, 1, 1, 1],
+  [0, 0, 0, 0, 0],
+  [2, 2, 2, 2, 2],
+  [0, 1, 2, 1, 0],
+  [2, 1, 0, 1, 2],
+  [0, 0, 1, 2, 2],
+  [2, 2, 1, 0, 0],
+  [1, 0, 0, 0, 1],
+  [1, 2, 2, 2, 1],
+  [0, 1, 1, 1, 0],
 ];
 /** Wildcard only lands on the middle three reels. */
 const wildReel = (reel: number) => reel >= 1 && reel <= 3;
@@ -142,15 +182,11 @@ export const TWILIGHT_MULT = 2;
 export const RECIPE: SymKey[] = ['BF', 'PX', 'CL'];
 export const RECIPE_PAY = 20;
 /** 2 of a kind from reel 1 pays this share of the item's 3-of-a-kind prize (0: off). */
-// 0.37 → 0.308 on 2026-12-07 for a ~90% return (each 0.01 is ~1.3% of return; 2 × 3.8M spins: 98.1% at 0.37);
-// → 0.291 on 2026-12-08 after Mirage Blade (2.9M spins: 92.2% at 0.308); → 0.271 after Puppeteer (2.4M spins: 92.7% at 0.291);
-// → 0.209 after Mejai's free spins went ×2 → ×4 (2.4M spins: 99.2% at 0.271; now ~1.48 points per 0.01);
-// → 0.172 after Reaper's Toll (2.4M spins: 95.6% at 0.209)
 export const TWO_PAY = 0.079;
 /** Mejai's anywhere that aren't enough for free spins still pay (line bets, by count). */
 export const SCATTER_PAYS: Record<number, number> = { 2: 2 };
 export const FREE_SPINS: Record<number, number> = { 3: 10, 4: 15, 5: 25 };
-// Mejai's free spins: every win ×4 (was ×2 until 2026-12-08)
+/** Mejai's free spins: every win ×4. */
 export const FREE_MULT = 4;
 /** 3+ Mejai's during free spins add this many more (a fixed number, so rounds don't snowball). */
 export const FREE_RETRIGGER = 3;
@@ -168,27 +204,45 @@ export type Grid = SymKey[][];
 
 /** Gambler's Blade: free spins after it, and the squares locked to Wildcards for them (reel, row). */
 export const BLADE_SPINS = 5;
-export const BLADE_LOCK: [number, number][] = [[2, 1], [3, 1], [4, 1]]; // middle row of reels 3–5
+export const BLADE_LOCK: [number, number][] = [
+  [2, 1],
+  [3, 1],
+  [4, 1],
+]; // middle row of reels 3–5
 
 /**
  * Draw a grid. `blade: false` leaves Gambler's Blade out (free spins, the Blade's own boosted spins);
  * otherwise at most one lands. `locked` forces BLADE_LOCK to Wildcards.
  */
-export function drawGrid(rng: () => number, opts: {
-  blade?: boolean; locked?: boolean; anvils?: [number, number][]; anvil?: boolean; force?: 'AN' | 'GB';
-  /** the Spatula Event is on (weightOf) */
-  event?: boolean;
-  /** Reality Fracture spins: last spin's grid; squares only change to rarer items */
-  fracture?: Grid;
-  /** filled with the grid before the locked squares go on top (what a fracture carries over), and the squares that got rarer */
-  out?: { raw?: Grid; upgraded?: [number, number][] };
-} = {}): Grid {
+export function drawGrid(
+  rng: () => number,
+  opts: {
+    blade?: boolean;
+    locked?: boolean;
+    anvils?: [number, number][];
+    anvil?: boolean;
+    force?: 'AN' | 'GB';
+    /** the Spatula Event is on (weightOf) */
+    event?: boolean;
+    /** Reality Fracture spins: last spin's grid; squares only change to rarer items */
+    fracture?: Grid;
+    /** filled with the grid before the locked squares go on top (what a fracture carries over), and the squares that got rarer */
+    out?: { raw?: Grid; upgraded?: [number, number][] };
+  } = {},
+): Grid {
   let blades = opts.blade === false ? 1 : 0; // one already "used" → no more
-  let fulminations = 0, mirages = 0, puppets = 0, duals = 0, fractures = 0, anvils = opts.anvil === false ? 1 : 0; // free spins: no Stat Anvils
+  let fulminations = 0,
+    mirages = 0,
+    puppets = 0,
+    duals = 0,
+    fractures = 0,
+    anvils = opts.anvil === false ? 1 : 0; // free spins: no Stat Anvils
   const banned = new Set<SymKey>(opts.fracture ? FRACTURE_BANNED : []);
   if (opts.blade === false || opts.fracture) banned.add('RF'); // no Reality Fracture in free / Blade / fracture spins
   const grid = Array.from({ length: REELS }, (_, reel) => {
-    const pool = SYMBOLS.map((s) => ({ ...s, weight: weightOf(s, opts.event) })).filter((s) => s.weight > 0 && !banned.has(s.key) && ((s.key !== 'W' && s.key !== 'TE') || wildReel(reel)));
+    const pool = SYMBOLS.map((s) => ({ ...s, weight: weightOf(s, opts.event) })).filter(
+      (s) => s.weight > 0 && !banned.has(s.key) && ((s.key !== 'W' && s.key !== 'TE') || wildReel(reel)),
+    );
     const pick = (p: SlotSymbol[]): SymKey => {
       const total = p.reduce((n, s) => n + s.weight, 0);
       let x = rng() * total;
@@ -213,18 +267,25 @@ export function drawGrid(rng: () => number, opts: {
   // Reality Fracture: keep last spin's square unless the new draw is rarer
   const upgraded: [number, number][] = [];
   if (opts.fracture) {
-    grid.forEach((col, reel) => col.forEach((k, row) => {
-      const old = opts.fracture![reel]![row]!;
-      const keep = fractureKeep(old, k);
-      if (keep !== old && (SYM[keep].pays || isWild(keep))) upgraded.push([reel, row]);
-      col[row] = keep;
-    }));
+    grid.forEach((col, reel) =>
+      col.forEach((k, row) => {
+        const old = opts.fracture![reel]![row]!;
+        const keep = fractureKeep(old, k);
+        if (keep !== old && (SYM[keep].pays || isWild(keep))) upgraded.push([reel, row]);
+        col[row] = keep;
+      }),
+    );
   }
   // multikill rewards: a guaranteed Stat Anvil / Gambler's Blade on a random free square (if none landed)
   if (opts.force && !grid.some((col) => col.includes(opts.force!))) {
-    const taken = (r: number, w: number) => (opts.locked && BLADE_LOCK.some(([x, y]) => x === r && y === w)) || (opts.anvils ?? []).some(([x, y]) => x === r && y === w);
+    const taken = (r: number, w: number) =>
+      (opts.locked && BLADE_LOCK.some(([x, y]) => x === r && y === w)) || (opts.anvils ?? []).some(([x, y]) => x === r && y === w);
     const open: [number, number][] = [];
-    grid.forEach((col, r) => col.forEach((k, w) => { if (!taken(r, w) && k !== 'GB' && k !== 'AN') open.push([r, w]); }));
+    grid.forEach((col, r) =>
+      col.forEach((k, w) => {
+        if (!taken(r, w) && k !== 'GB' && k !== 'AN') open.push([r, w]);
+      }),
+    );
     const cell = open[Math.floor(rng() * open.length)];
     if (cell) grid[cell[0]]![cell[1]] = opts.force;
   }
@@ -252,7 +313,12 @@ export const FRACTURE_PAY = 0.1;
  * locked wilds made each landing anvil worth ~245× the bet (~33 points of return at 1 in 740).
  */
 export const ANVIL_PAY = 0.12;
-const scaled = (s: SpinResult, m: number): SpinResult => ({ ...s, wins: s.wins.map((w) => ({ ...w, pay: w.pay * m })), pay: s.pay * m, scatterPay: s.scatterPay * m });
+const scaled = (s: SpinResult, m: number): SpinResult => ({
+  ...s,
+  wins: s.wins.map((w) => ({ ...w, pay: w.pay * m })),
+  pay: s.pay * m,
+  scatterPay: s.scatterPay * m,
+});
 /** On the last FRACTURE_ANVIL_SPINS Reality Fracture spins, one more random square locks as a Stat Anvil wild each spin. */
 export const FRACTURE_ANVIL_SPINS = 3;
 /** A random square for the next fracture anvil, not one in `taken`; null if none is left. */
@@ -284,7 +350,11 @@ export const FULMINATION_STRIKES = 3;
 export function fulminate(grid: Grid, rng: () => number): [number, number][] {
   if (!grid.some((col) => col.includes('FU'))) return [];
   const open: [number, number][] = [];
-  grid.forEach((col, reel) => col.forEach((k, row) => { if (SYM[k].pays) open.push([reel, row]); }));
+  grid.forEach((col, reel) =>
+    col.forEach((k, row) => {
+      if (SYM[k].pays) open.push([reel, row]);
+    }),
+  );
   const struck: [number, number][] = [];
   for (let i = 0; i < FULMINATION_STRIKES && open.length; i++) {
     const [cell] = open.splice(Math.floor(rng() * open.length), 1);
@@ -308,7 +378,11 @@ export function mirage(grid: Grid, rng: () => number): { key: SymKey | null; cel
   const key = [...count.entries()].sort((a, b) => b[1] - a[1] || SYM[b[0]].pays![0] - SYM[a[0]].pays![0])[0]?.[0] ?? null;
   if (!key) return { key: null, cells: [] };
   const open: [number, number][] = [];
-  grid.forEach((col, reel) => col.forEach((k, row) => { if (SYM[k].pays && k !== key) open.push([reel, row]); }));
+  grid.forEach((col, reel) =>
+    col.forEach((k, row) => {
+      if (SYM[k].pays && k !== key) open.push([reel, row]);
+    }),
+  );
   const cells: [number, number][] = [];
   for (let i = 0; i < MIRAGE_COPIES && open.length; i++) {
     const [cell] = open.splice(Math.floor(rng() * open.length), 1);
@@ -352,10 +426,17 @@ export function dualWield(grid: Grid, rng: () => number): boolean {
   const total = items.reduce((n, s) => n + s.weight, 0);
   const fresh = (): SymKey => {
     let x = rng() * total;
-    for (const s of items) { x -= s.weight; if (x < 0) return s.key; }
+    for (const s of items) {
+      x -= s.weight;
+      if (x < 0) return s.key;
+    }
     return items[0]!.key;
   };
-  grid.forEach((col, reel) => col.forEach((k, row) => { if (k === 'RT') col[row] = fresh(); }));
+  grid.forEach((col) =>
+    col.forEach((k, row) => {
+      if (k === 'RT') col[row] = fresh();
+    }),
+  );
   for (let reel = 0; reel < REELS; reel++) grid[reel]![1] = reel === 2 ? 'RT' : 'W';
   return true;
 }
@@ -364,14 +445,31 @@ export function dualRow(grid: Grid, row: 0 | 2): Grid {
   return grid.map((col) => col.map((k, r) => (r === 2 - row ? 'XX' : k)));
 }
 /** A spin result with every win ×m (Reaper's Toll). */
-const times = (s: SpinResult, m: number): SpinResult => ({ ...s, wins: s.wins.map((w) => ({ ...w, pay: w.pay * m })), pay: s.pay * m, scatterPay: s.scatterPay * m, mult: s.mult * m });
+const times = (s: SpinResult, m: number): SpinResult => ({
+  ...s,
+  wins: s.wins.map((w) => ({ ...w, pay: w.pay * m })),
+  pay: s.pay * m,
+  scatterPay: s.scatterPay * m,
+  mult: s.mult * m,
+});
 
-export interface LineWin { line: number; key: SymKey | 'recipe'; count: number; pay: number; cells: [number, number][] }
+export interface LineWin {
+  line: number;
+  key: SymKey | 'recipe';
+  count: number;
+  pay: number;
+  cells: [number, number][];
+}
 export interface SpinResult {
   /** The grid as played: a Twilight's Edge reel shows the Edge and Wildcards around it. */
-  grid: Grid; wins: LineWin[]; pay: number; scatters: number; scatterCells: [number, number][];
+  grid: Grid;
+  wins: LineWin[];
+  pay: number;
+  scatters: number;
+  scatterCells: [number, number][];
   /** Reels a Twilight's Edge turned wild, and the multiplier they give (1 without). */
-  twilight: number[]; mult: number;
+  twilight: number[];
+  mult: number;
   /** What the Mejai's alone paid (line bets), e.g. a pair of them. */
   scatterPay: number;
   /** Mirage Blade: the item that copied itself and the squares it copied onto. */
@@ -419,12 +517,18 @@ export function evaluate(drawn: Grid, struck: [number, number][] = []): SpinResu
     // recipe on reels 1–3, in order, at most one wild
     const three = cells.slice(0, 3);
     const recipe = three.every((c, i) => c === RECIPE[i] || isWild(c)) && three.filter(isWild).length < 2;
-    const recipeWin: LineWin | null = recipe ? { line: li, key: 'recipe', count: 3, pay: RECIPE_PAY, cells: rows.slice(0, 3).map((r, reel) => [reel, r]) } : null;
+    const recipeWin: LineWin | null = recipe
+      ? { line: li, key: 'recipe', count: 3, pay: RECIPE_PAY, cells: rows.slice(0, 3).map((r, reel) => [reel, r]) }
+      : null;
     const best = !lineWin ? recipeWin : !recipeWin ? lineWin : lineWin.pay >= recipeWin.pay ? lineWin : recipeWin;
     if (best) wins.push({ ...best, pay: best.pay * mult });
   });
   const scatterCells: [number, number][] = [];
-  grid.forEach((col, reel) => col.forEach((k, row) => { if (k === 'SC') scatterCells.push([reel, row]); }));
+  grid.forEach((col, reel) =>
+    col.forEach((k, row) => {
+      if (k === 'SC') scatterCells.push([reel, row]);
+    }),
+  );
   const scatterPay = (SCATTER_PAYS[scatterCells.length] ?? 0) * mult;
   return { grid, wins, pay: wins.reduce((n, w) => n + w.pay, 0) + scatterPay, scatterPay, scatters: scatterCells.length, scatterCells, twilight, mult, struck };
 }
@@ -457,7 +561,17 @@ export interface PlayResult {
 }
 
 /** A paid spin and any free spins it triggers. */
-export function play(rng: () => number, opts: { boosted?: boolean; anvils?: [number, number][]; force?: 'AN' | 'GB'; dual?: 'ask' | 'random'; /** a Reality Fracture spin: last spin's grid */ fracture?: Grid; /** the Spatula Event is on */ event?: boolean } = {}): PlayResult {
+export function play(
+  rng: () => number,
+  opts: {
+    boosted?: boolean;
+    anvils?: [number, number][];
+    force?: 'AN' | 'GB';
+    dual?: 'ask' | 'random';
+    /** a Reality Fracture spin: last spin's grid */ fracture?: Grid;
+    /** the Spatula Event is on */ event?: boolean;
+  } = {},
+): PlayResult {
   const out: { raw?: Grid; upgraded?: [number, number][] } = {};
   const drawn = drawGrid(rng, {
     ...(opts.boosted ? { blade: false, locked: true } : {}),
@@ -470,13 +584,16 @@ export function play(rng: () => number, opts: { boosted?: boolean; anvils?: [num
   const fracture = out.raw ? { grid: out.raw, upgraded: out.upgraded ?? [] } : undefined;
   const landedRF = drawn.some((col) => col.includes('RF'));
   const anvils: [number, number][] = [];
-  drawn.forEach((col, reel) => col.forEach((k, row) => { if (k === 'AN') anvils.push([reel, row]); }));
+  drawn.forEach((col, reel) =>
+    col.forEach((k, row) => {
+      if (k === 'AN') anvils.push([reel, row]);
+    }),
+  );
   // each landing Stat Anvil fills a 3×3 block around it with anvils (ANVIL_BLOCK reels centred on its
   // reel, moved in to stay on the grid, × all rows; not squares already locked); all lock as wilds from
   // the next spin
   const anvilSpawned: [number, number][] = [];
-  const taken = (r: number, w: number) =>
-    [...anvils, ...anvilSpawned, ...(opts.anvils ?? [])].some(([x, y]) => x === r && y === w);
+  const taken = (r: number, w: number) => [...anvils, ...anvilSpawned, ...(opts.anvils ?? [])].some(([x, y]) => x === r && y === w);
   for (const [reel] of anvils) {
     const first = Math.min(Math.max(reel - Math.floor(ANVIL_BLOCK / 2), 0), REELS - ANVIL_BLOCK);
     for (let r = first; r < first + ANVIL_BLOCK; r++) for (let w = 0; w < ROWS; w++) if (!taken(r, w)) anvilSpawned.push([r, w]);
@@ -491,8 +608,10 @@ export function play(rng: () => number, opts: { boosted?: boolean; anvils?: [num
   let dualPick: PlayResult['dualPick'];
   if (dualed) {
     // Reaper's Toll: the spin is played with one of the outer rows; free spins / jackpot use the whole grid
-    const as = (row: 0 | 2) => times({ ...evaluate(dualRow(drawn, row), struck), mirage: mirrored, pulled, scatters: full.scatters, scatterCells: full.scatterCells }, DUAL_MULT);
-    const top = as(0), bottom = as(2);
+    const as = (row: 0 | 2) =>
+      times({ ...evaluate(dualRow(drawn, row), struck), mirage: mirrored, pulled, scatters: full.scatters, scatterCells: full.scatterCells }, DUAL_MULT);
+    const top = as(0),
+      bottom = as(2);
     if (opts.dual === 'ask') {
       dual = { top, bottom };
       base = { ...full, grid: drawn.map((col) => col.map((k, r) => (r === 1 ? k : 'HD'))), wins: [], pay: 0, scatterPay: 0 };
@@ -525,10 +644,14 @@ export function play(rng: () => number, opts: { boosted?: boolean; anvils?: [num
       : { ...evaluate(g, st), mirage: mg, pulled: pl };
     const p = s.pay * FREE_MULT * share;
     free.pay += p;
-    if (p > free.bestPay) { free.bestPay = p; free.best = s; }
+    if (p > free.bestPay) {
+      free.bestPay = p;
+      free.best = s;
+    }
     if (s.scatters >= 3) left += FREE_RETRIGGER;
   }
   return { base, free, jackpot, pay: base.pay + free.pay, blade: false, anvils, anvilSpawned, dual, dualPick, fracture };
 }
 
-export const lineName = (w: LineWin) => (w.key === 'recipe' ? 'Infinity Edge recipe' : w.key === 'RT' ? "Reaper's Toll wild row" : `${SYM[w.key].short} ×${w.count}`);
+export const lineName = (w: LineWin) =>
+  w.key === 'recipe' ? 'Infinity Edge recipe' : w.key === 'RT' ? "Reaper's Toll wild row" : `${SYM[w.key].short} ×${w.count}`;

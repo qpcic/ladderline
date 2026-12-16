@@ -11,7 +11,12 @@ import { gunzipSync } from 'node:zlib';
 
 const REQUIRED_TABLES = ['players', 'tracked', 'links', 'player_matches', 'rank_snapshots'];
 
-export interface ImportSummary { players: number; links: number; tracked: number; games: number }
+export interface ImportSummary {
+  players: number;
+  links: number;
+  tracked: number;
+  games: number;
+}
 
 export function stageImport(dbPath: string, file: Buffer): ImportSummary {
   const raw = file[0] === 0x1f && file[1] === 0x8b ? gunzipSync(file) : file;

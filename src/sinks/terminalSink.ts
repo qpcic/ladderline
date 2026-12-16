@@ -14,7 +14,10 @@ import type { Sink } from './sink.ts';
 export class TerminalSink implements Sink {
   private readonly logPath: string;
 
-  constructor(private readonly dir: string, private readonly print = true) {
+  constructor(
+    private readonly dir: string,
+    private readonly print = true,
+  ) {
     mkdirSync(dir, { recursive: true });
     this.logPath = join(dir, 'messages.json');
   }

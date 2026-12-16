@@ -21,7 +21,13 @@ const FAIL_CACHE_MS = 10 * 60_000;
 /** OP.GG champion key: English name without punctuation, words joined by "_", upper case ("Lee Sin" → LEE_SIN). */
 export function opggChampionKey(name: string): string {
   if (/^nunu/i.test(name)) return 'NUNU';
-  return name.replace(/['’.]/g, '').replace(/&/g, ' ').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase();
+  return name
+    .replace(/['’.]/g, '')
+    .replace(/&/g, ' ')
+    .trim()
+    .replace(/[^A-Za-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .toUpperCase();
 }
 
 /** Our live roles → OP.GG positions. */
@@ -36,7 +42,13 @@ export function decodeCompact(text: string): unknown {
   for (let i = 0; i < lines.length; i++) {
     const m = /^class\s+([A-Za-z_]\w*)\s*:\s*(.*)$/.exec(lines[i]!);
     if (m) {
-      classes.set(m[1]!, m[2]!.split(',').map((s) => s.trim()).filter(Boolean));
+      classes.set(
+        m[1]!,
+        m[2]!
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
       continue;
     }
     if (!lines[i]!.trim()) continue;
@@ -46,8 +58,12 @@ export function decodeCompact(text: string): unknown {
   if (start < 0) throw new Error('OP.GG reply is empty');
   const src = lines.slice(start).join('\n');
   let pos = 0;
-  const ws = () => { while (pos < src.length && /\s/.test(src[pos]!)) pos++; };
-  const fail = (what: string): never => { throw new Error(`OP.GG reply: ${what} at ${pos}`); };
+  const ws = () => {
+    while (pos < src.length && /\s/.test(src[pos]!)) pos++;
+  };
+  const fail = (what: string): never => {
+    throw new Error(`OP.GG reply: ${what} at ${pos}`);
+  };
 
   const value = (): unknown => {
     ws();
@@ -56,12 +72,21 @@ export function decodeCompact(text: string): unknown {
       pos++;
       const out: unknown[] = [];
       ws();
-      if (src[pos] === ']') { pos++; return out; }
+      if (src[pos] === ']') {
+        pos++;
+        return out;
+      }
       for (;;) {
         out.push(value());
         ws();
-        if (src[pos] === ',') { pos++; continue; }
-        if (src[pos] === ']') { pos++; return out; }
+        if (src[pos] === ',') {
+          pos++;
+          continue;
+        }
+        if (src[pos] === ']') {
+          pos++;
+          return out;
+        }
         fail('expected , or ]');
       }
     }
@@ -76,7 +101,10 @@ export function decodeCompact(text: string): unknown {
     const num = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
     num.lastIndex = pos;
     const n = num.exec(src);
-    if (n) { pos += n[0].length; return Number(n[0]); }
+    if (n) {
+      pos += n[0].length;
+      return Number(n[0]);
+    }
     const id = /[A-Za-z_]\w*/y;
     id.lastIndex = pos;
     const w = id.exec(src);
@@ -91,17 +119,26 @@ export function decodeCompact(text: string): unknown {
     const args: unknown[] = [];
     ws();
     if (src[pos] === ')') pos++;
-    else for (;;) {
-      args.push(value());
-      ws();
-      if (src[pos] === ',') { pos++; continue; }
-      if (src[pos] === ')') { pos++; break; }
-      fail('expected , or )');
-    }
+    else
+      for (;;) {
+        args.push(value());
+        ws();
+        if (src[pos] === ',') {
+          pos++;
+          continue;
+        }
+        if (src[pos] === ')') {
+          pos++;
+          break;
+        }
+        fail('expected , or )');
+      }
     const fields = classes.get(w[0]);
     if (!fields) return args;
     const obj: Record<string, unknown> = {};
-    fields.forEach((f, i) => { obj[f] = args[i] ?? null; });
+    fields.forEach((f, i) => {
+      obj[f] = args[i] ?? null;
+    });
     return obj;
   };
   return value();
@@ -143,11 +180,15 @@ function bestIds(x: unknown): number[] {
   const plain = numArr(x);
   if (plain) return plain;
   const list = Array.isArray(x) ? x : isObj(x) ? [x] : [];
-  let best: number[] = [], most = -1;
+  let best: number[] = [],
+    most = -1;
   for (const e of list) {
     if (!isObj(e)) continue;
     const ids = numArr(e.ids) ?? numArr(e.item_ids) ?? numArr(e.items) ?? (typeof e.id === 'number' ? [e.id] : null);
-    if (ids && games(e) > most) { best = ids; most = games(e); }
+    if (ids && games(e) > most) {
+      best = ids;
+      most = games(e);
+    }
   }
   return best;
 }
@@ -166,14 +207,21 @@ function* walk(x: unknown, key = ''): Generator<[string, unknown]> {
 export function parseBuild(payload: unknown, laneOpponentId: number | null): OpggBuild {
   const root = isObj(payload) && isObj(payload.data) ? payload.data : payload;
   const find = (re: RegExp) => {
-    for (const [k, v] of walk(root)) if (re.test(k)) { const ids = bestIds(v); if (ids.length) return ids; }
+    for (const [k, v] of walk(root))
+      if (re.test(k)) {
+        const ids = bestIds(v);
+        if (ids.length) return ids;
+      }
     return [];
   };
   let skills: string[] = [];
   for (const [k, v] of walk(root)) {
     if (!/skill/i.test(k)) continue;
     const cand = Array.isArray(v) ? v : isObj(v) ? (v.order ?? v.ids ?? v.skill_masteries) : null;
-    if (Array.isArray(cand) && cand.length >= 3 && cand.every((s) => typeof s === 'string' && /^[QWER]$/.test(s))) { skills = cand as string[]; break; }
+    if (Array.isArray(cand) && cand.length >= 3 && cand.every((s) => typeof s === 'string' && /^[QWER]$/.test(s))) {
+      skills = cand as string[];
+      break;
+    }
   }
   let vs: OpggBuild['vs'] = null;
   if (laneOpponentId !== null) {
@@ -181,7 +229,10 @@ export function parseBuild(payload: unknown, laneOpponentId: number | null): Opg
       if (!/counter/i.test(k) || !isObj(v) || v.champion_id !== laneOpponentId) continue;
       let wr = Number(v.my_win_rate ?? v.win_rate ?? (games(v) ? Number(v.win ?? 0) / games(v) : NaN));
       if (wr > 1) wr /= 100;
-      if (Number.isFinite(wr)) { vs = { winRate: wr, games: games(v) }; break; }
+      if (Number.isFinite(wr)) {
+        vs = { winRate: wr, games: games(v) };
+        break;
+      }
     }
   }
   const dt = isObj(root) ? String(root.damage_type ?? '').toUpperCase() : '';
@@ -212,8 +263,12 @@ export class OpggClient implements OpggSource {
 
   constructor(private readonly o: { fetch?: typeof fetch; log?: (m: string) => void; now?: () => number } = {}) {}
 
-  private get f() { return this.o.fetch ?? fetch; }
-  private get now() { return (this.o.now ?? Date.now)(); }
+  private get f() {
+    return this.o.fetch ?? fetch;
+  }
+  private get now() {
+    return (this.o.now ?? Date.now)();
+  }
 
   private async post(body: object): Promise<{ res: Response; json: unknown }> {
     const res = await this.f(ENDPOINT, {
@@ -239,8 +294,13 @@ export class OpggClient implements OpggSource {
         if (!line.startsWith('data:')) continue;
         try {
           const m = JSON.parse(line.slice(5).trim()) as { id?: unknown };
-          if (m.id === (body as { id: number }).id) { json = m; break; }
-        } catch { /* keep looking */ }
+          if (m.id === (body as { id: number }).id) {
+            json = m;
+            break;
+          }
+        } catch {
+          /* keep looking */
+        }
       }
     } else if (text) json = JSON.parse(text) as unknown;
     return { res, json };
@@ -265,12 +325,15 @@ export class OpggClient implements OpggSource {
     for (let attempt = 0; ; attempt++) {
       try {
         await this.connect();
-        const r = await this.rpc('tools/call', { name, arguments: args }) as { isError?: boolean };
+        const r = (await this.rpc('tools/call', { name, arguments: args })) as { isError?: boolean };
         if (r?.isError) throw new Error(`OP.GG ${name} failed: ${JSON.stringify(r).slice(0, 200)}`);
         return toolPayload(r);
       } catch (e) {
         // sessions expire: start a new one once
-        if (attempt === 0 && this.session) { this.session = null; continue; }
+        if (attempt === 0 && this.session) {
+          this.session = null;
+          continue;
+        }
         throw e;
       }
     }
