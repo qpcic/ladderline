@@ -252,6 +252,11 @@ export function parsePrefix(
       break;
     }
     case 'log':
+    case 'lotto':
+      // "$lotto on" / "$lotto off" (Manage Server)
+      if (/^(on|enable|start)$/i.test(words[0] ?? '')) req.lottoSet = true;
+      else if (/^(off|stop|disable)$/i.test(words[0] ?? '')) req.lottoSet = false;
+      break;
     case 'bets':
     case 'recap': {
       // "$recap #channel" (channel mention) or "$recap off"
