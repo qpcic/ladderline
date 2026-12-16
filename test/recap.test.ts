@@ -167,8 +167,8 @@ test("/log posts every new game of the server's tracked accounts once; /server s
   assert.match(first.reply.embed.description!, /Also in this game/);
 
   await runCommand(service, { ...mod, name: 'recap', channelId: '555' });
-  const info = await runCommand(service, { ...mod, name: 'server', guildName: 'Zeke HQ' });
-  assert.equal(info.embed.title, 'Zeke HQ · Zeke');
+  const info = await runCommand(service, { ...mod, name: 'server', guildName: 'Ladderline HQ' });
+  assert.equal(info.embed.title, 'Ladderline HQ · Ladderline');
   const f = Object.fromEntries(info.embed.fields!.map((x) => [x.name, x.value]));
   assert.match(f['Tracked accounts']!, /\*\*2\*\*/);
   assert.match(f['Daily recap']!, /<#555>/);

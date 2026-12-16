@@ -418,7 +418,7 @@ export class Service {
       const how = [isLinked ? 'linked' : '', servers ? `${servers} server${servers === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'looked up';
       return { player: p, owner: `${PLATFORM_LABEL[p.platform]} · ${how}` };
     });
-    return this.ladderReply(entries, queueType, { title: `Global ladder · ${queueName(queueId)}`, note: 'Every account Zeke knows', page });
+    return this.ladderReply(entries, queueType, { title: `Global ladder · ${queueName(queueId)}`, note: 'Every account Ladderline knows', page });
   }
 
   private async ladderReply(
@@ -510,7 +510,7 @@ export class Service {
           { name: 'Recent', value: recent, inline: false },
           ...(best.length ? [{ name: 'Best champion pairs', value: best.map(([k, s]) => `**${k}** · ${s.w}W ${s.l}L`).join('\n'), inline: false }] : []),
         ],
-        footer: { text: 'From games Zeke has seen (tracked accounts, /recent, /scout …) · all linked accounts count' },
+        footer: { text: 'From games Ladderline has seen (tracked accounts, /recent, /scout …) · all linked accounts count' },
       },
       files: [],
     };
@@ -573,7 +573,7 @@ export class Service {
             inline: false,
           },
         ],
-        footer: { text: 'From games Zeke has seen (tracked accounts, /recent, /scout …) · all linked accounts count' },
+        footer: { text: 'From games Ladderline has seen (tracked accounts, /recent, /scout …) · all linked accounts count' },
       },
       files: [],
     };
@@ -1161,7 +1161,7 @@ export class Service {
     };
   }
 
-  /** Totals for /zeke. */
+  /** Totals for /ladderline. */
   stats(): { players: number; linkedUsers: number } {
     return { players: this.repo.activePlayers().length, linkedUsers: this.repo.linkedUserCount() };
   }
@@ -1667,7 +1667,7 @@ export class Service {
     if (this.assets) {
       try {
         // team averages: current ranks in the game's queue. /recent may look a few up (rank limit,
-        // not match history); game log posts only use ranks Zeke already has (bets, /live, $mmr…)
+        // not match history); game log posts only use ranks Ladderline already has (bets, /live, $mmr…)
         const q = r.match.info.queueId;
         const qt = q === FLEX ? 'RANKED_FLEX_SR' : isFivesQueue(q) ? 'RANKED_PREMADE_5x5' : 'RANKED_SOLO_5x5';
         const { ranks } = r.remake
@@ -2784,7 +2784,7 @@ export class Service {
     const ch = (id: string | null) => (id ? `<#${id}>` : '_off_');
     return {
       embed: {
-        title: guildName ? `${guildName} · Zeke` : 'Server settings',
+        title: guildName ? `${guildName} · Ladderline` : 'Server settings',
         color: COLORS.digest,
         fields: [
           { name: 'Tracked accounts', value: `**${tracked.length}**${tracked.length ? ` · ${active} played in the past 7 days` : ''}`, inline: true },

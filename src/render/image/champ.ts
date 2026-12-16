@@ -193,6 +193,6 @@ export async function renderChamp(c: ChampCard, assets: AssetSource | null, sd: 
 
   ctx.fillStyle = C.faint;
   ctx.font = font(400, 13);
-  ctx.fillText('Ranked Solo/Duo, Flex and 5s · remakes not counted · LP only for games Zeke recorded', PAD + 8, H - 12);
+  ctx.fillText('Ranked Solo/Duo, Flex and 5s · remakes not counted · LP only for games Ladderline recorded', PAD + 8, H - 12);
   return canvas.toBuffer('image/png');
 }

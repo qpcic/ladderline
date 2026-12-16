@@ -149,7 +149,7 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 log(
-  `Zeke · polling every ${config.pollIntervalSec}s${config.gameLogChannelId ? ` · game log → #${config.gameLogChannelId}` : ''} · queues ${config.trackedQueues.join(',')} · ${repo.activePlayers().length} players`,
+  `Ladderline · polling every ${config.pollIntervalSec}s${config.gameLogChannelId ? ` · game log → #${config.gameLogChannelId}` : ''} · queues ${config.trackedQueues.join(',')} · ${repo.activePlayers().length} players`,
 );
 // Persistence check: if these numbers drop to 0 after a redeploy, the volume isn't mounted at the DB's folder.
 {

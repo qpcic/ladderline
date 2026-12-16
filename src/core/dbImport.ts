@@ -29,7 +29,7 @@ export function stageImport(dbPath: string, file: Buffer): ImportSummary {
     try {
       const tables = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name));
       const missing = REQUIRED_TABLES.filter((t) => !tables.has(t));
-      if (missing.length) throw new Error(`Not a Zeke database (missing tables: ${missing.join(', ')}).`);
+      if (missing.length) throw new Error(`Not a Ladderline database (missing tables: ${missing.join(', ')}).`);
       const n = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;
       return { players: n('players'), links: n('links'), tracked: n('tracked'), games: n('player_matches') };
     } finally {

@@ -24,6 +24,7 @@ test('command definitions are valid and scoped right', () => {
     'graph',
     'help',
     'ladder',
+    'ladderline',
     'leaderboard',
     'link',
     'live',
@@ -45,7 +46,6 @@ test('command definitions are valid and scoped right', () => {
     'track',
     'unlink',
     'weekly',
-    'zeke',
   ]);
   const byName = Object.fromEntries(commands.map((c) => [c.name, c]));
   assert.deepEqual(byName.link!.integration_types, [0, 1]);

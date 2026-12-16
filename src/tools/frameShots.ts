@@ -1,5 +1,5 @@
 /**
- * README pictures: puts a fake Discord message around a screenshot of Zeke's answer,
+ * README pictures: puts a fake Discord message around a screenshot of Ladderline's answer,
  * with the command being typed on top.
  *
  *   npm run frame                                   every entry in docs/images/shots.json
@@ -27,7 +27,7 @@ export interface ShotEntry {
   color?: string;
   /** "Only you can see this" under the answer */
   ephemeral?: boolean;
-  /** a post Zeke makes on its own (recap, game log, bets): no command, no "used /x" line */
+  /** a post Ladderline makes on its own (recap, game log, bets): no command, no "used /x" line */
   auto?: boolean;
   /** text above the image, e.g. a footer-like note */
   text?: string;

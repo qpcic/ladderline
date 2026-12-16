@@ -95,15 +95,15 @@ export const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [
     .toJSON(),
 
   new SlashCommandBuilder()
-    .setName('zeke')
-    .setDescription('What Zeke is, how to get started, and useful links')
+    .setName('ladderline')
+    .setDescription('What Ladderline is, how to get started, and useful links')
     .setIntegrationTypes(EVERYWHERE.integrations)
     .setContexts(EVERYWHERE.contexts)
     .toJSON(),
 
   new SlashCommandBuilder()
     .setName('help')
-    .setDescription('All Zeke commands')
+    .setDescription('All Ladderline commands')
     .setIntegrationTypes(EVERYWHERE.integrations)
     .setContexts(EVERYWHERE.contexts)
     .toJSON(),

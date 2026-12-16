@@ -317,7 +317,7 @@ export class OpggClient implements OpggSource {
 
   private async connect(): Promise<void> {
     if (this.session) return;
-    await this.rpc('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'zeke', version: '1.0' } });
+    await this.rpc('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'ladderline', version: '1.0' } });
     await this.post({ jsonrpc: '2.0', method: 'notifications/initialized' });
   }
 

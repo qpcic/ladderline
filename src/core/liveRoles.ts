@@ -1,7 +1,7 @@
 /**
  * /live role order without extra API calls: Riot's live game data has no roles, so each team's
  * five are assigned the most likely way, from how often each champion is played in each role in
- * Zeke's stored games, plus Smite = jungle. One of each role per team.
+ * Ladderline's stored games, plus Smite = jungle. One of each role per team.
  */
 
 export const LIVE_ROLES = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'] as const;

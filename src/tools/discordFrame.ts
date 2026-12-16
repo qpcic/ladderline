@@ -4,7 +4,7 @@ import type { Reply } from '../core/service.ts';
 import { ensureFonts } from '../render/image/canvas.ts';
 
 /**
- * README shots: a Discord-looking picture of a command being typed and Zeke's answer.
+ * README shots: a Discord-looking picture of a command being typed and Ladderline's answer.
  * Dark theme colours, simplified layout (wider embeds than the real client, for legibility).
  */
 
@@ -52,7 +52,7 @@ export interface ShotMessage {
   /** extra replies under the same header (recap: several embeds in one post) */
   more?: Reply[];
   ephemeral?: boolean;
-  /** no "used /x" line: a post Zeke makes on its own */
+  /** no "used /x" line: a post Ladderline makes on its own */
   auto?: boolean;
 }
 export interface Shot {
@@ -163,11 +163,11 @@ export async function renderShot(s: Shot): Promise<Buffer> {
       y += 22;
     }
     // bot header
-    avatar(ctx, PAD + AV / 2, y + AV / 2, AV / 2, '#5865f2', 'Z');
+    avatar(ctx, PAD + AV / 2, y + AV / 2, AV / 2, '#2DD4BF', 'L');
     ctx.font = F(600, 16);
     ctx.fillStyle = D.head;
-    ctx.fillText('Zeke', MX, y + 16);
-    let hx = MX + ctx.measureText('Zeke').width + 6;
+    ctx.fillText('Ladderline', MX, y + 16);
+    let hx = MX + ctx.measureText('Ladderline').width + 6;
     ctx.fillStyle = D.blurple;
     rr(ctx, hx, y + 3, 30, 16, 3);
     ctx.fill();

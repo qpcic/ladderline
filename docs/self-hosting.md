@@ -1,7 +1,7 @@
-# Self-hosting Zeke
+# Self-hosting Ladderline
 
 You need:
-- **Node.js 22.13+** (24 LTS recommended). Zeke uses the built-in `node:sqlite`, so there's nothing native to compile.
+- **Node.js 22.13+** (24 LTS recommended). Ladderline uses the built-in `node:sqlite`, so there's nothing native to compile.
 - **A Discord application** (free).
 - **A Riot API key** (free).
 
@@ -64,7 +64,7 @@ Slash commands are registered automatically on startup whenever their definition
 
 ## 5. Host it 24/7
 
-Zeke is one long-running process (a Discord connection plus a background poller) with a SQLite file. Any host that keeps a process running and gives you a **persistent disk** works. Serverless platforms like Vercel don't: they have no long-running process and no disk.
+Ladderline is one long-running process (a Discord connection plus a background poller) with a SQLite file. Any host that keeps a process running and gives you a **persistent disk** works. Serverless platforms like Vercel don't: they have no long-running process and no disk.
 
 ### Railway
 
@@ -78,7 +78,7 @@ Every push to `main` redeploys. Each start logs `database /app/data/leaguebot.db
 ### Docker (any VPS)
 
 ```bash
-git clone https://github.com/qpcic/zeke.git && cd zeke
+git clone https://github.com/qpcic/ladderline.git && cd ladderline
 cp .env.example .env && nano .env
 docker compose up -d --build
 docker compose logs -f
@@ -96,7 +96,7 @@ Install Node 22.13+ and `fonts-noto-cjk` (so Korean, Japanese and Chinese names 
 
 ## Moving to a new host
 
-1. On the old machine, stop the bot and run `npm run export-db`. It writes `data/zeke-export-<date>.db.gz` (links, tracked accounts, history, cached matches).
+1. On the old machine, stop the bot and run `npm run export-db`. It writes `data/ladderline-export-<date>.db.gz` (links, tracked accounts, history, cached matches).
 2. On the new host, set `OWNER_ID` to your Discord user ID.
 3. DM the bot `$import` with the file attached. It checks the file, backs up the current database to `data/backups/`, swaps yours in and restarts.
 

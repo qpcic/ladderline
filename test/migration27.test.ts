@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { MIGRATIONS, openDb } from '../src/db/db.ts';
 
 test('migration 27: bet posts become one per player per match, keeping every round, bet and prop', () => {
-  const file = join(mkdtempSync(join(tmpdir(), 'zeke-m27-')), 'zeke.db');
+  const file = join(mkdtempSync(join(tmpdir(), 'ladderline-m27-')), 'ladderline.db');
   // a database as it was before (version 26) with an open round, a bet and a prop on it
   const old = new DatabaseSync(file);
   old.exec('PRAGMA foreign_keys = ON');

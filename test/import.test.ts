@@ -56,7 +56,7 @@ test('stageImport rejects non-databases and foreign databases', () => {
   const f = new DatabaseSync(foreign);
   f.exec('CREATE TABLE stuff (a)');
   f.close();
-  assert.throws(() => stageImport(live, readFileSync(foreign)), /Not a Zeke database/);
+  assert.throws(() => stageImport(live, readFileSync(foreign)), /Not a Ladderline database/);
   assert.ok(!existsSync(`${live}.import`), 'rejected file is not left staged');
   assert.equal(stageImport(live, readFileSync(other)).players, 0);
 });

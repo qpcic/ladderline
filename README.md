@@ -1,9 +1,11 @@
 <div align="center">
 
-# Zeke
+<img src="docs/images/logo.png" alt="Ladderline logo" width="96" height="96">
+
+# Ladderline
 
 **A League of Legends companion for Discord.**
-Zeke records every ranked game and LP change for your friends, and turns them into clean, shareable cards:
+Ladderline records every ranked game and LP change for your friends, and turns them into clean, shareable cards:
 profiles, scoreboards, daily and weekly recaps, LP graphs, server leaderboards and Scout reports for premade 5v5.
 
 [Features](#features) · [Commands](#commands) · [How it works](docs/how-it-works.md)
@@ -16,7 +18,7 @@ profiles, scoreboards, daily and weekly recaps, LP graphs, server leaderboards a
 
 ## Features
 
-- **Automatic LP tracking:** link your Riot ID once (alts too). Zeke watches for finished ranked games in the background and records the exact LP gained or lost in each one, including promotions, demotions, remakes, dodges and decay.
+- **Automatic LP tracking:** link your Riot ID once (alts too). Ladderline watches for finished ranked games in the background and records the exact LP gained or lost in each one, including promotions, demotions, remakes, dodges and decay.
 - **Profile cards:** Solo/Duo, Flex and Ranked 5s ranks side by side (best first), W/L, ladder position for Master+, top champions and mastery stats.
 - **Server recaps & game log:** pick a channel with `/recap` and every night the day's leaderboards are posted there automatically, with the week's on Mondays. `/log` posts every game of the tracked accounts to a channel.
 - **Live games:** `/live` shows both teams of the game you're in right now, with each player's rank for that queue, all their runes, spells and bans.
@@ -24,7 +26,7 @@ profiles, scoreboards, daily and weekly recaps, LP graphs, server leaderboards a
 - **Personal recaps:** `/daily` and `/weekly` list every game from today (or the past 24 hours) or the past 7 days with champion, KDA, result and LP, plus the net total.
 - **LP graphs:** your climb over the last games, drawn on the tier and division ladder with your peak marked.
 - **Server leaderboards:** who climbed the most in the past 24 hours or 7 days, with win/loss, LP trend and current rank.
-- **Scout:** type one name from the enemy Ranked 5s or Flex team. Zeke finds their five-stack, works out each player's role and best champions, and suggests what to ban. One-tricks get an OTP badge and go to the top of the ban list.
+- **Scout:** type one name from the enemy Ranked 5s or Flex team. Ladderline finds their five-stack, works out each player's role and best champions, and suggests what to ban. One-tricks get an OTP badge and go to the top of the ban list.
 - **Champion stats:** `/champ` shows how you do on one champion: W/L, KDA, CS and damage per minute, kill participation, LP and recent games.
 - **Live builds:** `/live` has a **Build vs this team** button. It shows the usual build for your champion and role (from OP.GG) plus item swaps for this game: anti-heal against healers, armour or magic resist against AD/AP-heavy teams, penetration against tanks, QSS against suppression. Only the person who clicks sees it, and it's for their own champion if they're in the game.
 - **Analysis:** `/analyze` (or `$analyze @user`) looks at the last 50 Solo/Duo games: strengths and weaknesses against your lane opponents, champion pool, winrate by game length, and how you do against each kind of team and enemy composition (champion classes and AD/AP damage). With an `ANTHROPIC_API_KEY` set, Claude adds short coaching notes on top: when to pick which champion and what to work on.
@@ -34,8 +36,8 @@ profiles, scoreboards, daily and weekly recaps, LP graphs, server leaderboards a
 - **Peak rank:** `/peak` shows the highest rank in each queue since tracking started.
 - **Server ladder:** `/ladder` lists everyone in the server by current rank, alts included.
 - **Game log and rank posts:** every game of the tracked accounts is posted as a scoreboard the moment it's spotted and updated when the LP comes in, plus a post for every promotion and demotion.
-- **Bets:** when a tracked player starts a ranked game, Zeke posts the draft (like `/live`: ranks, premades, who they've played with and against) with **Bet Win** / **Bet Lose** buttons at odds from the matchup, plus prop bets (kills, deaths, game time, CS per minute, top damage, Dragon Soul, first tower, triple / quadra / penta). Picks on one game can be combined into a parlay. Points aren't real; `/points` has the server's richest, and `/pay` sends some to a friend.
-- **Short names:** accounts Zeke already knows work with part of the name: `$r kitten` finds `ferks kitten#retro`.
+- **Bets:** when a tracked player starts a ranked game, Ladderline posts the draft (like `/live`: ranks, premades, who they've played with and against) with **Bet Win** / **Bet Lose** buttons at odds from the matchup, plus prop bets (kills, deaths, game time, CS per minute, top damage, Dragon Soul, first tower, triple / quadra / penta). Picks on one game can be combined into a parlay. Points aren't real; `/points` has the server's richest, and `/pay` sends some to a friend.
+- **Short names:** accounts Ladderline already knows work with part of the name: `$r kitten` finds `ferks kitten#retro`.
 - **Solo/Duo, Flex and Ranked 5s kept separate**, and every command also works with a `$` prefix (`$p`, `$rs`, `$lb`…).
 
 <table>
@@ -70,13 +72,13 @@ profiles, scoreboards, daily and weekly recaps, LP graphs, server leaderboards a
 
 ## Commands
 
-Every command works as a slash command and as a message with the `$` prefix. With no account given, a command shows **your** main linked account (`/recent` shows your newest game on any of your linked accounts). You can also pass `@someone` (their main account) or any Riot ID like `Name#TAG`. Accounts Zeke already knows also work with just part of the name: `$r kitten` finds `ferks kitten#retro` (case and spaces don't matter, regex works too, and if two accounts match Zeke lists them). Scout takes short names as well: `$scout kitten mapet fram`.
+Every command works as a slash command and as a message with the `$` prefix. With no account given, a command shows **your** main linked account (`/recent` shows your newest game on any of your linked accounts). You can also pass `@someone` (their main account) or any Riot ID like `Name#TAG`. Accounts Ladderline already knows also work with just part of the name: `$r kitten` finds `ferks kitten#retro` (case and spaces don't matter, regex works too, and if two accounts match Ladderline lists them). Scout takes short names as well: `$scout kitten mapet fram`.
 
 ### You
 
 | Command | What it does |
 |---|---|
-| `/zeke` | Short intro, getting started and links (support server, invite, GitHub, terms) · `$zeke` |
+| `/ladderline` | Short intro, getting started and links (support server, invite, GitHub, terms) · `$ladderline` |
 | `/help` | All commands · `$help` |
 | `/link [Name#TAG] [region]` | Your linked accounts, with buttons to add one, remove one or pick your main. The first account is your main, later ones are alts · `$link euw Name#TAG` |
 | `/unlink [account]` | Remove a linked account. If it was your main, your oldest alt becomes main |
@@ -108,7 +110,7 @@ Every command works as a slash command and as a message with the `$` prefix. Wit
 | `/track list` | Show tracked accounts |
 | `/recap` | Daily recap: pick a channel, and every night just after midnight the day's LP leaderboard (one per queue played), a games-played leaderboard and the day's awards and rank changes are posted there. On Mondays the weekly recap follows *(Manage Server)* · `$recap #channel`, `$recap off` |
 | `/log` | Game log: pick a channel and every new ranked game of the tracked accounts is posted there as a scoreboard, once per game, plus promotions and demotions *(Manage Server)* · `$log #channel`, `$log off` |
-| `/bets #channel` | Bets: when a tracked player starts a ranked game, Zeke posts it there with **Bet Win** / **Bet Lose** buttons. Odds come from the two teams' ranks (the underdog pays more), and a **Prop bets** menu adds over/under kills and deaths (lines from the player's averages), game time over/under 34.5 minutes (odds from how often their games go that long), CS per minute over/under, top damage on their team, Dragon Soul and first tower for their team (yes/no, odds from their recent games), and triple / quadra / penta kill (odds from how often they get one). Bets close 4 minutes after the post; remakes refund. The post also shows the player's biggest fan and hater. Betting needs a linked account (`/link`), and anyone playing in the game can't bet on it. Points aren't real and belong to you, not the server: the same balance in every server with Zeke (everyone starts with 1000, every logged game of yours adds 1000, plus 250 for each person who bet on it, a bailout tops broke players up to 100) *(Manage Server)* · `$bets #channel`, `$bets off` |
+| `/bets #channel` | Bets: when a tracked player starts a ranked game, Ladderline posts it there with **Bet Win** / **Bet Lose** buttons. Odds come from the two teams' ranks (the underdog pays more), and a **Prop bets** menu adds over/under kills and deaths (lines from the player's averages), game time over/under 34.5 minutes (odds from how often their games go that long), CS per minute over/under, top damage on their team, Dragon Soul and first tower for their team (yes/no, odds from their recent games), and triple / quadra / penta kill (odds from how often they get one). Bets close 4 minutes after the post; remakes refund. The post also shows the player's biggest fan and hater. Betting needs a linked account (`/link`), and anyone playing in the game can't bet on it. Points aren't real and belong to you, not the server: the same balance in every server with Ladderline (everyone starts with 1000, every logged game of yours adds 1000, plus 250 for each person who bet on it, a bailout tops broke players up to 100) *(Manage Server)* · `$bets #channel`, `$bets off` |
 | `/betinfo` | How bets work: odds, prop bets, rules, points and the bet commands · `$bet` |
 | `/points [@user]` | Bet points, record and the richest in the server · `$points`, `$pts`, `$bal` |
 | `/lotto` | Today's daily lotto: every ranked game a tracked player finishes (the recap's games played, remakes left out) is a ticket for them and adds 4,444 to the pot. Drawn with the daily recap (00:10); only players with a linked Discord can win, otherwise the pot rolls over. **Off by default**: someone with Manage Server turns it on with `$lotto on` (`/lotto turn:on`), off with `$lotto off` · `$lotto`, `$lottery` |
@@ -121,10 +123,10 @@ Every command works as a slash command and as a message with the `$` prefix. Wit
 
 **Good to know**
 - **Queue** is always the last argument: `$daily @friend flex`, `$lb week flex`. Without one, your `/mode` is used, which is Solo/Duo unless you change it.
-- **Region** is only needed the first time Zeke sees an account: `$p ferks kitten#retro eune`. Game names with spaces work.
+- **Region** is only needed the first time Ladderline sees an account: `$p ferks kitten#retro eune`. Game names with spaces work.
 - **Accounts are tracked across servers:** once anyone links, tracks or looks up an account, its games are recorded everywhere. Removing it from a server only takes it off that server's leaderboard.
 - **History starts when tracking does.** Riot doesn't keep LP history, so graphs and recaps fill up from the moment an account is first added.
-- **Personal commands work anywhere** (servers, DMs, group chats) if you install the app to your account. Server commands need Zeke in the server. `$` commands work wherever the bot is a member.
+- **Personal commands work anywhere** (servers, DMs, group chats) if you install the app to your account. Server commands need Ladderline in the server. `$` commands work wherever the bot is a member.
 - `$help` lists everything.
 
 ## Tech
@@ -135,4 +137,4 @@ TypeScript on Node.js 22+ · discord.js · built-in `node:sqlite` · `@napi-rs/c
 
 <sub>[Terms of Service](docs/terms-of-service.md) · [Privacy Policy](docs/privacy-policy.md)</sub>
 
-<sub>Zeke isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</sub>
+<sub>Ladderline isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</sub>
