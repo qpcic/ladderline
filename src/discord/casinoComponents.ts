@@ -174,7 +174,7 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     }
     if (kind === 'rla') {
       // roulette again (same or red / black) at the same amount, on the same message; only that player
-      if (a !== i.user.id) throw new CasinoError('Spin your own with `$roulette` or the casino panel.');
+      if (a !== i.user.id) throw new CasinoError('Spin your own with `/roulette` or the casino panel.');
       const bet = parts[3] ?? 'red';
       await i.deferUpdate();
       await i.editReply(editPayload(await casino.roulette(i.guildId, i.channelId, i.user.id, b!, bet)));
@@ -182,7 +182,7 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
       return;
     }
     if (kind === 'rlc') {
-      if (a !== i.user.id) throw new CasinoError('Spin your own with `$roulette` or the casino panel.');
+      if (a !== i.user.id) throw new CasinoError('Spin your own with `/roulette` or the casino panel.');
       const balance = casino.balance(i.user.id);
       await i.showModal(
         rouletteModal(balance, {
@@ -195,7 +195,7 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     }
     if (kind === 'cfh' || kind === 'cft') {
       // flip again (heads / tails) at the same bet, on the same message; only that player
-      if (a !== i.user.id) throw new CasinoError('Flip your own with `$coinflip` or the casino panel.');
+      if (a !== i.user.id) throw new CasinoError('Flip your own with `/coinflip` or the casino panel.');
       await i.deferUpdate();
       await i.editReply(editPayload(await casino.coinflipSolo(i.guildId, i.channelId, i.user.id, b!, kind === 'cfh' ? 'heads' : 'tails')));
       audit(`coinflip again ${b}`);
@@ -211,7 +211,7 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     }
     if (kind === 'chg') {
       // only the player whose result it is; the box starts at their last bet
-      if (a !== i.user.id) throw new CasinoError('Open your own game with `$casino`.');
+      if (a !== i.user.id) throw new CasinoError('Open your own game with `/casino`.');
       const balance = casino.balance(i.user.id);
       await i.showModal(
         casinoModal('sl', balance, { customId: `${CASINO_PREFIX}msu`, value: Number(b) > 0 ? Math.max(1, Math.min(Number(b), balance)) : undefined }),
@@ -240,7 +240,7 @@ export async function onCasinoComponent(service: Service, i: ButtonInteraction |
     }
     if (kind === 'bja' || kind === 'sla') {
       // same bet again, on the same message; only the player who played it
-      if (a !== i.user.id) throw new CasinoError('Open your own game with `$casino`.');
+      if (a !== i.user.id) throw new CasinoError('Open your own game with `/casino`.');
       if (kind === 'bja') {
         await i.deferUpdate();
         const { id, reply } = await casino.bjStart(i.guildId, i.channelId, i.user.id, b!);

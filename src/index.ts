@@ -32,6 +32,8 @@ const client = new Client({
     ...(prefixOn ? [GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent] : []),
   ],
   partials: prefixOn ? [Partials.Channel] : [], // DM channels arrive uncached
+  // never ping @everyone, @here or roles, whatever ends up in a message (only user mentions)
+  allowedMentions: { parse: ['users'] },
 });
 // Game logs (GAME_LOG_CHANNEL_ID and every /log channel): posted when a game is spotted,
 // edited in place once its LP is in.
