@@ -134,7 +134,7 @@ export function findChampion(input: string, sd: StaticData | null, seen: { id: n
 /** Daily recap goes out this long after local midnight (late games' LP settles first). */
 export const RECAP_DELAY_MS = 10 * 60_000;
 /** Daily lotto: every game in the recap is a ticket for its player and adds this much to the pot. */
-export const LOTTO_PER_GAME = 4444;
+export const LOTTO_PER_GAME = 500;
 
 /** Ranked queues the commands can be scoped to. Default everywhere: Solo/Duo. */
 export const SOLO = 420;
