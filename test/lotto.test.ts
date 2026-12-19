@@ -35,7 +35,7 @@ async function games(t: Awaited<ReturnType<typeof server>>, puuid: string, n: nu
 
 const allDay = (t: { clock: { now(): number } }, key = '2099-01-01') => ({ from: 0, to: t.clock.now() + 1, key, label: 'Test day' });
 
-test('lotto: a ticket per recap game (no remakes), 4444 per game, only linked players can win', async () => {
+test('lotto: a ticket per recap game (no remakes), LOTTO_PER_GAME per game, only linked players can win', async () => {
   const t = await server();
   await games(t, t.a.puuid, 3);
   await games(t, t.b.puuid, 1);

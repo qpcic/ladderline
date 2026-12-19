@@ -642,7 +642,7 @@ export class Bets {
    * as a bar from the start of their current tier (or the goal tier, once there) to the goal.
    */
   static readonly CLIMB_GOALS: Record<string, { gameName: string; tagLine: string; tier: string; division: string }> = {
-    '1173053793131307008': { gameName: 'PoianecTheBeast', tagLine: 'EUW', tier: 'DIAMOND', division: 'IV' },
+    '1173053793131307008': { gameName: 'PoianecTheBeast', tagLine: 'EUW', tier: 'PLATINUM', division: 'IV' },
   };
 
   climbField(guildId: string): { name: string; value: string; inline: boolean } | null {
