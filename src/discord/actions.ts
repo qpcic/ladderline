@@ -105,6 +105,32 @@ export interface CommandRequest {
   days?: number;
   /** /ladder: server members with linked accounts (resolved by the Discord layer) */
   members?: { id: string; name: string }[];
+  /** One of the user's linked accounts, picked from the account switcher under a reply. */
+  puuid?: string;
+}
+
+/** Commands that get an account switcher when the user has more than one linked account. */
+export const ACCOUNT_SWITCH_COMMANDS = ['graph', 'recent', 'daily', 'weekly', 'profile', 'mmr', 'roles'] as const;
+export const ACCOUNT_PREFIX = 'acct:';
+
+/**
+ * The switcher's custom id carries everything needed to re-run the command for another account:
+ * acct:<command>:<caller>:<user>:<queue>:<games>:<window> (empty fields for unset options).
+ */
+export function encodeAccountSwitch(req: CommandRequest, userId: string): string {
+  return [req.name, req.callerId, userId, req.queue ?? '', req.games ?? '', req.window ?? ''].join(':').replace(/^/, ACCOUNT_PREFIX);
+}
+
+export function decodeAccountSwitch(customId: string) {
+  const [name, callerId, userId, queue, games, window] = customId.slice(ACCOUNT_PREFIX.length).split(':');
+  return {
+    name: name as CommandName,
+    callerId: callerId!,
+    userId: userId!,
+    queue: queue ? Number(queue) : undefined,
+    games: games ? Number(games) : undefined,
+    window: (window || undefined) as 'today' | '24h' | undefined,
+  };
 }
 
 /** Replies that should only be visible to the caller where the transport supports it. */
@@ -249,6 +275,53 @@ export function helpEmbed(p: string): Embed {
 }
 
 export async function runCommand(service: Service, req: CommandRequest): Promise<Reply> {
+  try {
+    return withAccountSwitch(service, req, await runCommandInner(service, req));
+  } catch (e) {
+    // e.g. "no games stored yet" on this account: still offer the switcher, so another account can be picked
+    if (e instanceof UserError && canSwitch(service, req)) {
+      return withAccountSwitch(service, req, { embed: { description: e.message, color: COLORS.info }, files: [], clearAttachments: true });
+    }
+    throw e;
+  }
+}
+
+/**
+ * Under a graph / recent / daily / weekly / profile / mmr / roles reply about a Discord user (not a
+ * Riot ID) with several linked accounts: a dropdown to show the same thing for another account.
+ */
+function canSwitch(service: Service, req: CommandRequest): boolean {
+  if (!(ACCOUNT_SWITCH_COMMANDS as readonly string[]).includes(req.name) || req.riotId || req.compare?.length) return false;
+  return service.linkedAccounts(req.targetUserId ?? req.callerId).length >= 2;
+}
+
+function withAccountSwitch(service: Service, req: CommandRequest, reply: Reply): Reply {
+  if (!canSwitch(service, req)) return reply;
+  const userId = req.targetUserId ?? req.callerId;
+  const accounts = service.linkedAccounts(userId);
+  const shown = req.puuid ?? (req.name === 'recent' ? undefined : accounts[0]!.puuid);
+  const row = {
+    type: 1,
+    components: [
+      {
+        type: 3,
+        custom_id: encodeAccountSwitch(req, userId),
+        placeholder: 'Switch account',
+        options: accounts.slice(0, 25).map((a) => ({
+          label: `${a.game_name}#${a.tag_line}`.slice(0, 100),
+          value: a.puuid,
+          ...(a.is_main ? { description: 'Main account' } : {}),
+          default: a.puuid === shown,
+        })),
+      },
+    ],
+  };
+  const rows = [...(reply.components ?? [])];
+  if (rows.length < 5) rows.push(row);
+  return { ...reply, components: rows };
+}
+
+async function runCommandInner(service: Service, req: CommandRequest): Promise<Reply> {
   const p = req.style;
   let newNote = '';
   const target = async () => {
@@ -258,6 +331,11 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
       return r.player;
     }
     const id = req.targetUserId ?? req.callerId;
+    if (req.puuid) {
+      const pick = service.linkedAllOrThrow(id, id === req.callerId, p).find((x) => x.puuid === req.puuid);
+      if (!pick) throw new UserError('That account is no longer linked.');
+      return pick;
+    }
     return service.linkedOrThrow(id, id === req.callerId, p);
   };
   /** First lookup of a new account: mention that tracking started (graphs/recaps fill from now). */
@@ -507,7 +585,7 @@ export async function runCommand(service: Service, req: CommandRequest): Promise
 
     case 'recent':
       // A Discord user (self or @mention): newest game across all their linked accounts.
-      if (!req.riotId) {
+      if (!req.riotId && !req.puuid) {
         const id = req.targetUserId ?? req.callerId;
         return service.recentAcross(service.linkedAllOrThrow(id, id === req.callerId, p), req.queue);
       }

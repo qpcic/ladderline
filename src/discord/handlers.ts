@@ -15,6 +15,7 @@ import { LINK_PREFIX, onLinkComponent } from './linkComponents.ts';
 import { onRecapComponent } from './recapComponents.ts';
 import { membersOf } from './members.ts';
 import { BET_PREFIX } from '../core/bets.ts';
+import { ACCOUNT_PREFIX, onAccountComponent } from './accountComponents.ts';
 import { parseMode } from '../core/inhouse.ts';
 import { INHOUSE_PREFIX } from '../core/inhouseAdmin.ts';
 import { config } from '../config.ts';
@@ -228,6 +229,10 @@ export function createInteractionHandler(service: Service, log: (m: string) => v
         if (i.deferred || i.replied) await i.followUp(r).catch(() => {});
         else await i.reply(r).catch(() => {});
       }
+      return;
+    }
+    if (i.isStringSelectMenu() && i.customId.startsWith(ACCOUNT_PREFIX)) {
+      await onAccountComponent(service, i, log, cmdLog);
       return;
     }
     if ((i.isButton() || i.isModalSubmit()) && i.customId.startsWith(CASINO_PREFIX)) {
