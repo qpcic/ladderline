@@ -3,6 +3,7 @@ import { championName } from '../../assets/ddragon.ts';
 import { absoluteLp, formatRank, formatTierDiv, type Rank } from '../../core/rank.ts';
 import { rankAt, TIER_COLOR } from './lpGraph.ts';
 import { C, createCanvas, decode, ensureFonts, fit, font, icon, rounded, trimTransparent, type Image, type SKRSContext2D } from './canvas.ts';
+import { short } from '../../core/num.ts';
 
 /**
  * Live game card: both teams with champion, spells, every picked rune, Riot ID and the rank
@@ -35,6 +36,8 @@ export interface LivePlayer {
   party?: number | null;
   /** Linked / tracked / known to the bot */
   known: boolean;
+  /** Mastery on the champion they're playing: undefined = unknown (hidden, bot, lookup failed), null = never played */
+  mastery?: { level: number; points: number } | null;
 }
 
 export interface LiveData {
@@ -57,7 +60,7 @@ const GAP = 12;
 /** Premade group colours (max 4 parties per lobby); none of them the team red/blue. */
 export const PARTY_COLORS = ['#f5c542', '#ff6bcb', '#39d0d8', '#a3e635'];
 
-const COL = { champ: 28, spells: 82, keystone: 112, runes: 150, shards: 226, name: 274, rank: 640 };
+const COL = { champ: 28, spells: 82, keystone: 112, runes: 150, shards: 226, name: 274, rank: 640, masteryRight: W - PAD - 20 };
 
 interface Icons {
   champ: Map<number, Image | null>;
@@ -123,6 +126,9 @@ export async function renderLive(d: LiveData, assets: AssetSource): Promise<Buff
   ctx.font = font(600, 12);
   ctx.fillText('RUNES', COL.keystone, HEADER_H + 14);
   ctx.fillText(d.rankLabel, COL.rank, HEADER_H + 14);
+  ctx.textAlign = 'right';
+  ctx.fillText('MASTERY', COL.masteryRight, HEADER_H + 14);
+  ctx.textAlign = 'left';
   if (d.players.some((p) => p.party !== null && p.party !== undefined)) {
     drawPerson(ctx, COL.name - 18, HEADER_H + 4, PARTY_COLORS[0]!, 12);
     ctx.fillStyle = C.faint;
@@ -289,6 +295,27 @@ function drawRow(ctx: SKRSContext2D, y: number, p: LivePlayer, icons: Icons, sd:
   ctx.fillText(cname, COL.name, mid + 17);
 
   drawRank(ctx, COL.rank, mid, p.rank, icons, p.bot || hidden);
+  drawMastery(ctx, COL.masteryRight, mid, p.mastery);
+}
+
+/** Right column: mastery points on the champion being played, and the mastery level under it. */
+function drawMastery(ctx: SKRSContext2D, right: number, mid: number, m: LivePlayer['mastery']) {
+  if (m === undefined) return;
+  ctx.textAlign = 'right';
+  if (m === null || m.points <= 0) {
+    ctx.font = font(600, 14);
+    ctx.fillStyle = C.faint;
+    ctx.fillText('First time', right, mid + 5);
+    ctx.textAlign = 'left';
+    return;
+  }
+  ctx.font = font(700, 15);
+  ctx.fillStyle = C.text;
+  ctx.fillText(`${short(m.points)} pts`, right, mid - 3);
+  ctx.font = font(400, 13);
+  ctx.fillStyle = C.faint;
+  ctx.fillText(`Mastery ${m.level}`, right, mid + 16);
+  ctx.textAlign = 'left';
 }
 
 function drawRank(ctx: SKRSContext2D, x: number, mid: number, r: LiveRank | null, icons: Icons, unknown: boolean) {

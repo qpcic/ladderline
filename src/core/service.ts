@@ -1821,7 +1821,20 @@ export class Service {
     const q = g.gameQueueConfigId ?? 0;
     const rankQueue = q === FLEX ? 'RANKED_FLEX_SR' : isFivesQueue(q) ? 'RANKED_PREMADE_5x5' : 'RANKED_SOLO_5x5';
     const rankLabel = q === FLEX ? 'FLEX' : isFivesQueue(q) ? 'RANKED 5S' : 'SOLO/DUO';
-    const parties = opts.parties === false ? [] : await this.liveParties(player.platform, g, player.puuid);
+    // mastery on the champion each player is on (one call each, alongside the premade check)
+    const [parties, mastery] = await Promise.all([
+      opts.parties === false ? Promise.resolve([] as (number | null)[]) : this.liveParties(player.platform, g, player.puuid),
+      Promise.all(
+        g.participants.map((p) =>
+          p.puuid && !p.bot
+            ? this.riot
+                .getChampionMastery(player.platform, p.puuid, p.championId)
+                .then((m) => (m ? { level: m.championLevel, points: m.championPoints } : null))
+                .catch(() => undefined)
+            : Promise.resolve(undefined),
+        ),
+      ),
+    ]);
     const players: LivePlayer[] = g.participants.map((p, i) => {
       const [gameName, tagLine] = p.riotId?.includes('#')
         ? [p.riotId.slice(0, p.riotId.lastIndexOf('#')), p.riotId.slice(p.riotId.lastIndexOf('#') + 1)]
@@ -1841,6 +1854,7 @@ export class Service {
         focus: p.puuid === player.puuid,
         party: parties[i] ?? null,
         known: !!known && p.puuid !== player.puuid,
+        mastery: mastery[i],
       };
     });
     const queueLabel = (q && QUEUE_LABEL[q]) || (g.gameMode === 'CLASSIC' ? "Summoner's Rift" : g.gameMode.charAt(0) + g.gameMode.slice(1).toLowerCase());

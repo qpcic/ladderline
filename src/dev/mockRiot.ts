@@ -418,6 +418,14 @@ export class MockRiot {
         ),
       );
     }
+    if ((m = path.match(/^\/lol\/champion-mastery\/v4\/champion-masteries\/by-puuid\/(\w+)\/by-champion\/(\d+)$/))) {
+      if (!this.accounts.has(m[1]!)) return notFound();
+      const id = Number(m[2]);
+      // a made-up but stable amount per champion; champion 1 counts as never played
+      if (id === 1) return notFound();
+      const points = ((id * 7919) % 900) * 1_000 + 2_400;
+      return json({ puuid: m[1], championId: id, championPoints: points, championLevel: Math.max(1, Math.floor(points / 60_000)) });
+    }
     if ((m = path.match(/^\/lol\/champion-mastery\/v4\/champion-masteries\/by-puuid\/(\w+)\/top$/))) {
       if (!this.accounts.has(m[1]!)) return notFound();
       return json(
