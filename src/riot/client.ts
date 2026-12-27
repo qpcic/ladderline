@@ -198,6 +198,15 @@ export class RiotClient {
     );
   }
 
+  /** Mastery on one champion; null if they have never played it. */
+  getChampionMastery(platform: Platform, puuid: string, championId: number) {
+    return this.request<ChampionMasteryDto>(
+      platform.toLowerCase(),
+      'champion-mastery-v4.byChampion',
+      `/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/by-champion/${championId}`,
+    );
+  }
+
   async getTopMastery(platform: Platform, puuid: string, count = 5): Promise<ChampionMasteryDto[]> {
     return (
       (await this.request<ChampionMasteryDto[]>(
